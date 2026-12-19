@@ -8,6 +8,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { themes } from '../../lib/themes'
 import { dialGlyph } from '../../lib/font'
 import { studies } from './art'
+import { objects } from './objects'
 import { collection } from './collection'
 
 async function generate() {
@@ -28,7 +29,12 @@ async function generate() {
   alphabet.push('·')
   const outlines = Object.fromEntries(alphabet.map((char) => [char, dialGlyph(char)]))
   const bundle = await build({
-    entryPoints: ['scripts/studies/browser.ts', 'scripts/studies/orbit.ts', 'scripts/studies/four.ts'],
+    entryPoints: [
+      'scripts/studies/browser.ts',
+      'scripts/studies/orbit.ts',
+      'scripts/studies/four.ts',
+      'scripts/studies/eight.ts',
+    ],
     outdir: 'dist',
     bundle: true,
     write: false,
@@ -56,18 +62,25 @@ async function generate() {
     ],
   })
   const script = (name: string) => bundle.outputFiles.find((f) => f.path.endsWith('/' + name + '.js'))!.text
-  const newScreens = collection
-    .map(
-      ({ name, description }) =>
-        `<figure><button class="screen" aria-label="Enlarge ${name}"><img alt=""><span></span><b>9:41</b>${controls}</button>
+  const template = readFileSync('scripts/studies/viewer.html', 'utf8')
+  for (const [entry, title, designs] of [
+    ['four', 'Four studies', collection],
+    ['eight', 'Eight new studies', objects],
+  ] as const) {
+    const newScreens = designs
+      .map(
+        ({ name, description }) =>
+          `<figure><button class="screen" aria-label="Enlarge ${name}"><img alt=""><span></span><b>9:41</b>${controls}</button>
     <figcaption><h2>${name}</h2><p>${description}</p></figcaption></figure>`,
-    )
-    .join('')
-  const four = readFileSync('scripts/studies/four.html', 'utf8')
-    .replace('OPTIONS', options.replace(' selected', ''))
-    .replace('SCREENS', newScreens)
-    .replace('LOGIC', () => script('four'))
-  writeFileSync('docs/four.html', four)
+      )
+      .join('')
+    const viewer = template
+      .replace('TITLE', title)
+      .replace('OPTIONS', options.replace(' selected', ''))
+      .replace('SCREENS', newScreens)
+      .replace('LOGIC', () => script(entry))
+    writeFileSync('docs/' + entry + '.html', viewer)
+  }
   const orbit = readFileSync('scripts/studies/orbit.html', 'utf8')
     .replace('CONTROLS', controls)
     .replace(

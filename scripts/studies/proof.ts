@@ -8,7 +8,9 @@ import { parse } from '@shuding/opentype.js'
 
 import { themes } from '../../lib/themes'
 import { illustration, studies } from './art'
-import { collection, renderStudy, studyPalette } from './collection'
+import { collection } from './collection'
+import { objects } from './objects'
+import { render, studyPalette, type Study } from './study'
 import { calendarDate } from '../../lib/calendar'
 
 const clockFont = parse(
@@ -30,7 +32,7 @@ const label = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 }).format(date)
-function sample(i: number, column: number, recent: boolean) {
+function sample(i: number, column: number, recent?: Study[]) {
   const c = recent ? studyPalette(i) : themes.paper
   const device = renderToStaticMarkup(createElement(LockControls, { ink: c.done }))
   const x = 202 + column * 454
@@ -42,26 +44,28 @@ function sample(i: number, column: number, recent: boolean) {
     ${type('9:41', 0, 193, 114, c.done, -6)}
     <g transform="translate(0 245) scale(.393)">${
       recent
-        ? renderStudy(i, date, c)
+        ? render(recent[i], date, c)
         : illustration(i, date, c, (text, x, y, size, ink, align) => {
             const width = clockFont.getAdvanceWidth(text, size) - 1.2 * (text.length - 1)
             return type(text, x + ((align === 'start' ? 1 : -1) * width) / 2, y, size, ink, -1.2)
           })
     }</g>
     <svg x="-201" y="0" width="402" height="874">${device}</svg>
-    ${type(recent ? collection[i].name : studies[i][0], 0, 929, 24, themes.paper.done, -0.6)}
+    ${type(recent ? recent[i].name : studies[i][0], 0, 929, 24, themes.paper.done, -0.6)}
   </g>`
 }
 async function proof() {
-  const boards: [string, number[]][] = [
-    ['four', collection.map((_, i) => i)],
+  const boards: [string, number[], Study[]?][] = [
+    ['eight-1', [0, 1, 2, 3], objects],
+    ['eight-2', [4, 5, 6, 7], objects],
+    ['four', collection.map((_, i) => i), collection],
     ['concepts-1', [0, 1, 2]],
     ['concepts-2', [3, 4, 5]],
     ['bloom-hourglass', [4, 5]],
   ]
-  for (const [name, indexes] of boards) {
+  for (const [name, indexes, recent] of boards) {
     const width = indexes.length * 454 - 6
-    const svg = `<svg width="${width * 2}" height="1960" viewBox="0 0 ${width} 980" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="980" fill="#dedcd5"/>${indexes.map((i, column) => sample(i, column, name === 'four')).join('')}</svg>`
+    const svg = `<svg width="${width * 2}" height="1960" viewBox="0 0 ${width} 980" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="980" fill="#dedcd5"/>${indexes.map((i, column) => sample(i, column, recent)).join('')}</svg>`
     await sharp(Buffer.from(svg))
       .resize(Math.round(width * 1.25))
       .png()

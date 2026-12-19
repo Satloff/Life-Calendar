@@ -12,7 +12,11 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 **Orbit is done for now.** The design is frozen at `fd7a871`. Physical iPhone testing and deployment are separate release steps.
 
-[Compare four new studies](docs/four.html) or see the [lock screen examples](docs/four.png). Switchback, Ridgeline, Folio and Phase are offline prototypes. They use the same daily notes as the current calendar. Choose a phone to enlarge it and save a 1206 × 2622 PNG for the selected date. These studies have no Shortcut endpoints.
+[Explore eight new studies](docs/eight.html). See [Cassette, Portico, Cairn and Matches](docs/eight-1.png) or [Flight, Signal, Grove and Meter](docs/eight-2.png).
+
+[Compare the previous four studies](docs/four.html) or see [Switchback, Ridgeline, Folio and Phase](docs/four.png).
+
+Both galleries work offline. Drag the slider through 2027, change the palette or toggle daily notes. Select a phone to enlarge it and save a 1206 × 2622 PNG for that date. These studies have no Shortcut endpoints.
 
 ## iPhone setup
 

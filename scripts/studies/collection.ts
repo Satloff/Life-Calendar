@@ -1,24 +1,5 @@
-import { yearProgress } from '../../lib/calendar'
-import { caption } from '../../lib/caption'
-import { dailyNote } from '../../lib/events'
-import { grid } from '../../lib/grid'
 import { label } from '../../lib/label'
-import { orbitAccent, themes, type Theme } from '../../lib/themes'
-
-const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' })
-
-interface Position {
-  month: number
-  fraction: number
-  lengths: number[]
-  color: Theme
-  accent: string
-}
-
-const repeat = (n: number, draw: (index: number) => string) =>
-  Array.from({ length: n }, (_, i) => draw(i)).join('')
-const dot = (x: number, y: number, r: number, ink: string) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/>`
+import { dot, repeat, type Position, type Study } from './study'
 
 function switchback({ month, fraction, lengths, color: c, accent }: Position) {
   // Twelve straight runs, with the turn between months.
@@ -113,7 +94,7 @@ function phase({ month, fraction, color: c, accent }: Position) {
   })
 }
 
-export const collection = [
+export const collection: Study[] = [
   {
     name: 'Switchback',
     description: 'Each row is a month. Follow the dot around the bends.',
@@ -135,25 +116,3 @@ export const collection = [
     draw: phase,
   },
 ]
-
-export const studyPalette = (i: number) => (i % 2 ? themes.midnight : themes.paper)
-
-export function renderStudy(index: number, date: Date, color: Theme, notes = true) {
-  const { year, day, left } = yearProgress(date)
-  const lengths = grid('months', year).panels.map((p) => p.count)
-  const month = date.getUTCMonth()
-  const accent = orbitAccent(color)
-  const art = collection[index].draw({
-    month,
-    fraction: date.getUTCDate() / lengths[month],
-    lengths,
-    color,
-    accent,
-  })
-  const remaining = left === 0 ? 'Year complete' : left + (left === 1 ? ' day left' : ' days left')
-  const info = label(monthName.format(date) + '  ·  ' + remaining, 0, 871, 44, color.done, 0.9, -0.7, 737)
-  return (
-    `<g transform="translate(0 ${notes ? 0 : 115})">${art}${info}</g>` +
-    (notes ? caption(day, color, dailyNote(date, null), true) : '')
-  )
-}
