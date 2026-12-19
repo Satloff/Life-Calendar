@@ -1,6 +1,7 @@
 // Standalone 2027 design studies. These are deliberately outside the API layout list.
 import { dailyNote } from '../../lib/events'
 import { stamp } from '../../lib/icons'
+import { grid } from '../../lib/grid'
 import { dial } from '../../lib/dial'
 import { calendarDate, yearProgress } from '../../lib/calendar'
 import { lettering } from '../../lib/font'
@@ -108,28 +109,53 @@ const chronograph: Study = (date, c) => {
 }
 
 const bloom: Study = (date, c) => {
-  const { day, total, percent } = yearProgress(date)
+  const { day, total, percent, left, year } = yearProgress(date)
+  const m = date.getUTCMonth()
   const golden = Math.PI * (3 - Math.sqrt(5))
-  // Equal area per seed in an annulus. A new floret opens each morning.
+  const inner = 155,
+    outer = 351
+  const spot = (i: number) =>
+    polar(Math.sqrt(inner ** 2 + ((outer ** 2 - inner ** 2) * (i + 0.5)) / total), i * golden)
   const seeds = series(total, (i) => {
-    const r = Math.sqrt(109 ** 2 + ((429 ** 2 - 109 ** 2) * (i + 0.5)) / total)
-    const [x, y] = polar(r, i * golden)
+    const [x, y] = spot(i)
     const open = i < day
-    return `<ellipse cx="${x}" cy="${y}" rx="${open ? 13 : 6}" ry="${open ? 18 : 10}" transform="rotate(${(i * golden * 360) / tau + 31} ${x} ${y})" fill="${open ? c.done : c.future}"/>`
+    const size = open ? 0.86 : 0.45
+    return `<ellipse cx="${x}" cy="${y}" rx="${11.8 * size}" ry="${16.4 * size}" transform="rotate(${(i * golden * 360) / tau + 31} ${x} ${y})" fill="${open ? c.done : c.future}"/>`
   })
-  const r = Math.sqrt(109 ** 2 + ((429 ** 2 - 109 ** 2) * (day - 0.5)) / total)
-  const [x, y] = polar(r, (day - 1) * golden)
-  return group(
-    0,
-    488,
-    seeds +
-      dot(x, y, 26, c.bg) +
-      dot(x, y, 21, c.now) +
-      dot(x, y, 7, c.bg) +
-      lettering(percent + '%', 0, 21, 67, c.now, 'center', 174, 2),
-  )
+  const [x, y] = spot(day - 1)
+  const flower = seeds + dot(x, y, 20, c.bg) + dot(x, y, 16, c.now) + dot(x, y, 5, c.bg)
+  const remaining = left === 0 ? 'COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT')
+  const heart =
+    lettering(
+      months[m] + ' ' + String(date.getUTCDate()).padStart(2, '0'),
+      0,
+      -46,
+      46,
+      c.now,
+      'center',
+      205,
+      1,
+    ) +
+    lettering(percent + '%', 0, 37, 89, c.done, 'center', 213, 3) +
+    lettering(remaining, 0, 88, 30, c.done, 'center', 209)
+  const track = grid('months', year)
+    .panels.map(({ first, count, label }, i) => {
+      const elapsed = Math.max(0, Math.min(1, (day - first) / count))
+      const ink = i === m ? c.now : c.done
+      const a = (tau * i) / 12 + 0.019
+      const b = tau / 12 - 0.038
+      const arc = (fraction: number, color: string, width: number) =>
+        path('M' + polar(453, a) + 'A453 453 0 0 1 ' + polar(453, a + b * fraction), color, width)
+      const [lx, ly] = polar(409, a + b / 2)
+      return (
+        arc(1, c.future, 9) +
+        (elapsed ? arc(elapsed, ink, 18) : '') +
+        lettering(label, lx, ly + 10, 31, ink, 'center', 80, i === m ? 1 : 0)
+      )
+    })
+    .join('')
+  return group(0, 488, track + flower + heart)
 }
-
 const tide: Study = (date, c) => {
   const { day, total, percent } = yearProgress(date)
   const level = round(400 - (800 * day) / total)
@@ -235,35 +261,78 @@ const summit: Study = (date, c) => {
   )
 }
 
-const glass: Study = (date, c) => {
-  const { day, total } = yearProgress(date)
-  // Rows of 1..27 sites fit 378 grains. Empty the top by row and fill the
-  // bottom from the center outward, leaving a small mound under the neck.
+// Pack staggered rows into the same curved wall that we draw. The two
+// chambers share positions, but the sand dips above and mounds below.
+function glassGeometry() {
+  const top = 397
+  const radius = (y: number) => 12 + 288 * Math.pow(Math.sin(((Math.PI / 2) * y) / top), 1.52)
+  const wall =
+    'M12 0' +
+    series(100, (i) => {
+      const y = (top * (i + 1)) / 100
+      return 'L' + round(radius(y)) + ' ' + round(y)
+    })
+
   const cells: Point[] = []
-  for (let row = 0; row < 27; row++)
-    for (let j = 0; j <= row; j++) cells.push([(j - row / 2) * 20, 28 + row * 14])
-  const pile = [...cells].sort(([x, y], [xx, yy]) => yy - y + (Math.abs(x) - Math.abs(xx)) * 0.45)
-  const walls = path(
-    'M-324 -407Q-324 -347 -255 -266L-27 -23Q-8 0 -27 23L-255 266Q-324 347 -324 407',
-    c.done,
-    7,
-  )
-  const shape =
-    walls + `<g transform="scale(-1 1)">${walls}</g>` + path('M-365 -423h730M-365 423h730', c.done, 20)
-  const grains =
-    series(total - day, (i) => dot(cells[i][0], -cells[i][1], 7, c.future)) +
-    series(day - 1, (i) => dot(pile[i][0], pile[i][1], 7, c.done))
-  return group(
-    0,
-    488,
-    shape +
-      grains +
-      dot(0, 0, 11, c.now) +
-      lettering(String(total - day), -289, 1, 52, c.done) +
-      lettering(String(day), 289, 1, 52, c.done) +
-      lettering('LEFT', -289, 46, 28, c.now) +
-      lettering('PASSED', 289, 46, 28, c.now),
-  )
+  for (let row = 0; row < 22; row++) {
+    const y = top - 17 - row * 16
+    const w = radius(y) - 22
+    for (let j = -17; j <= 17; j++) {
+      const x = (j + (row % 2) * 0.5) * 18.5
+      if (Math.abs(x) <= w) cells.push([x, y])
+    }
+  }
+
+  const highlight = series(31, (i) => {
+    const y = i * 4 + 232
+    return (i ? 'L' : 'M') + round(12 - radius(y)) + ' ' + y
+  })
+  const order =
+    (slope: number) =>
+    ([x, y]: Point, [a, b]: Point) =>
+      b - y + slope * (Math.abs(x) - Math.abs(a))
+  return { wall, highlight, lower: cells.slice().sort(order(0.43)), upper: cells.sort(order(0.18)).reverse() }
+}
+const glassShape = glassGeometry()
+const glass: Study = (date, c) => {
+  const { day, left, percent } = yearProgress(date)
+  const { wall, highlight, lower, upper } = glassShape
+  const edge = path(wall, c.done, 5)
+  const chamber = edge + `<g transform="scale(-1 1)">${edge}</g>`
+  const pile = lower.slice(0, day - 1)
+  const grains = (pts: Point[], side: number, ink: string) =>
+    pts.map(([x, y]) => dot(x, side * y, 7.35, ink)).join('')
+  const reach = pile.reduce((h, p) => Math.min(h, p[1]), 390) - 9
+  const stream = left && reach > 24 ? path('M-2 17L2 17L0 ' + reach + 'Z', c.now) : ''
+  const frame = (side: number) => `<g transform="scale(1 ${side})">${chamber}
+    <rect x="-333" y="396" width="666" height="26" rx="12" fill="${c.done}"/>
+    ${path('M-304 432H304', c.done, 5)}
+    ${path(highlight, c.future, 4)}
+    </g>`
+  const scale = months
+    .map((name, i) => {
+      const chosen = date.getUTCMonth() === i
+      const y = -385 + i * 70
+      const col = chosen ? c.now : i < date.getUTCMonth() ? c.done : c.future
+      return (
+        lettering(name, -397, y + 12, 37, col, 'center', 100, chosen ? 1 : 0) +
+        (chosen ? path(`M-348 ${y - 12}l17 12 -17 12Z`, c.now) : '')
+      )
+    })
+    .join('')
+  const labels =
+    lettering(String(left), -235, -1, 74, c.now, 'center', 174, 2) +
+    lettering(left === 1 ? 'DAY LEFT' : 'DAYS LEFT', -235, 45, 29, c.done) +
+    lettering(percent + '%', 235, -1, 74, c.done, 'center', 188, 2) +
+    lettering('COMPLETE', 235, 45, 31, c.done)
+  const display =
+    grains(upper.slice(0, left), -1, c.now) +
+    grains(pile, 1, c.done) +
+    frame(1) +
+    frame(-1) +
+    stream +
+    dot(0, 0, 7, c.now)
+  return group(0, 490, scale + group(44, 0, display + labels))
 }
 
 export const studies: [string, string, Study][] = [
@@ -275,8 +344,12 @@ export const studies: [string, string, Study][] = [
   ],
   ['Summit', 'Follow the red route from base camp to the summit on December 31.', summit],
   ['Tide', 'The waterline climbs with the year. The red marker shows its exact height.', tide],
-  ['Bloom', 'One seed opens each morning. The newest one glows red.', bloom],
-  ['Hourglass', 'One grain per day. Today hangs in the neck between days left and days lived.', glass],
+  ['Bloom', 'One seed opens each day. The outer ring fills clockwise, one month at a time.', bloom],
+  [
+    'Hourglass',
+    'Read the months from top to bottom. Each grain above today is a day left in the year.',
+    glass,
+  ],
 ]
 
 export function illustration(index: number, date: Date, c: Theme = themes.paper) {

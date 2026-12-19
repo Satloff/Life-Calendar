@@ -31,8 +31,8 @@ const label = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 }).format(date)
 const device = renderToStaticMarkup(createElement(LockControls, { ink: c.done }))
-function sample(i: number) {
-  const x = 202 + (i % 3) * 454
+function sample(i: number, column: number) {
+  const x = 202 + column * 454
   return `<g transform="translate(${x + 22},26)">
     <rect x="-206" y="-5" width="412" height="884" rx="60" fill="#141412" stroke="#77736d" stroke-width="2"/>
     <rect x="-201" width="402" height="874" rx="56" fill="${c.bg}"/>
@@ -45,12 +45,18 @@ function sample(i: number) {
   </g>`
 }
 async function proof() {
-  for (let k = 0; k < 2; k++) {
-    const svg = `<svg width="2712" height="1960" viewBox="0 0 1356 980" xmlns="http://www.w3.org/2000/svg"><rect width="1356" height="980" fill="#dedcd5"/>${[0, 1, 2].map((i) => sample(k * 3 + i)).join('')}</svg>`
+  const boards: [string, number[]][] = [
+    ['concepts-1', [0, 1, 2]],
+    ['concepts-2', [3, 4, 5]],
+    ['bloom-hourglass', [4, 5]],
+  ]
+  for (const [name, indexes] of boards) {
+    const width = indexes.length * 454 - 6
+    const svg = `<svg width="${width * 2}" height="1960" viewBox="0 0 ${width} 980" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="980" fill="#dedcd5"/>${indexes.map(sample).join('')}</svg>`
     await sharp(Buffer.from(svg))
-      .resize(1695)
+      .resize(Math.round(width * 1.25))
       .png()
-      .toFile('docs/concepts-' + (k + 1) + '.png')
+      .toFile('docs/' + name + '.png')
   }
 }
 void proof()
