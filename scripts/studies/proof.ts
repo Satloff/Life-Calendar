@@ -1,0 +1,56 @@
+// Presentation only. Device controls, date and time never enter the wallpaper PNG.
+import sharp from 'sharp'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { LockControls } from '../../lib/lock-controls'
+import { readFileSync } from 'node:fs'
+import { parse } from '@shuding/opentype.js'
+
+import { themes } from '../../lib/themes'
+import { illustration, studies } from './art'
+import { calendarDate } from '../../lib/calendar'
+
+const clockFont = parse(
+  Uint8Array.from(readFileSync(process.argv[2] || 'public/fonts/DepartureMono-Regular.otf')).buffer,
+)
+function type(value: string, x: number, y: number, size: number, ink: string, tracking = 0) {
+  const width = clockFont.getAdvanceWidth(value, size) + tracking * (value.length - 1)
+  let cursor = x - width / 2
+  return Array.from(value, (c) => {
+    const path = clockFont.getPath(c, cursor, y, size).toPathData(2)
+    cursor += clockFont.getAdvanceWidth(c, size) + tracking
+    return `<path fill="${ink}" d="${path}"/>`
+  }).join('')
+}
+const c = themes.paper
+const date = calendarDate(2027, 7, 20)
+const label = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+}).format(date)
+const device = renderToStaticMarkup(createElement(LockControls, { ink: c.done }))
+function sample(i: number) {
+  const x = 202 + (i % 3) * 454
+  return `<g transform="translate(${x + 22},26)">
+    <rect x="-206" y="-5" width="412" height="884" rx="60" fill="#141412" stroke="#77736d" stroke-width="2"/>
+    <rect x="-201" width="402" height="874" rx="56" fill="${c.bg}"/>
+    <rect x="-60" y="15" width="120" height="36" rx="18" fill="#070706"/>
+    ${type(label, 0, 101, 20, c.done, -0.5)}
+    ${type('9:41', 0, 193, 114, c.done, -6)}
+    <g transform="translate(0 245) scale(.393)">${illustration(i, date)}</g>
+    <svg x="-201" y="0" width="402" height="874">${device}</svg>
+    ${type(studies[i][0], 0, 929, 24, c.done, -0.6)}
+  </g>`
+}
+async function proof() {
+  for (let k = 0; k < 2; k++) {
+    const svg = `<svg width="2712" height="1960" viewBox="0 0 1356 980" xmlns="http://www.w3.org/2000/svg"><rect width="1356" height="980" fill="#dedcd5"/>${[0, 1, 2].map((i) => sample(k * 3 + i)).join('')}</svg>`
+    await sharp(Buffer.from(svg))
+      .resize(1695)
+      .png()
+      .toFile('docs/concepts-' + (k + 1) + '.png')
+  }
+}
+void proof()

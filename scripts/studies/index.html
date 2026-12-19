@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Calendar | Six views of 2027</title>
+<style>
+@font-face{font-family:Departure;src:url(data:font/otf;base64,FONT_DATA)}
+*{box-sizing:border-box}
+body{margin:0;background:#e7e5dd;color:#23231f;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1220px;margin:auto;padding:4vw}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(24px,4vw,58px);margin:0;letter-spacing:-.055em;line-height:1}
+p{line-height:1.5;color:#53534b;max-width:55ch}
+select{background:#f9f7f1;border:1px solid #99968a;border-radius:5px;padding:9px 12px;color:inherit;font-size:16px}
+aside{position:sticky;top:0;background:#e7e5dd;z-index:1;display:flex;align-items:center;gap:24px;padding:20px 0;border-bottom:1px solid #25252533}
+output,small{font:14px Departure,monospace}
+output{min-width:26ch}
+input{width:100%;accent-color:#dc3e32;cursor:ew-resize;height:28px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:42px 5vw;margin:42px 0}
+figure{margin:0;text-align:center}
+.screen{position:relative;aspect-ratio:402/874;container-type:inline-size;box-shadow:0 0 0 4px #151514,0 0 0 5px #77756b;border-radius:14% / 6.44%}
+.screen:before{content:'';position:absolute;background:#080808;inset:1.7% 35% auto;height:4%;border-radius:99px}
+.scene,.lock-controls{position:absolute;inset:0}
+.scene{top:28%;height:54%;width:100%;font-family:Departure,monospace}
+span,b{position:absolute;left:0;width:100%;top:9%;font-size:5cqw;font-weight:600;letter-spacing:-.025em}
+b{top:12%;font-size:27cqw;letter-spacing:-.065em}
+h2{font-size:23px;letter-spacing:-.04em;margin:26px 0 6px}
+figure p{margin:0 auto;max-width:31ch;font-size:15px}
+@media(max-width:760px){section{grid-template-columns:1fr 1fr}aside{flex-direction:column;gap:5px;padding:10px 0}output{text-align:center}}
+@media(max-width:480px){section{grid-template-columns:1fr;margin:26px auto;max-width:310px}main{padding:6vw}select{max-width:112px}}
+</style>
+<main>
+<header><h1>Life Calendar / 2027</h1><select aria-label="Palette">OPTIONS</select></header>
+<p>Drag through the year to watch each calendar change. All six show the same day, with the clock and lock screen buttons overlaid for scale.</p>
+<aside><output for="day"></output><input id="day" type="range" min="1" max="365" value="201" aria-label="Day of 2027"></aside>
+<section>SCREENS</section>
+<small>Design studies / Local preview</small>
+</main>
+<script>LOGIC</script>
+</html>

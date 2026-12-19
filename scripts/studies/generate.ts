@@ -1,0 +1,57 @@
+// Run locally with node --import tsx scripts/studies/generate.ts
+import { readFileSync, writeFileSync } from 'node:fs'
+import { build } from 'esbuild'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { LockControls } from '../../lib/lock-controls'
+import { themes } from '../../lib/themes'
+import { studies } from './art'
+
+async function generate() {
+  const controls = renderToStaticMarkup(createElement(LockControls))
+  const options = Object.keys(themes)
+    .map(
+      (name) =>
+        `<option value="${name}" ${name === 'paper' ? 'selected' : ''}>${name[0].toUpperCase() + name.slice(1)}</option>`,
+    )
+    .join('')
+  const screens = studies
+    .map(
+      ([name, description]) => `<figure><div class="screen">
+    <span></span><b>9:41</b><svg class="scene" viewBox="-511 0 1022 1200" role="img"></svg>${controls}
+    </div><figcaption><h2>${name}</h2><p>${description}</p></figcaption></figure>`,
+    )
+    .join('')
+  const bundle = await build({
+    entryPoints: ['scripts/studies/browser.ts'],
+    bundle: true,
+    write: false,
+    platform: 'browser',
+    minify: true,
+    plugins: [
+      {
+        name: 'embedded-font',
+        setup(b) {
+          b.onLoad({ filter: /\/lib\/font\.ts$/ }, () => ({
+            contents: `
+        export function lettering(value,x,y,size,color,align="center",max=Infinity,weight=0){
+          const el=document.createElementNS("http://www.w3.org/2000/svg","text")
+          const attrs={x,y,fill:color,stroke:color,"stroke-width":weight,"font-size":Math.min(size,max/(.61*value.length)),
+          "text-anchor":{left:"start",center:"middle",right:"end"}[align]}
+          for(const [key,v] of Object.entries(attrs))el.setAttribute(key,v)
+          el.textContent=value
+          return el.outerHTML
+        }`,
+          }))
+        },
+      },
+    ],
+  })
+  const page = readFileSync('scripts/studies/index.html', 'utf8')
+    .replace('FONT_DATA', readFileSync('public/fonts/DepartureMono-Regular.otf', 'base64'))
+    .replace('OPTIONS', options)
+    .replace('SCREENS', screens)
+    .replace('LOGIC', () => bundle.outputFiles[0].text)
+  writeFileSync('docs/concepts.html', page)
+}
+void generate()
