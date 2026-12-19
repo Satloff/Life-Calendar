@@ -1,0 +1,175 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import sharp from 'sharp'
+import { GET as days } from '../app/api/days/route'
+import { GET as months } from '../app/api/months/route'
+import { GET as quarters } from '../app/api/quarters/route'
+import { GET as life } from '../app/api/life/route'
+import { GET as docs } from '../app/api/route'
+import { isPublic } from '../lib/background'
+import { grid } from '../lib/grid'
+import { themes } from '../lib/themes'
+import { layouts } from '../lib/constants'
+import { phones, shortcutPath } from '../lib/shortcut'
+import { calendarDate, yearProgress } from '../lib/calendar'
+import { dailyNote } from '../lib/events'
+
+const handlers = { days, months, quarters, life }
+const origin = 'https://life-cal-theo.vercel.app'
+async function render(path: string, width: number, height: number) {
+  const route = path.split('?')[0].split('/').pop() as keyof typeof handlers
+  const res = await handlers[route](new Request(origin + path))
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('content-type'), 'image/png')
+  assert.match(res.headers.get('cache-control')!, /no-store/)
+  const data = Buffer.from(await res.arrayBuffer())
+  const meta = await sharp(data).metadata()
+  assert.deepEqual([meta.format, meta.width, meta.height], ['png', width, height], path)
+  return data
+}
+
+test('legacy docs, sample URLs, cache busters and omitted parameters', async () => {
+  const api = await (await docs()).json()
+  assert.deepEqual(
+    Object.keys(api.endpoints),
+    layouts.map((l) => '/api/' + l),
+  )
+  assert.deepEqual(api.parameters.theme.options, [...Object.keys(themes), 'random'])
+  for (const l of layouts) {
+    await render('/api/' + l, 1179, 2556)
+    await render(api.endpoints['/api/' + l].example, 1206, 2622)
+  }
+  await render('/api/days?width=400&height=870&theme=sage&date=2025-11-27&_t=100', 400, 870)
+})
+
+test('all historical phone dimensions, all four layouts and all theme options', async () => {
+  const sizes = [
+    [1320, 2868],
+    [1206, 2622],
+    [1290, 2796],
+    [1179, 2556],
+    [1284, 2778],
+    [1170, 2532],
+    [1080, 2340],
+  ]
+  for (const layout of layouts) {
+    for (const [w, h] of sizes)
+      for (const theme of [...Object.keys(themes), 'random']) {
+        const png = await render(
+          '/api/' +
+            layout +
+            '?width=' +
+            w +
+            '&height=' +
+            h +
+            '&theme=' +
+            theme +
+            '&date=2028-02-29&birthdate=1996-02-29',
+          w,
+          h,
+        )
+        const pixels = await sharp(png).removeAlpha().raw().toBuffer()
+        const base = pixels.subarray(0, 3)
+        const row = Buffer.alloc(w * 3, base)
+        const start = Math.floor(h * 0.28) - 1
+        const end = Math.ceil(h * 0.852) + 1
+        assert.ok(pixels.subarray(0, start * w * 3).equals(Buffer.alloc(start * w * 3, row)))
+        assert.ok(pixels.subarray(end * w * 3).equals(Buffer.alloc((h - end) * w * 3, row)))
+        assert.ok(
+          !pixels.subarray(start * w * 3, end * w * 3).equals(Buffer.alloc((end - start) * w * 3, row)),
+        )
+        if (theme !== 'random')
+          assert.equal('#' + base.toString('hex'), themes[theme as keyof typeof themes].bg)
+      }
+  }
+})
+
+test('broken, unsupported or private backgrounds fall back to a normal PNG', async () => {
+  for (const ip of ['127.0.0.1', '::1', '::ffff:192.168.1.1', '169.254.169.254', '10.0.0.1', 'fc00::1'])
+    assert.equal(isPublic(ip), false)
+  assert.ok(isPublic('8.8.8.8'))
+  const url = '/api/days?width=320&height=690&date=2027-02-03'
+  const plain = await render(url, 320, 690)
+  for (const bg of ['bad url', 'file:///photo', 'data:image/png;base64,broken', 'http://127.0.0.1/example']) {
+    assert.ok((await render(url + '&bg=' + encodeURIComponent(bg), 320, 690)).equals(plain))
+  }
+  const image = await sharp({ create: { width: 2, height: 3, channels: 3, background: '#ffffff' } })
+    .png()
+    .toBuffer()
+  const withImage = await render(
+    url + '&bg=' + encodeURIComponent('data:image/png;base64,' + image.toString('base64')),
+    320,
+    690,
+  )
+  assert.ok(!withImage.equals(plain))
+})
+
+test('preview dates never get copied, including in a nested photo URL', () => {
+  const bg = 'https://example.org/img?date=2022-01-01&other=two+words'
+  for (const phone of phones) {
+    const u = new URL(shortcutPath('life', phone, 'midnight', '1990-04-02', bg, 'Asia/Tokyo'), origin)
+    assert.equal(u.searchParams.has('date'), false)
+    assert.equal(u.searchParams.get('tz'), 'Asia/Tokyo')
+    assert.equal(u.searchParams.get('bg'), bg)
+  }
+})
+
+test('Sunday aligned grids cover every date once, including six-row months', () => {
+  for (let year = 2000; year < 2400; year++)
+    for (const layout of ['months', 'quarters'] as const) {
+      const { total } = yearProgress(calendarDate(year, 1, 1))
+      const { panels, rows } = grid(layout, year, total)
+      let next = 0
+      for (const p of panels) {
+        assert.equal(p.first, next)
+        assert.equal(p.offset, calendarDate(year, 1, next + 1).getUTCDay())
+        assert.ok(p.offset + p.count <= rows * 7)
+        next += p.count
+      }
+      assert.equal(next, total)
+    }
+})
+
+test('no repeat notes within a year, including the next ten years', () => {
+  for (let y = 2026; y <= 2036; y++) {
+    const notes = new Set()
+    for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
+      const { text } = dailyNote(d, null)
+      assert.ok(!notes.has(text), d.toISOString() + ' ' + text)
+      notes.add(text)
+    }
+  }
+})
+
+test('public photo downloads keep a valid image and recheck redirect targets', async (t) => {
+  const { default: https } = await import('node:https')
+  const { Readable } = await import('node:stream')
+  const { EventEmitter } = await import('node:events')
+  const image = await sharp({ create: { width: 4, height: 3, channels: 3, background: '#ffffff' } })
+    .png()
+    .toBuffer()
+  const requests: string[] = []
+  const get = (
+    url: URL,
+    options: import('node:https').RequestOptions,
+    resolve: (res: import('node:stream').Readable) => void,
+  ) => {
+    requests.push(url.href)
+    assert.equal(options.family, 4)
+    const redirect = url.pathname === '/redirect'
+    resolve(
+      Object.assign(Readable.from([image]), {
+        statusCode: redirect ? 302 : 200,
+        headers: redirect ? { location: 'https://127.0.0.1/private' } : {},
+      }),
+    )
+    return new EventEmitter()
+  }
+  t.mock.method(https, 'get', get)
+  const url = '/api/months?width=400&height=870&date=2027-09-05'
+  const plain = await render(url, 400, 870)
+  const photo = await render(url + '&bg=https://8.8.8.8/photo', 400, 870)
+  assert.ok(!photo.equals(plain))
+  assert.ok((await render(url + '&bg=https://8.8.8.8/redirect', 400, 870)).equals(plain))
+  assert.deepEqual(requests, ['https://8.8.8.8/photo', 'https://8.8.8.8/redirect'])
+})

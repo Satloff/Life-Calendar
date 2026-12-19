@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-export const runtime = 'edge'
+import { themes } from '@/lib/themes'
 
 const DOCS = {
   name: 'Life Calendar API',
@@ -8,7 +8,7 @@ const DOCS = {
   baseUrl: 'https://life-cal-theo.vercel.app',
   endpoints: {
     '/api/days': {
-      description: 'Year progress as a grid of 365 days',
+      description: 'Year progress as a grid of 365 or 366 days',
       example: '/api/days?width=1206&height=2622&theme=amber',
     },
     '/api/months': {
@@ -31,14 +31,28 @@ const DOCS = {
       type: 'string',
       default: 'amber',
       description: 'Color theme',
-      options: ['amber', 'midnight', 'retro', 'terminal', 'paper', 'duck', 'blueprint', 'sage', 'rose', 'random'],
+      options: [...Object.keys(themes), 'random'],
+    },
+    tz: {
+      type: 'string',
+      default: 'UTC',
+      description: 'IANA time zone for today. Explicit dates take priority.',
     },
     date: { type: 'string', default: 'today', description: 'Current date (ISO format: 2024-01-15)' },
-    birthdate: { type: 'string', default: 'null', description: 'Birth date for life view and birthday highlighting (ISO format)' },
-    bg: { type: 'string', default: 'null', description: 'Background image URL (must be publicly accessible)' },
+    birthdate: {
+      type: 'string',
+      default: 'null',
+      description: 'Birth date for highlighting. Life defaults to 1990-01-01.',
+    },
+    bg: {
+      type: 'string',
+      default: 'null',
+      description: 'Background image URL (must be publicly accessible)',
+    },
   },
   usage: {
-    'iOS Shortcuts': 'Use "Get Contents of URL" action with your API URL, then "Set Wallpaper Photo" to Lock Screen',
+    'iOS Shortcuts':
+      'Use "Get Contents of URL" action with your API URL, then "Set Wallpaper Photo" to Lock Screen',
     'Direct Link': 'Access any endpoint URL directly in a browser to download the image',
   },
 }
@@ -51,4 +65,3 @@ export async function GET() {
     },
   })
 }
-

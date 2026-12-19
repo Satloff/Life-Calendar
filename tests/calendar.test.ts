@@ -1,0 +1,162 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  parseDate,
+  thanksgiving,
+  calendarDate,
+  yearProgress,
+  lifeProgress,
+  birthday,
+  todayIn,
+  ordinal,
+} from '../lib/calendar'
+import { getParams } from '../lib/params'
+import { dailyNote } from '../lib/events'
+import { themes } from '../lib/themes'
+
+const date = (s: string) => parseDate(s)!
+const note = (s: string, birth?: string) => dailyNote(date(s), birth ? date(birth) : null).text
+const now = new Date('2027-01-01T04:30:00Z')
+const params = (query: string) => getParams('https://example.org/api/days?' + query, now)
+
+test('old parameters, cache busters, themes and custom dimensions survive', () => {
+  for (const theme of Object.keys(themes)) {
+    const p = params(
+      'width=1206&height=2622&_t=1&theme=' +
+        theme +
+        '&bg=https%3A%2F%2Fa.org%2Fi%3Fa%3D1%26b%3D2&birthdate=1990-5-15',
+    )
+    assert.deepEqual(
+      [p.width, p.height, p.theme, p.bg, p.birthdate?.getUTCDate()],
+      [1206, 2622, theme, 'https://a.org/i?a=1&b=2', 15],
+    )
+  }
+  assert.ok(Object.hasOwn(themes, params('theme=random').theme))
+  const p = params('theme=constructor&width=-1&height=foo&date=2026-02-29&birthdate=1999-04-31')
+  assert.deepEqual([p.width, p.height, p.theme, p.birthdate], [1179, 2556, 'amber', null])
+  assert.equal(p.date.toISOString().slice(0, 10), '2027-01-01')
+  assert.equal(params('width=99999&height=99999').width, 1179)
+})
+
+test('dates are civil dates, even during a DST change or across New Year', () => {
+  assert.equal(todayIn(now, 'America/Denver').getUTCFullYear(), 2026)
+  assert.equal(todayIn(now, 'Pacific/Kiritimati').getUTCFullYear(), 2027)
+  assert.equal(params('tz=nope').date.getUTCFullYear(), 2027)
+  assert.equal(params('tz=America/Denver&date=2027-01-01').date.getUTCFullYear(), 2027)
+  assert.equal(lifeProgress(date('2027-03-15'), date('2027-03-08')).weeks, 1)
+  assert.equal(parseDate('2100-02-29'), null)
+  assert.equal(parseDate('2000-02-29')?.getUTCDate(), 29)
+  assert.deepEqual([1, 2, 3, 11, 12, 13, 21, 111].map(ordinal), [
+    '1st',
+    '2nd',
+    '3rd',
+    '11th',
+    '12th',
+    '13th',
+    '21st',
+    '111th',
+  ])
+})
+
+test('every date of a 400 year Gregorian cycle has the right index and progress', () => {
+  let count = 0
+  for (let y = 2000; y < 2400; y++) {
+    let index = 0
+    for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
+      const p = yearProgress(d)
+      assert.equal(p.day, ++index)
+      assert.equal(p.left, p.total - index)
+      assert.equal(p.percent === 100, d.getUTCMonth() === 11 && d.getUTCDate() === 31)
+      count++
+    }
+    assert.equal(index, yearProgress(calendarDate(y, 12, 31)).total)
+  }
+  assert.equal(count, 146097)
+})
+
+test('leap birthdays agree across views and life ends on the actual 90th birthday', () => {
+  const b = date('2000-02-29')
+  assert.equal(birthday(b, 2027)?.getUTCDate(), 28)
+  assert.equal(birthday(b, 2028)?.getUTCDate(), 29)
+  assert.equal(birthday(b, 1999), null)
+  assert.equal(lifeProgress(date('1999-01-01'), b).weeks, 0)
+  assert.equal(lifeProgress(date('2089-12-31'), b).percent < 100, true)
+  assert.equal(lifeProgress(date('2090-02-27'), b).percent, 99.9)
+  assert.equal(lifeProgress(date('2090-02-28'), b).percent, 100)
+  assert.equal(lifeProgress(date('2100-03-01'), b).percent, 100)
+  assert.match(note('2027-02-28', '2000-02-29'), /27th birthday/i)
+  assert.match(note('2027-01-01', '1990-01-01'), /birthday/i)
+})
+
+test('holidays follow the relevant calendar, including years with five Thursdays', () => {
+  for (const y of [2024, 2025, 2026, 2027, 2028, 2029, 2030]) {
+    const d = thanksgiving(y)
+    assert.equal(d.getUTCDay(), 4)
+    assert.ok(d.getUTCDate() >= 22 && d.getUTCDate() <= 28)
+  }
+  for (const [s, expected] of Object.entries({
+    '2027-01-01': '2027',
+    '2027-11-25': 'Thanksgiving',
+    '2026-11-26': 'Thanksgiving',
+    '2028-02-29': 'Leap',
+    '2027-03-28': 'Easter',
+    '2027-04-22': 'Passover',
+    '2027-06-04': 'Donut',
+    '2027-07-18': 'Ice Cream',
+    '2027-09-11': 'remember',
+    '2027-12-25': 'Christmas',
+    '2027-12-31': '2028',
+    '2027-02-06': 'Lunar New Year',
+  }))
+    assert.match(note(s), new RegExp(expected, 'i'), s)
+  assert.doesNotMatch(note('2027-11-27'), /Thanksgiving/)
+})
+
+test('every day has a short, renderable note', () => {
+  for (let y = 2026; y <= 2036; y++) {
+    for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
+      assert.match(dailyNote(d, null).text, /^[ -~]{1,52}$/)
+    }
+  }
+})
+
+test('new year, personal milestones, holidays and moments of remembrance', () => {
+  for (const [iso, expected] of Object.entries({
+    '2027-01-18': 'Martin Luther King',
+    '2027-02-15': 'Presidents',
+    '2027-05-09': 'Mother',
+    '2027-05-31': 'Memorial Day',
+    '2027-06-19': 'Juneteenth',
+    '2027-06-20': 'Father',
+    '2027-07-04': 'Independence Day',
+    '2027-09-06': 'Labor Day',
+    '2027-10-02': 'Rosh Hashanah',
+    '2027-10-11': 'Yom Kippur',
+    '2027-12-25': 'Hanukkah',
+    '2028-11-23': 'Thanksgiving',
+    '2030-02-03': 'Lunar New Year',
+    '2024-03-31': 'Easter',
+    '2025-04-20': 'Easter',
+    '2026-04-05': 'Easter',
+  }))
+    assert.ok(note(iso).includes(expected), iso + ' ' + note(iso))
+  assert.match(note('2027-01-03', '2024-04-08'), /1,000 days/)
+  assert.doesNotMatch(note('2027-09-11'), /happy/i)
+  assert.match(note('2027-11-25', '1991-11-25'), /36th birthday/)
+})
+
+test('word puzzles printed on the wallpaper are correct', () => {
+  const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
+  const sorted = (s: string) => letters(s).split('').sort().join('')
+  for (let d = calendarDate(2026, 1, 1); d.getUTCFullYear() <= 2036; d.setUTCDate(d.getUTCDate() + 1)) {
+    const line = dailyNote(d, null).text
+    if (line.startsWith('A palindrome:')) {
+      const clean = letters(line.split(':')[1])
+      assert.equal(clean, clean.split('').reverse().join(''), line)
+    }
+    const match = line.match(
+      /(?:The letters in |Rearrange )?([A-Z ]+) (?:also spell|spell|to get|rearranges to) ([A-Z ]+)\./,
+    )
+    if (match) assert.equal(sorted(match[1]), sorted(match[2]), line)
+  }
+})

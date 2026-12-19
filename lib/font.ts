@@ -1,30 +1,25 @@
-import { FONT } from './constants'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parse } from '@shuding/opentype.js'
 
-/**
- * Load the DepartureMono font for use in ImageResponse
- * Must be called from an edge runtime route
- */
-export async function loadFont(requestUrl: string): Promise<ArrayBuffer> {
-  const fontUrl = new URL(FONT.PATH, requestUrl)
-  const response = await fetch(fontUrl)
-  
-  if (!response.ok) {
-    throw new Error(`Failed to load font: ${response.statusText}`)
-  }
-  
-  return response.arrayBuffer()
+// Local vector outlines keep the same lettering on every host. The literal
+// path also lets Next trace this asset into the deployed function.
+const font = parse(
+  Uint8Array.from(readFileSync(join(process.cwd(), 'public/fonts/DepartureMono-Regular.otf'))).buffer,
+)
+
+export function lettering(
+  value: string,
+  x: number,
+  baseline: number,
+  size: number,
+  color: string,
+  align: 'left' | 'right' | 'center' = 'center',
+  maxWidth = Infinity,
+) {
+  const width = font.getAdvanceWidth(value, size)
+  const scale = Math.min(1, maxWidth / width)
+  const offset = align === 'center' ? width / 2 : align === 'right' ? width : 0
+  const path = font.getPath(value, x - offset * scale, baseline, size * scale).toPathData(2)
+  return '<path fill="' + color + '" d="' + path + '"/>'
 }
-
-/**
- * Font configuration for ImageResponse
- */
-export function getFontConfig(fontData: ArrayBuffer) {
-  return [
-    {
-      name: FONT.NAME,
-      data: fontData,
-      style: 'normal' as const,
-    },
-  ]
-}
-
