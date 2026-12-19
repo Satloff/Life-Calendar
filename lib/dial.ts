@@ -1,3 +1,4 @@
+import { celebrationArt, type Celebration } from './celebration'
 import { months } from './constants'
 import { grid } from './grid'
 import { yearProgress } from './calendar'
@@ -21,7 +22,7 @@ function polar(radius: number, degrees: number) {
   return [radius * Math.sin(a), -radius * Math.cos(a)]
 }
 
-export function dial(date: Date, colors: Theme, special = -1, notes = false) {
+export function dial(date: Date, colors: Theme, special = -1, notes = false, event?: Celebration) {
   const { year, day, left } = yearProgress(date)
   const active = orbitAccent(colors)
   const paths = { done: '', future: '' }
@@ -48,13 +49,17 @@ export function dial(date: Date, colors: Theme, special = -1, notes = false) {
     const current = i === date.getUTCMonth()
     return label(name, x, y + 11, 32, current ? active : colors.done, current ? 1.55 : 0.53, 0.08)
   })
-  const value = left === 0 ? String(year) : String(left)
-  const remaining = left === 0 ? 'Year complete' : (left === 1 ? 'day left in ' : 'days left in ') + year
-  return `<g aria-label="${value} ${remaining}" transform="translate(0 ${notes ? 488 : 552})" fill="none">
+  const caption = left === 0 ? 'Year complete' : left + (left === 1 ? ' day left' : ' days left')
+  const description = left === 0 ? year + ' Year complete' : caption + ' in ' + year
+  return `<g aria-label="${description}" transform="translate(0 ${notes ? 488 : 552})" fill="none">
     <path stroke="${colors.future}" stroke-width="2.9" d="${paths.future}"/>
     <path stroke="${colors.done}" stroke-width="4.1" d="${paths.done}"/>
     ${markers}${labels.join('')}
-    ${label(value, 0, 18, 124, colors.done, 3.5, -3.8, 310)}
-    ${label(remaining, 0, 94, 42, colors.done, 0.85, -1, 348)}
+    ${
+      event
+        ? `<g data-celebration="${event.kind}">${celebrationArt(event, colors)}</g>`
+        : label(String(year), 0, 11, 108, colors.done, 2, -3.8, 310) +
+          label(caption, 0, 87, 41, colors.done, 0.7, -0.7, 348)
+    }
   </g>`
 }

@@ -1,11 +1,13 @@
-import { caption } from '../../lib/caption'
+import { jumpDate, occasions } from './occasions'
 import { dailyNote, noteTitle } from '../../lib/events'
-import { dial } from '../../lib/dial'
+import { orbit } from '../../lib/orbit'
 import { compose } from '../../lib/composition'
-import { calendarDate, parseDate, yearProgress } from '../../lib/calendar'
+import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
 import { themes, type ThemeName } from '../../lib/themes'
 import { phones } from '../../lib/shortcut'
 
+const occasion = document.querySelector<HTMLSelectElement>('#occasion')!
+const birth = document.querySelector<HTMLInputElement>('#birth')!
 const day = document.querySelector<HTMLInputElement>('#day')!
 const date = document.querySelector<HTMLInputElement>('#date')!
 const palette = document.querySelector<HTMLSelectElement>('#palette')!
@@ -41,12 +43,11 @@ function draw() {
   screen.querySelector('span')!.textContent = label.format(selected)
   previous.disabled = ordinal === 1
   next.disabled = ordinal === total
-  const note = dailyNote(selected, null)
+  const birthdate = parseDate(birth.value)
+  const note = dailyNote(selected, birthdate)
   noteDate.textContent = noteTitle(note) ?? ''
   noteText.textContent = note.text
-  const scene = dial(selected, colors, -1, notes.checked)
-  const footer = notes.checked ? caption(ordinal, colors, note, true) : ''
-  const svg = compose(width, height, scene + footer, colors.bg)
+  const svg = compose(width, height, orbit(selected, colors, birthdate, notes.checked), colors.bg)
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
   status.textContent = hint
 }
@@ -62,6 +63,37 @@ date.onchange = () => {
   selected = parseDate(date.value) ?? selected
   date.value = selected.toISOString().slice(0, 10)
   draw()
+}
+function showBirthday() {
+  const value = parseDate(birth.value)
+  if (!value) return draw()
+  selected = birthday(value, Math.max(selected.getUTCFullYear(), value.getUTCFullYear()))!
+  notes.checked = true
+  date.value = selected.toISOString().slice(0, 10)
+  draw()
+}
+birth.onchange = showBirthday
+occasion.onchange = () => {
+  const kind = occasion.value as keyof typeof occasions
+  occasion.value = ''
+  if (!Object.hasOwn(occasions, kind)) return
+  if ((kind === 'birthday' || kind === 'rocket') && !birth.value) birth.value = '1992-08-12'
+  const birthdate = parseDate(birth.value)
+  const target = jumpDate(kind, selected, birthdate)
+  if (!target) {
+    status.textContent = 'Choose an earlier birthdate to preview this milestone.'
+    return
+  }
+  const oldYear = selected.getUTCFullYear()
+  selected = target
+  notes.checked = true
+  date.value = selected.toISOString().slice(0, 10)
+  draw()
+  if (dailyNote(selected, birthdate).celebration?.kind !== kind) {
+    status.textContent = 'Your birthday takes priority here. Clear the birthdate to see the holiday.'
+  } else if (oldYear !== selected.getUTCFullYear()) {
+    status.textContent = 'Showing ' + occasions[kind][0] + ' in ' + selected.getUTCFullYear() + '.'
+  }
 }
 notes.onchange = palette.onchange = size.onchange = draw
 button.onclick = async () => {

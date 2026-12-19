@@ -15,8 +15,9 @@ b{top:12%;font-size:27cqw;letter-spacing:-.065em;line-height:1.05}
 section{width:100%;max-width:360px}
 h1{font-size:clamp(50px,6vw,80px);letter-spacing:-.066em;margin:0}
 p{color:#545551;line-height:1.48;margin:10px 0 28px;max-width:34ch}
-.row{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #2223;padding:13px 0}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #2223;padding:10px 0}
 select,input,button{font:inherit;color:inherit;accent-color:#fa5109}
+select{max-width:67%}
 select,input[type=date]{min-width:0;border:none;border-radius:4px;padding:8px;background:#f7f6f1}
 .scrub{display:flex;align-items:center;gap:10px}
 input[type=range]{width:100%;min-width:0;height:36px;margin:0;cursor:ew-resize}
@@ -36,19 +37,25 @@ small{display:block;color:#52534e;margin-top:10px;text-align:center;line-height:
 <div class="screen" aria-hidden="true"><img alt=""><span></span><b>9:41</b>CONTROLS</div>
 <section>
 <h1>Orbit</h1>
-<p>Drag through the year or use the arrows to explore each day’s fact or event.</p>
-<label class="row">Date <input id="date" type="date" value="2027-07-20" min="0001-01-01" max="9999-12-31"></label>
+<p>Slide through the year or jump to a celebration.</p>
+<label class="row">Date <input id="date" type="date" value="2027-06-04" min="0001-01-01" max="9999-12-31"></label>
 <div class="scrub">
 <button id="previous" type="button" aria-label="Previous day">‹</button>
-<input id="day" type="range" min="1" max="365" value="201" aria-label="Day of the year">
+<input id="day" type="range" min="1" max="365" value="155" aria-label="Day of the year">
 <button id="next" type="button" aria-label="Next day">›</button>
 </div>
 <output for="day date"><strong id="note-date"></strong><strong id="note-text"></strong></output>
 <label class="row">Include on wallpaper <input id="notes" type="checkbox" checked></label>
+<label class="row">Jump to
+<select id="occasion">
+<option value="">Select a day</option>
+OCCASIONS
+</select></label>
+<label class="row">Birthdate <input id="birth" type="date" min="0001-01-01" max="9999-12-31"></label>
 <label class="row">Palette <select id="palette">OPTIONS</select></label>
 <label class="row">Resolution <select id="size"></select></label>
 <button id="save" type="button">Save wallpaper</button>
-<small role="status">Saves the selected date as a PNG without the clock or controls.</small>
+<small role="status">Personal milestones use a sample birthdate if left blank. The PNG omits the clock and controls.</small>
 </section>
 </main>
 <script>LOGIC</script>

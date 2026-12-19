@@ -12,6 +12,8 @@ This is a curated calendar. Official observances and informal celebrations appea
 
 ## Daily entries
 
+See [sources by caption](docs/discoveries.md) for the rotating facts and selected calendar dates.
+
 * [UN observances](https://www.un.org/en/observances/list-days-weeks), [UNESCO international days](https://www.unesco.org/en/days/list), [World Bee Day](https://www.fao.org/world-bee-day/en) and [International Mountain Day](https://static.un.org/en/events/mountainday/) inform the international dates.
 * [Time and Date](https://www.timeanddate.com/holidays/fun/) covers informal dates such as [Fibonacci Day](https://www.timeanddate.com/holidays/fun/fibonacci-day), [Towel Day](https://www.timeanddate.com/holidays/fun/towel-day) and [Pi Approximation Day](https://www.timeanddate.com/holidays/fun/pi-approximation-day). Other celebrations include [Make Music Day](https://makemusicday.org/about/faq/). These are cultural references and some have multiple local dates.
 * Outdoor anniversaries draw on [National Park Service park anniversaries](https://www.nps.gov/subjects/npscelebrates/park-annivesaries.htm), the [National Archives](https://www.archives.gov/legislative/features/national-park-service/yellowstone.html), [Everglades dedication](https://www.nps.gov/ever/learn/historyculture/parkestablish.htm) and [NZ History on the Everest summit](https://nzhistory.govt.nz/edmund-hillary-and-tensing-norgay-reach-summit-of-everest).

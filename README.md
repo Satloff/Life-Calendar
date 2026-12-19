@@ -6,7 +6,7 @@ Five ways to track a year or a lifetime on your iPhone lock screen. Today's mark
 
 [Try Orbit offline](docs/orbit.html) · [Compare all five wallpapers](docs/wallpapers.png) · [Offline gallery](docs/gallery.html) · [2027 daily calendar](docs/2027.md)
 
-Open the Orbit preview in a browser. Drag the slider or use the arrows to read daily facts and events. The preview starts with illustrated notes enabled. Turn off **Include on wallpaper** to save just the dial. Use a Shortcut for automatic daily updates. Open the gallery to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
+Open the Orbit preview in a browser. Drag the slider or use the arrows to read daily facts and events. Use **Jump to** for [special days](docs/orbit-treats.png) and [birthday and holiday examples](docs/orbit-holidays.png). The preview starts with illustrated notes enabled. A birthday or milestone jump fills in August 12, 1992 if no birthdate is set. You can edit or clear it. The offline preview keeps the birthdate on your device. Turn off **Include on wallpaper** to save just the dial. Use a Shortcut for automatic daily updates. Open the gallery to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
 
 ## iPhone setup
 
@@ -27,7 +27,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 | `/api/months` | 12 dot calendars, Sunday first. The current month and day are highlighted. |
 | `/api/quarters` | Four horizontal bands with individual progress percentages. Each column is a week starting Sunday. |
 | `/api/life` | Nine decades of weeks. Each row starts with the first week beginning at that age, with 52 or 53 marks. A pointer identifies the current row. |
-| `/api/orbit` | A clockwise dial with one tick per day. Each month gets an equal sector. The long marker is today. The center counts days left in the year. |
+| `/api/orbit` | A clockwise dial with one tick per day. Each month gets an equal sector. The long marker is today. The year sits above a small countdown. On special days with notes enabled, the illustration moves into the center and the percentage and days left appear below the greeting. |
 
 | Parameter | Default | Behavior |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 | date | Today | YYYY-MM-DD overrides the clock. An impossible date falls back to today. |
 | tz | UTC | IANA zone such as America/Denver. New links use the browser zone at copy time. This stays fixed when traveling. Unknown zones use UTC. |
 | birthdate | None | YYYY-MM-DD. Life uses 1990-01-01 for progress if absent. Only explicit birthdays trigger greetings. |
-| notes | Off for Orbit | Add `notes=1` to include the daily illustration and caption on Orbit. Other layouts ignore this setting. |
+| notes | Off for Orbit | Add `notes=1` to include the daily illustration and caption on Orbit. Other layouts ignore this setting. Include a birthdate to see age candles on birthdays and a rocket on personal 1,000 day milestones. |
 | bg | None | URL-encoded public HTTP or HTTPS photo, centered and cropped at 15% opacity. Unavailable or invalid images fall back to the theme. |
 
 ```text

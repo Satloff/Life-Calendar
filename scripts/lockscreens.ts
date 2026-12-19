@@ -34,7 +34,19 @@ const orbits: typeof samples = [
 const captions: typeof samples = [
   ['orbit', 'paper', '2027-02-03'],
   ['orbit', 'midnight', '2027-07-20'],
-  ['orbit', 'paper', '2027-10-31'],
+  ['orbit', 'paper', '2027-01-06'],
+]
+const holidays: typeof samples = [
+  ['orbit', 'paper', '2027-08-12'],
+  ['orbit', 'midnight', '2027-11-25'],
+  ['orbit', 'paper', '2027-02-14'],
+  ['orbit', 'midnight', '2026-12-25'],
+]
+const treats: typeof samples = [
+  ['orbit', 'paper', '2028-02-29'],
+  ['orbit', 'midnight', '2027-06-04'],
+  ['orbit', 'paper', '2027-12-11'],
+  ['orbit', 'midnight', '2027-10-31'],
 ]
 async function phone([layout, theme, date]: (typeof samples)[number], birthday: boolean, notes: boolean) {
   const url = new URL('/api/' + layout, 'https://example.org')
@@ -74,11 +86,18 @@ async function phone([layout, theme, date]: (typeof samples)[number], birthday: 
 
 async function render(name: string, examples: typeof samples) {
   const screens = await Promise.all(
-    examples.map((sample) => phone(sample, examples === samples, examples === captions)),
+    examples.map((sample) =>
+      phone(
+        sample,
+        examples === samples || sample[2] === '2027-08-12',
+        examples === captions || examples === holidays || examples === treats,
+      ),
+    ),
   )
-  const positions = [76, 988, 1900]
-  const frame = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="2780" height="1900">
-    <rect width="2780" height="1900" fill="#e1dfd8"/>
+  const positions = examples.map((_, i) => 76 + i * 912)
+  const frame =
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${positions.length * 912 + 44}" height="1900">
+    <rect width="${positions.length * 912 + 44}" height="1900" fill="#e1dfd8"/>
     ${positions.map((x) => `<rect x="${x - 17}" y="59" width="838" height="1782" rx="130" fill="#0e0f10" stroke="#656564" stroke-width="5"/>`).join('')}
   </svg>`)
   const board = await sharp(frame)
@@ -86,10 +105,12 @@ async function render(name: string, examples: typeof samples) {
     .png()
     .toBuffer()
   await sharp(board)
-    .resize(1668)
+    .resize(Math.round((positions.length * 912 + 44) * 0.6))
     .png()
     .toFile('docs/' + name + '.png')
 }
 void render('lockscreens', samples)
   .then(() => render('orbit', orbits))
   .then(() => render('orbit-notes', captions))
+  .then(() => render('orbit-holidays', holidays))
+  .then(() => render('orbit-treats', treats))

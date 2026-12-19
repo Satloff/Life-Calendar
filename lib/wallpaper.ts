@@ -5,7 +5,7 @@ import { dailyNote } from './events'
 import { lettering } from './font'
 import { dayGrid, monthGrid, quarterGrid, weekGrid } from './marks'
 import { compose } from './composition'
-import { dial } from './dial'
+import { orbit } from './orbit'
 import { caption } from './caption'
 import { getParams, type WallpaperParams } from './params'
 import { themes } from './themes'
@@ -13,6 +13,7 @@ import { background } from './background'
 
 function chart(layout: Layout, p: WallpaperParams) {
   const colors = themes[p.theme]
+  if (layout === 'orbit') return orbit(p.date, colors, p.birthdate, p.notes)
   const { year, day, total, left, percent } = yearProgress(p.date)
   const birth = p.birthdate ?? parseDate(DEFAULTS.BIRTHDATE)!
   const life = layout === 'life' ? lifeProgress(p.date, birth) : null
@@ -20,11 +21,7 @@ function chart(layout: Layout, p: WallpaperParams) {
   const special = anniversary ? yearProgress(anniversary).day - 1 : -1
   const current = day - 1
   const remaining = left === 0 ? 'YEAR COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT')
-  const footer =
-    layout === 'orbit' && !p.notes
-      ? ''
-      : caption(day, colors, dailyNote(p.date, p.birthdate), layout === 'orbit')
-  if (layout === 'orbit') return dial(p.date, colors, special, p.notes) + footer
+  const footer = caption(day, colors, dailyNote(p.date, p.birthdate))
   const summary = life
     ? life.weeks.toLocaleString('en-US') + (life.weeks === 1 ? ' WEEK' : ' WEEKS')
     : remaining

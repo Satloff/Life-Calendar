@@ -1,3 +1,4 @@
+import { occasions } from './occasions'
 // Run locally with node --import tsx scripts/studies/generate.ts
 import { readFileSync, writeFileSync } from 'node:fs'
 import { build } from 'esbuild'
@@ -23,6 +24,7 @@ async function generate() {
   )
   // The offline SVG uses the same outlines as the API, including the captions.
   const alphabet = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i))
+  alphabet.push('·')
   const outlines = Object.fromEntries(alphabet.map((char) => [char, dialGlyph(char)]))
   const bundle = await build({
     entryPoints: ['scripts/studies/browser.ts', 'scripts/studies/orbit.ts'],
@@ -55,6 +57,12 @@ async function generate() {
   const script = (name: string) => bundle.outputFiles.find((f) => f.path.endsWith('/' + name + '.js'))!.text
   const orbit = readFileSync('scripts/studies/orbit.html', 'utf8')
     .replace('CONTROLS', controls)
+    .replace(
+      'OCCASIONS',
+      Object.entries(occasions)
+        .map(([value, [text]]) => `<option value="${value}">${text}</option>`)
+        .join(''),
+    )
     .replace('OPTIONS', options)
     .replace('LOGIC', () => script('orbit'))
   writeFileSync('docs/orbit.html', orbit)

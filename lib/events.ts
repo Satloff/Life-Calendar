@@ -1,3 +1,4 @@
+import type { Celebration } from './celebration'
 import { thanksgiving, birthday, calendarDate, daysBetween, ordinal, yearProgress } from './calendar'
 import { almanac } from './almanac'
 
@@ -26,9 +27,23 @@ export type Icon =
   | 'duck'
   | 'alien'
   | 'snow'
-export type Note = { text: string; title?: string; icon?: Icon; anniversaryYear?: number }
+export type Note = {
+  text: string
+  celebration?: Celebration
+  title?: string
+  icon?: Icon
+  anniversaryYear?: number
+}
 export function noteTitle(note: Note) {
   return note.anniversaryYear ? 'On this day in ' + note.anniversaryYear : note.title
+}
+function celebration(
+  kind: Exclude<Celebration['kind'], 'birthday'>,
+  text: string,
+  icon: Icon,
+  title?: string,
+): Note {
+  return { text, icon, title, celebration: { kind } }
 }
 const event = (text: string, icon: Icon = 'star', title?: string): Note => ({ text, icon, title })
 
@@ -89,17 +104,17 @@ const holyDays: Record<string, Note> = {
   '15 Nisan': event('Passover', 'candle'),
   '1 Tishri': event('Rosh Hashanah', 'leaf'),
   '10 Tishri': event('Yom Kippur', 'candle'),
-  '25 Kislev': event('Hanukkah', 'candle'),
+  '25 Kislev': celebration('hanukkah', 'Hanukkah', 'candle'),
 }
 
 const fixed: Record<string, Note> = {
   '2-2': event('Groundhog Day. Groundhog Day.'),
-  '2-14': event("Happy Valentine's Day", 'heart'),
-  '2-29': event('An extra day, once in a while.', 'egg', 'Leap Day'),
+  '2-14': celebration('valentine', "Happy Valentine's Day", 'heart'),
+  '2-29': celebration('frog', 'Happy Leap Day!', 'egg'),
   '3-8': event("International Women's Day", 'flower'),
-  '3-14': event('3.141592653589793', 'pi', 'Pi Day'),
+  '3-14': celebration('pi', '3.141592653589793', 'pi', 'Pi Day'),
   '3-17': event("Happy St. Patrick's Day", 'leaf'),
-  '4-1': event('It is still April 1.', 'duck', 'April Fools!'),
+  '4-1': celebration('disguise', 'April Fools!', 'duck'),
   '4-22': event('Earth Day', 'leaf'),
   '5-4': event('May the fourth be with you', 'rocket'),
   '6-19': event('Juneteenth', 'star'),
@@ -109,12 +124,12 @@ const fixed: Record<string, Note> = {
   '8-13': event('Left-Handers Day', 'heart'),
   '9-11': event('We remember', 'candle', 'September 11'),
   '9-19': event('Talk Like a Pirate Day. Arrr!', 'flag'),
-  '10-31': event('Happy Halloween', 'ghost'),
+  '10-31': celebration('pumpkin', 'Happy Halloween', 'ghost'),
   '11-11': event('Veterans Day', 'flag'),
   '11-23': event('1  1  2  3  5  8  13', 'star', 'Fibonacci Day'),
-  '12-11': event('International Mountain Day', 'mountain'),
+  '12-11': celebration('mountain', 'International Mountain Day', 'mountain'),
   '12-24': event('Christmas Eve', 'snow'),
-  '12-25': event('Merry Christmas', 'tree'),
+  '12-25': celebration('christmas', 'Merry Christmas', 'tree'),
 }
 
 function holiday(date: Date, key: string) {
@@ -123,24 +138,25 @@ function holiday(date: Date, key: string) {
   const d = date.getUTCDate()
   const weekday = date.getUTCDay()
   const nth = (day: number, n: number) => weekday === day && Math.ceil(d / 7) === n
-  if (key === '1-1') return event('Happy ' + y + '!')
-  if (key === '12-31') return event('Next up, ' + (y + 1), 'star', "New Year's Eve")
+  if (key === '1-1') return celebration('sunrise', 'Happy ' + y + '!', 'sun')
+  if (key === '12-31') return celebration('fireworks', 'Next up, ' + (y + 1), 'star', "New Year's Eve")
   if (key === '9-11' && y >= 2001) return fixed[key]
   if (m === 1 && nth(1, 3)) return event('Martin Luther King Jr. Day', 'candle')
-  if (key === lunarNewYear[y]) return event('Lunar New Year', 'moon')
+  if (key === lunarNewYear[y]) return celebration('lantern', 'Lunar New Year', 'moon')
   if (m === 2 && nth(1, 3)) return event("Presidents' Day", 'flag')
-  if (+date === +easter(y)) return event('Happy Easter', 'egg')
+  if (+date === +easter(y)) return celebration('egg', 'Happy Easter', 'egg')
   if (m === 5 && weekday === 1 && d >= 25) return event('Memorial Day', 'candle')
   if (m === 9 && nth(1, 1)) return event('Labor Day', 'sun')
-  if (+date === +thanksgiving(y)) return event('Happy Thanksgiving', 'leaf')
-  if (key === '12-25' && hebrew.format(date) === '25 Kislev') return event('Christmas and Hanukkah', 'candle')
+  if (+date === +thanksgiving(y)) return celebration('thanksgiving', 'Happy Thanksgiving', 'leaf')
+  if (key === '12-25' && hebrew.format(date) === '25 Kislev')
+    return celebration('lights', 'Christmas and Hanukkah', 'candle')
   if (key === '12-25' || key === '6-19' || key === '7-4' || key === '11-11') return fixed[key]
   const holyDay = holyDays[hebrew.format(date)]
   if (holyDay) return holyDay
   if (m === 5 && nth(0, 2)) return event("Mother's Day", 'flower')
   if (m === 6 && nth(0, 3)) return event("Father's Day", 'heart')
-  if (m === 6 && nth(5, 1)) return event('National Donut Day', 'sun')
-  if (m === 7 && nth(0, 3)) return event('National Ice Cream Day', 'snow')
+  if (m === 6 && nth(5, 1)) return celebration('donut', 'National Donut Day', 'sun')
+  if (m === 7 && nth(0, 3)) return celebration('iceCream', 'National Ice Cream Day', 'snow')
   return key === '9-11' ? undefined : fixed[key]
 }
 
@@ -149,13 +165,18 @@ export function dailyNote(date: Date, birth: Date | null): Note {
   const key = date.getUTCMonth() + 1 + '-' + date.getUTCDate()
   if (birth && birthday(birth, year)?.getTime() === date.getTime()) {
     const age = year - birth.getUTCFullYear()
-    return event(age ? 'Happy ' + ordinal(age) + ' birthday!' : 'Welcome to the world!', 'cake')
+    return {
+      text: age ? 'Happy ' + ordinal(age) + ' birthday!' : 'Welcome to the world!',
+      icon: 'cake',
+      celebration: { kind: 'birthday', age, days: daysBetween(birth, date) },
+    }
   }
   const occasion = holiday(date, key)
   if (occasion) return occasion
   if (birth && date > birth) {
     const age = daysBetween(birth, date)
-    if (age % 1000 === 0) return event(age.toLocaleString('en-US') + ' days on Earth', 'rocket')
+    if (age % 1000 === 0)
+      return celebration('rocket', age.toLocaleString('en-US') + ' days on Earth', 'rocket')
     if (age % 3500 === 0) return event((age / 7).toLocaleString('en-US') + ' weeks on Earth', 'moon')
   }
   if (date.getUTCDate() === 13 && date.getUTCDay() === 5)
@@ -163,7 +184,7 @@ export function dailyNote(date: Date, birth: Date | null): Note {
       'Friday the 13th in ' + date.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }),
       'ghost',
     )
-  if (day === Math.ceil(total / 2)) return event('Halfway through ' + year + ' today', 'sun')
+  if (day === Math.ceil(total / 2)) return celebration('halfway', 'Halfway through ' + year, 'sun')
   if (day === 100) return event('Triple digits! Day 100 of ' + year)
   if (day === 256) return event('2 to the eighth power is 256.', 'alien', "Programmers' Day")
   if (left === 100) return event('The final 100 days start tomorrow', 'flag')

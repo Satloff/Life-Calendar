@@ -58,7 +58,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'sh
 const lines = [
   '# ' + year + ' daily calendar',
   '',
-  'These are the default messages for all five wallpapers. A personal birthday or milestone can change the message for that date. The last column identifies special artwork. Other days rotate through seven small illustrations.',
+  'These are the default messages for all five wallpapers. A personal birthday or milestone can change the message for that date. The last column lists the Orbit center illustration on celebration days and the small icon on other dates. Unmarked dates rotate through seven small illustrations.',
   '',
 ]
 for (let d = calendarDate(year, 1, 1); d.getUTCFullYear() === year; d.setUTCDate(d.getUTCDate() + 1)) {
@@ -68,7 +68,15 @@ for (let d = calendarDate(year, 1, 1); d.getUTCFullYear() === year; d.setUTCDate
   const title = noteTitle(note)
   const message = title ? '**' + title + '** ' + note.text : note.text
   lines.push(
-    '| ' + weekday.format(d) + ' ' + d.getUTCDate() + ' | ' + message + ' | ' + (note.icon ?? '') + ' |',
+    '| ' +
+      weekday.format(d) +
+      ' ' +
+      d.getUTCDate() +
+      ' | ' +
+      message +
+      ' | ' +
+      (note.celebration ? '**' + note.celebration.kind + '**' : (note.icon ?? '')) +
+      ' |',
   )
   if (calendarDate(year, d.getUTCMonth() + 1, d.getUTCDate() + 1).getUTCDate() === 1) lines.push('')
 }
