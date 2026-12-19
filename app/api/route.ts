@@ -16,7 +16,7 @@ const DOCS = {
       example: '/api/months?width=1206&height=2622&theme=midnight',
     },
     '/api/quarters': {
-      description: 'Year progress as four horizontal quarters with one column per week',
+      description: 'Four quarterly dot grids in a 2 by 2 layout with Sunday as the first column',
       example: '/api/quarters?width=1206&height=2622&theme=retro',
     },
     '/api/life': {

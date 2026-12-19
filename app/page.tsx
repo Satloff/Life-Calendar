@@ -13,7 +13,7 @@ const options = [...palette, 'random'] as const
 const instructions: Record<Layout, string> = {
   days: 'Read left to right. The open square marks today.',
   months: 'Weeks start on Sunday. The ring marks today.',
-  quarters: 'Each column is a week, starting Sunday. The percentages track each quarter.',
+  quarters: 'Four quarters, one dot per day. Weeks start on Sunday. The ring marks today.',
   life: 'Each mark is one week up to age 90. Each band spans a decade.',
   orbit: 'Start at the top and read clockwise. Each tick is one day. The long hand marks today.',
 }

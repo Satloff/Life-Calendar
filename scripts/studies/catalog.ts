@@ -1,7 +1,8 @@
 import { birthday, lifeProgress, parseDate, yearProgress } from '../../lib/calendar'
 import { DEFAULTS } from '../../lib/constants'
 import { label } from '../../lib/label'
-import { dayGrid, monthGrid, quarterGrid, weekGrid } from '../../lib/marks'
+import { dayGrid, monthGrid, quarterBands, weekGrid } from '../../lib/marks'
+import { quarters } from '../../lib/quarters'
 import { orbit } from '../../lib/orbit'
 import { studies } from './art'
 import { collection } from './collection'
@@ -24,7 +25,7 @@ const gridLabel = (
 }
 const sampleBirth = parseDate(DEFAULTS.BIRTHDATE)!
 const gridArt =
-  (layout: 'days' | 'months' | 'quarters' | 'life') =>
+  (layout: 'days' | 'months' | 'bands' | 'life') =>
   ({ date, birth, year, total, day, color, accent }: Position) => {
     const ink = { ...color, now: accent }
     const anniversary = birthday(birth, year)
@@ -35,8 +36,8 @@ const gridArt =
         ? weekGrid(start, lifeProgress(date, start).current, ink, gridLabel)
         : layout === 'months'
           ? monthGrid(year, day - 1, special, ink, gridLabel)
-          : layout === 'quarters'
-            ? quarterGrid(year, day - 1, special, ink, gridLabel)
+          : layout === 'bands'
+            ? quarterBands(year, day - 1, special, ink, gridLabel)
             : dayGrid(total, day - 1, special, ink)
     return `<g transform="translate(0 410) scale(.85) translate(0 -574)">${chart}</g>`
   }
@@ -63,8 +64,8 @@ const calendars: Study[] = [
   },
   {
     name: 'Quarters',
-    description: 'Each band spans three months. The columns follow calendar weeks.',
-    draw: gridArt('quarters'),
+    description: 'One dot per day in four quarters. Weeks start on Sunday. The ring marks today.',
+    wallpaper: quarters,
   },
 ]
 
@@ -93,6 +94,13 @@ export const groups: Record<string, Study[]> = {
   Favorites: favorites,
   Originals: originals,
   'First studies': [...collection, ...objects].filter((item) => !favorites.includes(item)),
-  'Latest studies': latest.filter((item) => !favorites.includes(item)),
+  'Latest studies': [
+    ...latest.filter((item) => !favorites.includes(item)),
+    {
+      name: 'Bands',
+      description: 'Each band spans three months. The columns follow calendar weeks.',
+      draw: gridArt('bands'),
+    },
+  ],
 }
 export const catalog = Object.values(groups).flat()

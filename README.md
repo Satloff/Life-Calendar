@@ -12,7 +12,7 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 **Orbit is done for now.** The design is frozen at `fd7a871`. Physical iPhone testing and deployment are separate release steps.
 
-[Open the core gallery](docs/compare.html). The shortlist is closed at ten designs. It combines [Days, Months, Life, Orbit and Quarters](docs/calendars.png) with [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png). Choose **All 30 designs** to revisit the other studies, including the [originals](docs/originals.png).
+[Open the core gallery](docs/compare.html). The shortlist is closed at ten designs. It combines [Days, Months, Life, Orbit and Quarters](docs/calendars.png) with [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png). Choose **All 31 designs** to revisit the other studies, including the [originals](docs/originals.png) and the horizontal quarter layout under **Bands**.
 
 The iPhone date shows the month. The centered line below the artwork counts down the days left in the year. Life shows weeks and lifetime progress, and Orbit keeps its countdown inside the dial. Paper is the default palette. Enter a birthdate to personalize Life and the daily notes. With no birthdate, Life uses January 1, 1990 as a sample.
 
@@ -43,7 +43,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 | --- | --- |
 | `/api/days` | 365 or 366 days in reading order, 18 per row |
 | `/api/months` | 12 dot calendars, Sunday first. The current month and day are highlighted. |
-| `/api/quarters` | Four horizontal bands with individual progress percentages. Each column is a week starting Sunday. |
+| `/api/quarters` | [Four quarterly dot grids](docs/quarters.png) in a 2 by 2 layout. Weeks start on Sunday. A ring marks today. |
 | `/api/life` | Nine decades of weeks. Each row starts with the first week beginning at that age, with 52 or 53 marks. A pointer identifies the current row. |
 | `/api/orbit` | A clockwise dial with one tick per day. Each month gets an equal sector. The long marker is today. The year sits above a small countdown. On special days with notes enabled, the illustration moves into the center and the percentage and days left appear below the greeting. |
 

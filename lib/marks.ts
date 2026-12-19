@@ -5,7 +5,7 @@ import { lettering } from './font'
 type Ink = Record<keyof Theme, string>
 
 // Bundle like-colored cells into paths so even the Life view has just a few layers.
-function field(current: number, special: number, colors: Ink) {
+export function field(current: number, special: number, colors: Ink) {
   const paths = { done: '', future: '', now: '', special: '' }
   let center = ''
   function mark(index: number, x: number, y: number, size: number, round = false, stretch = 1) {
@@ -62,7 +62,7 @@ export function monthGrid(year: number, current: number, special: number, colors
   return labels + dots.render()
 }
 
-export function quarterGrid(year: number, current: number, special: number, colors: Ink, text = lettering) {
+export function quarterBands(year: number, current: number, special: number, colors: Ink, text = lettering) {
   const dots = field(current, special, colors)
   let labels = ''
   grid('quarters', year).panels.forEach(({ first, count, label, offset }, q) => {

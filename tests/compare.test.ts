@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { parseDate } from '../lib/calendar'
+import { calendarDate, parseDate } from '../lib/calendar'
 import { compose } from '../lib/composition'
 import { orbit } from '../lib/orbit'
 import { themes } from '../lib/themes'
@@ -113,5 +113,32 @@ test('The shared countdown handles singular, leap and final days', () => {
   ]) {
     const svg = render(gondola, parseDate(date)!, themes.paper, false)
     assert.ok(svg.includes(`aria-label="${expected}"`), date)
+  }
+})
+
+test('Quarters puts each date in a distinct Sunday-aligned cell of the right quadrant', () => {
+  const quarters = core.find((item) => item.name === 'Quarters')!
+  assert.ok(catalog.some((item) => item.name === 'Bands'))
+  for (const year of [2027, 2028]) {
+    const cells = new Set<string>()
+    const sizes = [0, 0, 0, 0]
+    const total = year === 2027 ? 365 : 366
+    for (let i = 1; i <= total; i++) {
+      const date = calendarDate(year, 1, i)
+      const svg = render(quarters, date, themes.paper, false)
+      const ring = svg.match(/<circle cx="(-?\d+)" cy="(\d+)"/)
+      assert.ok(ring)
+      const x = Number(ring[1]),
+        y = Number(ring[2])
+      const quarter = Math.floor(date.getUTCMonth() / 3)
+      const quadrant = (x > 0 ? 1 : 0) + (y > 410 ? 2 : 0)
+      assert.equal(quadrant, quarter)
+      assert.equal((x - (x < 0 ? -153 : 153)) / 30 + 3, date.getUTCDay())
+      assert.equal((svg.match(/<circle /g) ?? []).length, 1)
+      sizes[quadrant]++
+      cells.add(x + ',' + y)
+    }
+    assert.deepEqual(sizes, [total - 275, 91, 92, 92])
+    assert.equal(cells.size, total)
   }
 })

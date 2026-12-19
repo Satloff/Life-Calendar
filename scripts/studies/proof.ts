@@ -27,15 +27,16 @@ function type(value: string, x: number, y: number, size: number, ink: string, tr
     return `<path fill="${ink}" d="${path}"/>`
   }).join('')
 }
-const date = calendarDate(2027, 7, 20)
-const label = new Intl.DateTimeFormat('en-US', {
+const defaultDate = calendarDate(2027, 7, 20)
+const dateLabel = new Intl.DateTimeFormat('en-US', {
   weekday: 'long',
   month: 'long',
   day: 'numeric',
   timeZone: 'UTC',
-}).format(date)
-function sample(i: number, column: number, recent?: Study[]) {
-  const c = recent && [collection, objects, latest].includes(recent) ? studyPalette(i) : themes.paper
+})
+function sample(i: number, column: number, recent?: Study[], date = defaultDate) {
+  const label = dateLabel.format(date)
+  const c = recent && !Object.values(groups).includes(recent) ? studyPalette(column) : themes.paper
   const device = renderToStaticMarkup(createElement(LockControls, { ink: c.done }))
   const x = 202 + column * 454
   return `<g transform="translate(${x + 22},26)">
@@ -57,7 +58,10 @@ function sample(i: number, column: number, recent?: Study[]) {
   </g>`
 }
 async function proof() {
-  const boards: [string, number[], Study[]?][] = [
+  const quarter = groups.Calendars.find((item) => item.name === 'Quarters')!
+  const examples = [quarter, quarter, quarter]
+  const boards: [string, number[], Study[]?, Date[]?][] = [
+    ['quarters', [0, 1, 2], examples, [calendarDate(2027, 1, 1), defaultDate, calendarDate(2027, 11, 25)]],
     ['calendars', [0, 1, 2, 3, 4], groups.Calendars],
     ['originals', [0, 1, 2, 3, 4], groups.Originals],
     ['compare-1', [0, 1, 2, 3], latest],
@@ -70,9 +74,9 @@ async function proof() {
     ['concepts-2', [3, 4, 5]],
     ['bloom-hourglass', [4, 5]],
   ]
-  for (const [name, indexes, recent] of boards) {
+  for (const [name, indexes, recent, dates] of boards) {
     const width = indexes.length * 454 - 6
-    const svg = `<svg width="${width * 2}" height="1960" viewBox="0 0 ${width} 980" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="980" fill="#dedcd5"/>${indexes.map((i, column) => sample(i, column, recent)).join('')}</svg>`
+    const svg = `<svg width="${width * 2}" height="1960" viewBox="0 0 ${width} 980" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="980" fill="#dedcd5"/>${indexes.map((i, column) => sample(i, column, recent, dates?.[column])).join('')}</svg>`
     await sharp(Buffer.from(svg))
       .resize(Math.round(width * 1.25))
       .png()

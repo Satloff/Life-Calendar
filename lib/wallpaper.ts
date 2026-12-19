@@ -3,8 +3,9 @@ import { birthday, lifeProgress, parseDate, yearProgress } from './calendar'
 import { DEFAULTS, type Layout } from './constants'
 import { dailyNote } from './events'
 import { lettering } from './font'
-import { dayGrid, monthGrid, quarterGrid, weekGrid } from './marks'
+import { dayGrid, monthGrid, weekGrid } from './marks'
 import { compose } from './composition'
+import { quarters } from './quarters'
 import { orbit } from './orbit'
 import { caption } from './caption'
 import { getParams, type WallpaperParams } from './params'
@@ -14,6 +15,7 @@ import { background } from './background'
 function chart(layout: Layout, p: WallpaperParams) {
   const colors = themes[p.theme]
   if (layout === 'orbit') return orbit(p.date, colors, p.birthdate, p.notes)
+  if (layout === 'quarters') return quarters(p.date, colors, p.birthdate, true)
   const { year, day, total, left, percent } = yearProgress(p.date)
   const birth = p.birthdate ?? parseDate(DEFAULTS.BIRTHDATE)!
   const life = layout === 'life' ? lifeProgress(p.date, birth) : null
@@ -31,9 +33,7 @@ function chart(layout: Layout, p: WallpaperParams) {
     ? weekGrid(birth, life.current, colors)
     : layout === 'months'
       ? monthGrid(year, current, special, colors)
-      : layout === 'quarters'
-        ? quarterGrid(year, current, special, colors)
-        : dayGrid(total, current, special, colors)
+      : dayGrid(total, current, special, colors)
   return [
     lettering(heading, -380, 90, 116, colors.done, 'left', 360, 4),
     lettering(fraction, 374, 47, 58, colors.now, 'right'),

@@ -32,7 +32,10 @@ function example(date: string, layout: (typeof layouts)[number]) {
   const p = getParams('https://example.org/?width=1206&height=2622&birthdate=1992-08-12&date=' + date)
   let svg = artwork(layout, p).toString().replace('width="1206" height="2622"', 'viewBox="0 0 1206 2622"')
   for (const [key, value] of Object.entries(themes.amber))
-    svg = svg.replaceAll(value, 'var(--' + (layout === 'orbit' && key === 'now' ? 'orbit' : key) + ')')
+    svg = svg.replaceAll(
+      value,
+      'var(--' + ((layout === 'orbit' || layout === 'quarters') && key === 'now' ? 'orbit' : key) + ')',
+    )
   return svg
 }
 const captions = dates.map((date) =>
