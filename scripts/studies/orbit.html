@@ -18,21 +18,35 @@ p{color:#545551;line-height:1.48;margin:10px 0 28px;max-width:34ch}
 .row{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #2223;padding:13px 0}
 select,input,button{font:inherit;color:inherit;accent-color:#fa5109}
 select,input[type=date]{min-width:0;border:none;border-radius:4px;padding:8px;background:#f7f6f1}
-input[type=range]{width:100%;height:32px;margin:0 0 18px;cursor:ew-resize}
+.scrub{display:flex;align-items:center;gap:10px}
+input[type=range]{width:100%;min-width:0;height:36px;margin:0;cursor:ew-resize}
+.scrub button{background:transparent;color:#222320;font-size:23px;width:40px;height:40px;padding:0;margin:0;flex-shrink:0}
+.scrub button:hover{background:#2221}
+.scrub button:disabled{opacity:.3;cursor:default}
+output{display:block;min-height:4.2em;line-height:1.38;white-space:pre-wrap;font-size:18px;padding:10px 0 4px}
+.row input[type=checkbox]{width:20px;height:20px;cursor:pointer;margin:0}
+#note-date{display:block;font-weight:500;color:#63635e;font-size:13px;margin-bottom:5px}
+#note-text{display:block;font-weight:550;letter-spacing:-.015em}
 button{background:#222320;color:#fcfbf5;border:0;cursor:pointer;padding:15px;border-radius:6px;width:100%;margin-top:12px}
 small{display:block;color:#52534e;margin-top:10px;text-align:center;line-height:1.45}
-@media(max-width:690px){main{display:flex;flex-direction:column;gap:24px;padding:24px}.screen{width:min(65vw,23svh)}h1{font-size:32px}p{margin:6px 0 14px;font-size:14px}.row{padding:7px 0}input[type=range]{margin-bottom:6px}}
+@media(max-width:690px){main{display:flex;flex-direction:column;gap:24px;padding:24px}.screen{width:min(65vw,23svh)}h1{font-size:32px}p{margin:6px 0 14px;font-size:14px}.row{padding:7px 0}output{font-size:16px;padding:6px 0}}
 </style>
 <main>
 <div class="screen" aria-hidden="true"><img alt=""><span></span><b>9:41</b>CONTROLS</div>
 <section>
 <h1>Orbit</h1>
-<p>One tick for each day. Move through the year to see the dial fill clockwise.</p>
+<p>Drag through the year or use the arrows to explore each day’s fact or event.</p>
 <label class="row">Date <input id="date" type="date" value="2027-07-20" min="0001-01-01" max="9999-12-31"></label>
+<div class="scrub">
+<button id="previous" type="button" aria-label="Previous day">‹</button>
 <input id="day" type="range" min="1" max="365" value="201" aria-label="Day of the year">
+<button id="next" type="button" aria-label="Next day">›</button>
+</div>
+<output for="day date"><strong id="note-date"></strong><strong id="note-text"></strong></output>
+<label class="row">Include on wallpaper <input id="notes" type="checkbox" checked></label>
 <label class="row">Palette <select id="palette">OPTIONS</select></label>
 <label class="row">Resolution <select id="size"></select></label>
-<button type="button">Save wallpaper</button>
+<button id="save" type="button">Save wallpaper</button>
 <small role="status">Saves the selected date as a PNG without the clock or controls.</small>
 </section>
 </main>

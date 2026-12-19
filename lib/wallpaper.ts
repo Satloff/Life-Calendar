@@ -1,40 +1,15 @@
 import sharp from 'sharp'
 import { birthday, lifeProgress, parseDate, yearProgress } from './calendar'
-import { DEFAULTS, months, type Layout } from './constants'
+import { DEFAULTS, type Layout } from './constants'
 import { dailyNote } from './events'
 import { lettering } from './font'
 import { dayGrid, monthGrid, quarterGrid, weekGrid } from './marks'
 import { compose } from './composition'
 import { dial } from './dial'
-import { stamp } from './icons'
+import { caption } from './caption'
 import { getParams, type WallpaperParams } from './params'
-import { themes, type Theme } from './themes'
+import { themes } from './themes'
 import { background } from './background'
-
-function splitNote(text: string) {
-  if (text.length <= 29) return [text]
-  const spaces = Array.from(text.matchAll(/ +/g), (match) => match.index)
-  const middle = text.length / 2
-  const cut = spaces.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0]
-  return cut ? [text.slice(0, cut), text.slice(cut).trim()] : [text]
-}
-
-function caption(p: WallpaperParams, day: number, colors: Theme) {
-  const note = dailyNote(p.date, p.birthdate)
-  const icon = note.icon ?? (['mountain', 'moon', 'leaf', 'sun', 'flower', 'star', 'tree'] as const)[day % 7]
-  const date = months[p.date.getUTCMonth()] + ' ' + String(p.date.getUTCDate()).padStart(2, '0')
-  const heading = note.anniversaryYear
-    ? date + ', ' + note.anniversaryYear
-    : date + '  /  DAY ' + String(day).padStart(3, '0')
-  const lines = splitNote(note.text)
-  const y = lines.length === 1 ? 1104 : 1085
-  return [
-    `<path stroke="${colors.done}" opacity=".45" stroke-width="2" d="M-373 1030h746"/>`,
-    stamp(icon, -375, 1063, 116, colors),
-    lettering(heading, -217, y, 31, colors.now, 'left'),
-    ...lines.map((line, i) => lettering(line, -217, y + 52 + i * 43, 36, colors.done, 'left', 590)),
-  ].join('')
-}
 
 function chart(layout: Layout, p: WallpaperParams) {
   const colors = themes[p.theme]
@@ -45,10 +20,9 @@ function chart(layout: Layout, p: WallpaperParams) {
   const special = anniversary ? yearProgress(anniversary).day - 1 : -1
   const current = day - 1
   const remaining = left === 0 ? 'YEAR COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT')
-  if (layout === 'orbit') {
-    return dial(p.date, colors, special, p.notes) + (p.notes ? caption(p, day, colors) : '')
-  }
-  const footer = caption(p, day, colors)
+  const footer =
+    layout === 'orbit' && !p.notes ? '' : caption(p.date, day, colors, dailyNote(p.date, p.birthdate))
+  if (layout === 'orbit') return dial(p.date, colors, special, p.notes) + footer
   const summary = life
     ? life.weeks.toLocaleString('en-US') + (life.weeks === 1 ? ' WEEK' : ' WEEKS')
     : remaining

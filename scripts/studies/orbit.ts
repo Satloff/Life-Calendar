@@ -1,3 +1,5 @@
+import { caption } from '../../lib/caption'
+import { dailyNote } from '../../lib/events'
 import { dial } from '../../lib/dial'
 import { compose } from '../../lib/composition'
 import { calendarDate, parseDate, yearProgress } from '../../lib/calendar'
@@ -10,7 +12,12 @@ const palette = document.querySelector<HTMLSelectElement>('#palette')!
 const size = document.querySelector<HTMLSelectElement>('#size')!
 const screen = document.querySelector<HTMLElement>('.screen')!
 const image = document.querySelector<HTMLImageElement>('img')!
-const button = document.querySelector('button')!
+const button = document.querySelector<HTMLButtonElement>('#save')!
+const previous = document.querySelector<HTMLButtonElement>('#previous')!
+const next = document.querySelector<HTMLButtonElement>('#next')!
+const notes = document.querySelector<HTMLInputElement>('#notes')!
+const noteDate = document.querySelector<HTMLElement>('#note-date')!
+const noteText = document.querySelector<HTMLElement>('#note-text')!
 const status = document.querySelector('small')!
 const hint = status.textContent
 const label = new Intl.DateTimeFormat('en-US', {
@@ -32,21 +39,33 @@ function draw() {
   screen.style.aspectRatio = width + '/' + height
   screen.style.color = ['midnight', 'rose', 'amber'].includes(theme) ? '#fffaf2' : '#262624'
   screen.querySelector('span')!.textContent = label.format(selected)
-  const svg = compose(width, height, dial(selected, colors), colors.bg)
+  previous.disabled = ordinal === 1
+  next.disabled = ordinal === total
+  const note = dailyNote(selected, null)
+  noteDate.textContent = note.anniversaryYear
+    ? 'On this day in ' + note.anniversaryYear
+    : 'Day ' + ordinal + ' of ' + total
+  noteText.textContent = note.text
+  const scene = dial(selected, colors, -1, notes.checked)
+  const footer = notes.checked ? caption(selected, ordinal, colors, note) : ''
+  const svg = compose(width, height, scene + footer, colors.bg)
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
   status.textContent = hint
 }
-day.oninput = () => {
-  selected = calendarDate(selected.getUTCFullYear(), 1, Number(day.value))
+function selectDay(ordinal: number) {
+  selected = calendarDate(selected.getUTCFullYear(), 1, ordinal)
   date.value = selected.toISOString().slice(0, 10)
   draw()
 }
+day.oninput = () => selectDay(Number(day.value))
+previous.onclick = () => selectDay(Number(day.value) - 1)
+next.onclick = () => selectDay(Number(day.value) + 1)
 date.onchange = () => {
   selected = parseDate(date.value) ?? selected
   date.value = selected.toISOString().slice(0, 10)
   draw()
 }
-palette.onchange = size.onchange = draw
+notes.onchange = palette.onchange = size.onchange = draw
 button.onclick = async () => {
   const source = new Image()
   source.src = image.src

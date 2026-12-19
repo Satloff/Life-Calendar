@@ -29,11 +29,11 @@ The [offline gallery](gallery.html) embeds the SVG paths and recolors them local
 
 ## Verification
 
-* A clean npm install from the lockfile, TypeScript checking, 20 tests and a production build passed locally with Node 22.15.1. GitHub Actions has not run yet.
+* A clean npm install from the lockfile, TypeScript checking, 21 tests and a production build passed locally with Node 22.15.1. GitHub Actions has not run yet.
 * The 350-case raster matrix covers five routes, seven historical iPhone resolutions and nine themes plus random. It decodes each PNG, checks dimensions, ensures the central area has content and checks the reserved top and bottom bands. It also checks background colors for the named themes.
 * Separate checks cover bare URLs, documented examples, the 400 by 870 gallery size, legacy cache busters, embedded photo data, failures and a simulated remote download and redirect. All five compiled wallpaper handlers returned status 200 and included the local font in their build traces.
 * Day numbering and Sunday alignment run across 146,097 Gregorian dates. Calendar checks include explicit holidays, New Year across time zones, leap birthdays, 90th birthdays, milestones, word puzzles and unique default messages for each year from 2026 through 2036.
-* The [Orbit preview](orbit.html) and the API share the dial and layout code. A local simulation matched the SVG geometry across all 731 dates in 2027 and 2028, cycling through nine themes and seven resolutions. I verified the app build includes both local fonts. Browser export and physical device placement still need a device check.
+* The [Orbit preview](orbit.html) and the API share the dial, event selection, illustration and caption layout code. The preview starts with notes enabled. The Shortcut still defaults to a clean dial. A local simulation matched the SVG geometry across all 731 dates in 2027 and 2028, cycling through nine themes and seven resolutions. I verified the app build includes both local fonts. Browser export and physical device placement still need a device check.
 * The checks cannot identify every private URL saved on a phone. The local environment prevented a listening HTTP server and a browser launch. Device behavior, browser interaction, real third-party photo downloads and Vercel runtime behavior remain unverified.
 
 ## Release checks

@@ -6,7 +6,7 @@ Five ways to track a year or a lifetime on your iPhone lock screen. Today's mark
 
 [Try Orbit offline](docs/orbit.html) · [Compare all five wallpapers](docs/wallpapers.png) · [Offline gallery](docs/gallery.html) · [2027 daily calendar](docs/2027.md)
 
-Open the Orbit preview in a browser to pick a date, palette and resolution and save a static PNG. Use a Shortcut for automatic daily updates. Open the gallery to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
+Open the Orbit preview in a browser. Drag the slider or use the arrows to read daily facts and events. The preview starts with illustrated notes enabled. Turn off **Include on wallpaper** to save just the dial. Use a Shortcut for automatic daily updates. Open the gallery to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
 
 ## iPhone setup
 
