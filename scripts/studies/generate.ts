@@ -1,3 +1,4 @@
+import { stationery } from './desk'
 import { material } from './wear-map'
 import { editions } from './macintosh'
 import { phones } from '../../lib/shortcut'
@@ -113,6 +114,12 @@ async function generate() {
     .join('')
   const computers = readFileSync('scripts/studies/computers.html', 'utf8')
     .replace('EVENTS', jumps)
+    .replace(
+      'STATIONERY',
+      Object.entries(stationery)
+        .map(([key, label]) => `<option value="${key}">${label}</option>`)
+        .join(''),
+    )
     .replace('SIZES', phones.map(({ width, height }) => `<option>${width} × ${height}</option>`).join(''))
     .replace(
       'PHONES',

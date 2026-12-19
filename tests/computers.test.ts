@@ -67,6 +67,23 @@ test('Wear keeps a fixed surface as the drive fractures and the lower panel swin
   )
 })
 
+test('Handwritten notes rotate together, with personal greetings and separate desk props', () => {
+  for (const worn of [false, true]) {
+    const noteOn = (iso: string, birth: Date | null = null) =>
+      svg(parseDate(iso)!, worn, birth).match(/data-note="([^"]+)"/)?.[1]
+    assert.equal(noteOn('2027-01-14'), 'love')
+    assert.equal(noteOn('2027-01-15'), 'great')
+    assert.equal(noteOn('2027-02-14'), 'love')
+    assert.equal(noteOn('2027-12-30'), 'great')
+    assert.equal(noteOn('2027-12-30', parseDate('1990-12-30')), 'love')
+  }
+  const christmas = parseDate('2027-12-25')!
+  assert.doesNotMatch(svg(christmas, false), /data-desk=/)
+  assert.match(svg(christmas, true), /data-desk="peppermint"/)
+  assert.match(svg(christmas, true, parseDate('1990-12-25')), /data-desk="cupcake"/)
+  assert.doesNotMatch(svg(christmas, true, parseDate('1990-12-25')), /data-desk="coffee"/)
+})
+
 test('Special dates stay legible inside the computer and birthdays take priority', async () => {
   const holiday = parseDate('2027-12-25')!
   assert.deepEqual(screenEvent(holiday, null)?.lines, ['Christmas', '& Hanukkah'])
@@ -110,6 +127,8 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
   const calendar = { value: '2027-07-20' }
   const play = { onclick() {}, textContent: '' }
   const count = { checked: false, onchange() {} }
+  const details = { checked: true, onchange() {} }
+  const note = { value: 'rotate', onchange() {} }
   const fields: Record<string, unknown> = {
     '#day': day,
     '#occasion': jump,
@@ -118,6 +137,8 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
     '#play': play,
     '#size': { selectedIndex: 0 },
     '#count': count,
+    '#details': details,
+    '#note': note,
   }
   let tick = () => {}
   const images = editions.map(() => ({ src: '' }))
@@ -137,6 +158,21 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
   const image = (index: number) => decodeURIComponent(images[index].src.split(',')[1])
   assert.ok(image(0) === svg(parseDate(calendar.value)!, false))
   assert.ok(image(1) === svg(parseDate(calendar.value)!, true))
+  for (const selection of ['great', 'love', 'doodles', 'off']) {
+    note.value = selection
+    note.onchange()
+    for (const i of [0, 1]) {
+      if (selection === 'off') assert.doesNotMatch(image(i), /data-note=/)
+      else assert.ok(image(i).includes('data-note="' + (selection === 'doodles' ? 'boat' : selection) + '"'))
+    }
+  }
+  assert.match(image(1), /data-desk="coffee"/)
+  details.checked = false
+  details.onchange()
+  assert.doesNotMatch(image(1), /data-desk=/)
+  note.value = 'rotate'
+  details.checked = true
+  note.onchange()
   play.onclick()
   tick()
   assert.equal(calendar.value, '2027-01-02')
@@ -157,6 +193,8 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
   jump.value = 'birthday'
   jump.onchange()
   assert.match(image(0), /Happy 36th Birthday!/)
+  assert.match(image(1), /data-note="love"/)
+  assert.match(image(1), /data-desk="cupcake"/)
   jump.value = 'thanksgiving'
   jump.onchange()
   assert.equal(calendar.value, '2028-11-23')

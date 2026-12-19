@@ -1,3 +1,4 @@
+import type { Stationery } from './desk'
 import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
 import { phones } from '../../lib/shortcut'
 import { compose } from '../../lib/composition'
@@ -11,11 +12,13 @@ const birth = input('birth'),
   calendar = input('date'),
   day = input('day'),
   count = input('count'),
+  details = input('details'),
   overlay = input('overlay')
 const play = button('play'),
   previous = button('previous'),
   next = button('next')
 const jump = document.querySelector<HTMLSelectElement>('#occasion')!
+const note = document.querySelector<HTMLSelectElement>('#note')!
 const size = document.querySelector<HTMLSelectElement>('#size')!
 const status = document.querySelector('aside')!
 const hint = status.textContent
@@ -51,7 +54,14 @@ function draw() {
     screen.style.aspectRatio = phone.width + '/' + phone.height
     figure.querySelector<HTMLElement>('.overlay')!.hidden = !overlay.checked
     figure.querySelector('span')!.textContent = text
-    const content = macintosh(date, parseDate(birth.value), editions[i], count.checked)
+    const content = macintosh(
+      date,
+      parseDate(birth.value),
+      editions[i],
+      count.checked,
+      details.checked,
+      note.value as Stationery,
+    )
     const img = figure.querySelector('img')!
     img.src =
       'data:image/svg+xml;charset=utf-8,' +
@@ -80,7 +90,7 @@ next.onclick = () => {
   stop()
   select(Number(day.value) + 1)
 }
-count.onchange = overlay.onchange = size.onchange = draw
+note.onchange = details.onchange = count.onchange = overlay.onchange = size.onchange = draw
 function advance() {
   // Hold greetings long enough to read them, then finish on the restored machine.
   const delay = screenEvent(date, parseDate(birth.value)) ? 900 : 60

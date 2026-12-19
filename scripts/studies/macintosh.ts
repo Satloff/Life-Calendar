@@ -1,3 +1,4 @@
+import { desk, type Stationery } from './desk'
 import { material } from './wear-map'
 import { progressLine, yearSummary } from '../../lib/year-view'
 import { themes } from '../../lib/themes'
@@ -163,9 +164,10 @@ function abrasion(t: number) {
   </g>`
 }
 
-function computer(date: Date, birth: Date | null, t: number) {
+function computer(date: Date, birth: Date | null, t: number, props: string) {
   const displayContents = screen(date, birth, t) + `<path fill="url(#scan)" d="${display}"/>`
-  if (!t) return board + panel + shell + `<g transform="translate(-120 313)">${badge}</g>` + displayContents
+  if (!t)
+    return board + panel + shell + `<g transform="translate(-120 313)">${badge}</g>` + displayContents + props
   const split = phase(t, 0.72, 1)
   const sag = phase(t, 0.52, 0.72) * 2 + split * 19
   const aging = Math.min(1, 1.16 * t ** 0.86)
@@ -201,12 +203,21 @@ function computer(date: Date, birth: Date | null, t: number) {
     <g clip-path="url(#front)"><use xlink:href="#molding"/>${cracks(t)}</g>
     ${displayContents}
     ${glassDamage(t)}
+    ${props}
   </g>`
 }
 
-export function macintosh(date: Date, birth: Date | null, edition: Edition, count = false) {
+export function macintosh(
+  date: Date,
+  birth: Date | null,
+  edition: Edition,
+  count = false,
+  details = true,
+  choice: Stationery = 'rotate',
+) {
   const { day, total, year, left } = yearProgress(date)
   const t = edition === 'Wear' ? (day - 1) / (total - 1) : 0
-  const body = `<g transform="translate(0 489) scale(1.48) translate(0 -191)">${definitions}${computer(date, birth, t)}</g>`
+  const props = desk(date, birth, t, details && edition === 'Wear', choice)
+  const body = `<g transform="translate(0 489) scale(1.48) translate(0 -191)">${definitions}${computer(date, birth, t, props)}</g>`
   return count ? { body, footer: progressLine(yearSummary(year, left), themes.midnight) } : body
 }

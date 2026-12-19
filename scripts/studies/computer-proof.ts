@@ -16,13 +16,27 @@ function wallpaper(d: Date, mode: Edition) {
 async function proof() {
   await wallpaper(date('07-20'), 'Classic').png().toFile('docs/Classic.png')
   await wallpaper(date('12-30'), 'Wear').png().toFile('docs/Wear.png')
+  const pair = await Promise.all(
+    (['Classic', 'Wear'] as const).map(async (mode, i) => ({
+      input: await sharp('docs/' + mode + '.png')
+        .extract({ left: i ? 98 : 188, top: 873, width: 830, height: 1010 })
+        .png()
+        .toBuffer(),
+      left: i * 834,
+      top: 0,
+    })),
+  )
+  await sharp({ create: { width: 1664, height: 1010, channels: 3, background: '#edeae3' } })
+    .composite(pair)
+    .png()
+    .toFile('docs/Sticky-notes.png')
   const stages: [Edition, string][] = [
     ['Classic', '07-20'],
-    ['Classic', '08-12'],
+    ['Classic', '04-13'],
     ['Classic', '02-14'],
-    ['Wear', '05-05'],
-    ['Wear', '10-24'],
-    ['Wear', '12-31'],
+    ['Wear', '07-20'],
+    ['Wear', '08-12'],
+    ['Wear', '12-25'],
   ]
   const panels = await Promise.all(
     stages.map(async ([mode, d], i) => ({
@@ -42,15 +56,15 @@ async function proof() {
   const aging = await Promise.all(
     ['02-03', '08-12', '12-30'].map(async (d, i) => ({
       input: await wallpaper(date(d), 'Wear')
-        .extract({ left: 193, top: 887, width: 820, height: 960 })
-        .resize(492)
+        .extract({ left: 108, top: 862, width: 930, height: 1080 })
+        .resize(496, 576)
         .png()
         .toBuffer(),
-      left: i * 494,
+      left: i * 498,
       top: 0,
     })),
   )
-  await sharp({ create: { width: 1480, height: 576, channels: 3, background: '#edeae3' } })
+  await sharp({ create: { width: 1492, height: 576, channels: 3, background: '#edeae3' } })
     .composite(aging)
     .png()
     .toFile('docs/Wear-progress.png')
