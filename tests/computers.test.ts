@@ -314,7 +314,7 @@ test('Both wallpapers keep the cropped photo through date changes until removed'
     assert.ok(art.includes(jpeg) && !art.includes('test-image.jpg'))
     // Sample the center of the print in the default 1206 × 2622 wallpaper.
     const pixel = await sharp(Buffer.from(art))
-      .extract({ left: 910, top: 1270, width: 4, height: 4 })
+      .extract({ left: 278, top: 976, width: 4, height: 4 })
       .removeAlpha()
       .raw()
       .toBuffer()

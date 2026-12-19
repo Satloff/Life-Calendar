@@ -34,7 +34,7 @@ const mountains = `<defs>
 export function instantPrint(photo: Print) {
   if (photo === 'off') return ''
   const picture = photo === 'sample' ? mountains : `<image width="88" height="88" xlink:href="${photo}"/>`
-  return `<g xmlns:xlink="http://www.w3.org/1999/xlink" transform="translate(133 113) rotate(6)" aria-label="Instant photo">
+  return `<g xmlns:xlink="http://www.w3.org/1999/xlink" transform="translate(-242 -22) rotate(-9)" aria-label="Instant photo">
     <linearGradient id="stock" x2=".23" y2="1">
       <stop stop-color="#fbf7ed"/><stop offset=".88" stop-color="#eae2d2"/><stop offset="1" stop-color="#fffaef"/>
     </linearGradient>
@@ -45,7 +45,7 @@ export function instantPrint(photo: Print) {
       ${picture}
       <rect x=".5" y=".5" width="87" height="87" fill="none" stroke="#231f18" opacity=".24"/>
     </g>
-    <g transform="translate(-12 4) rotate(-28)">
+    <g transform="translate(76 56) rotate(-16)">
       <path d="M0 0h47l-1 3 1 3 -2 2 2 2 -1 2 1 3H0l1 -3 -1 -2 1 -3 -1 -2 1 -2Z" fill="#e7cd9a" opacity=".82"/>
       <path d="M2 2H44M1 12H45" stroke="#f9efd0" opacity=".42" stroke-width="1"/>
     </g>
