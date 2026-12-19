@@ -47,7 +47,7 @@ export function render(study: Study, date: Date, color: Theme, notes = true) {
     accent,
   })
   const remaining = left === 0 ? 'Year complete' : left + (left === 1 ? ' day left' : ' days left')
-  const info = label(monthName.format(date) + '  ·  ' + remaining, 0, 871, 44, color.done, 0.9, -0.7, 737)
+  const info = label(monthName.format(date) + '    ' + remaining, 0, 871, 44, color.done, 0.9, -0.7, 737)
   return (
     `<g transform="translate(0 ${notes ? 0 : 115})">${art}${info}</g>` +
     (notes ? caption(day, color, dailyNote(date, null), true) : '')
