@@ -140,7 +140,7 @@ export function screenEvent(date: Date, birth: Date | null): Message | null {
 }
 
 function face(day: number, wear: number) {
-  const left = wear > 0.65 ? 'M-58 53h8v8h8v-8h8v8h-8v8h8v8h-8v-8h-8v8h-8v-8h8v-8h-8Z' : 'M-51 51h13v25h-13Z'
+  const left = wear > 0.65 ? 'M-51 51h13v9h-13ZM-56 62h13v4h-13ZM-50 68h13v8h-13Z' : 'M-51 51h13v25h-13Z'
   const right = day % 11 === 0 ? 'M31 62h25v9H31Z' : 'M36 51h13v25H36Z'
   const mouth =
     wear > 0.87

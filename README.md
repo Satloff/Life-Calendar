@@ -85,7 +85,7 @@ npm run dev
 
 Visit [localhost:3000](http://localhost:3000). Run `npm run typecheck`, `npm test` and `npm run build` before shipping. Run `npm start` for the production build and `npm run preview` to regenerate the five sample images offline. Run `npm run gallery` to refresh the offline gallery. Run `node --import tsx scripts/lockscreens.ts` with an optional local TTF path for the clock mockup.
 
-Run `node --import tsx scripts/studies/generate.ts` to rebuild the standalone Orbit preview and design studies. Run `node --import tsx scripts/studies/computer-proof.ts` to render the computer wallpapers and comparison. Add `--film` to generate the time lapse with ffmpeg.
+Run `node --import tsx scripts/studies/generate.ts` to rebuild the standalone Orbit preview and design studies. The [Wear sequence](docs/Wear-progress.png) uses one fixed surface map for the plastic and exposed metal. If you edit the texture generator, run `node --import tsx scripts/studies/patina.ts` before rebuilding the previews. Run `node --import tsx scripts/studies/computer-proof.ts` to render the computer wallpapers and comparison. Add `--film` to generate the time lapse with ffmpeg.
 
 The handlers share one Node renderer. It converts local Geist and Departure Mono glyphs to outlines, groups grid squares into SVG paths and uses Sharp to make the PNG. Only optional remote backgrounds need a network connection. The [review and release checks](docs/REVIEW.md) cover compatibility and deployment.
 

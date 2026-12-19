@@ -27,7 +27,8 @@ test('Both CRTs advance across common and leap years and start pristine each Jan
     for (let i = 1; i <= total; i++) {
       const date = calendarDate(year, 1, i)
       for (const worn of [true, false]) {
-        const output = svg(date, worn)
+        // The embedded JPEG can contain the letters NaN in valid base64.
+        const output = svg(date, worn).replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, '')
         assert.ok(output.includes(i + ' of ' + total + ' days in ' + year))
         const progress = output.match(/x="-86" y="189" width="([^"]+)"/)
         assert.ok(progress)
@@ -37,6 +38,33 @@ test('Both CRTs advance across common and leap years and start pristine each Jan
       }
     }
   }
+})
+
+test('Wear keeps a fixed surface as the drive fractures and the lower panel swings down', async () => {
+  const dates = ['2027-03-10', '2027-07-10', '2027-10-10', '2027-12-30']
+  const frames = dates.map((iso) => svg(parseDate(iso)!, true))
+  const map = readFileSync('scripts/studies/patina.jpg', 'base64')
+  for (const frame of frames) {
+    assert.ok(frame.includes('data:image/jpeg;base64,' + map))
+    assert.equal(frame.match(/<image /g)?.length, 1)
+  }
+  assert.ok(!svg(parseDate(dates[3])!, false).includes('<image '))
+  assert.ok(svg(parseDate(dates[0])!, true) === frames[0])
+  // Sample the seam below the display. The backing should darken as grime builds up.
+  const light = await Promise.all(
+    frames.map(async (frame) => {
+      const region = await sharp(Buffer.from(frame))
+        .extract({ left: 490, top: 1368, width: 180, height: 12 })
+        .greyscale()
+        .raw()
+        .toBuffer()
+      return region.reduce((sum, value) => sum + value, 0) / region.length
+    }),
+  )
+  assert.ok(
+    light.every((v, i) => !i || v < light[i - 1]),
+    String(light),
+  )
 })
 
 test('Special dates stay legible inside the computer and birthdays take priority', async () => {

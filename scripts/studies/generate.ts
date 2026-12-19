@@ -1,3 +1,4 @@
+import { material } from './wear-map'
 import { editions } from './macintosh'
 import { phones } from '../../lib/shortcut'
 import { occasions } from './occasions'
@@ -49,6 +50,9 @@ async function generate() {
       {
         name: 'embedded-font',
         setup(b) {
+          b.onLoad({ filter: /wear-map\.ts$/ }, () => ({
+            contents: `export const material=${JSON.stringify(material)}`,
+          }))
           b.onLoad({ filter: /\/lib\/font\.ts$/ }, () => ({
             contents: `
         const outlines=${JSON.stringify(outlines)}
