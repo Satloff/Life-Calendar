@@ -54,7 +54,9 @@ const calendars: Study[] = [
     draw: gridArt('life'),
     summary: ({ date, birth }) => {
       const { weeks, percent } = lifeProgress(date, birth ?? sampleBirth)
-      return [weeks.toLocaleString('en-US') + (weeks === 1 ? ' week' : ' weeks'), percent.toFixed(1) + '%']
+      return (
+        weeks.toLocaleString('en-US') + (weeks === 1 ? ' week' : ' weeks') + '    ' + percent.toFixed(1) + '%'
+      )
     },
   },
   {

@@ -14,9 +14,9 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 [Open the core gallery](docs/compare.html). The shortlist is closed at ten designs. It combines [Days, Months, Life, Orbit and Quarters](docs/calendars.png) with [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png). Choose **All 31 designs** to revisit the other studies, including the [originals](docs/originals.png) and the horizontal quarter layout under **Bands**.
 
-The iPhone date shows the month. The centered line below the artwork counts down the days left in the year. Life shows weeks and lifetime progress, and Orbit keeps its countdown inside the dial. Paper is the default palette. Enter a birthdate to personalize Life and the daily notes. With no birthdate, Life uses January 1, 1990 as a sample.
+The iPhone date shows the month. The [small countdown](docs/footer.png) sits between the flashlight and camera. Life shows weeks and lifetime progress, and Orbit keeps its countdown inside the dial. Paper is the default palette. Enter a birthdate to personalize Life and the daily notes. With no birthdate, Life uses January 1, 1990 as a sample.
 
-The comparison uses the existing calendar grids with a shared typeface, centered progress and illustrated daily notes. Orbit uses the same drawing and special occasions as the Shortcut. These previews do not change existing iPhone setups.
+The comparison uses the existing calendar grids with a shared typeface, a quiet progress line and illustrated daily notes. Orbit uses the same drawing and special occasions as the Shortcut. These previews do not change existing iPhone setups.
 
 Preview [Vinyl, Labyrinth, Gondola and Library](docs/compare-1.png) and [Radio, Arcade, Candle and Zipper](docs/compare-2.png).
 

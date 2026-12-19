@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { calendarDate, parseDate } from '../lib/calendar'
-import { compose } from '../lib/composition'
+import { compose, type Artwork } from '../lib/composition'
 import { orbit } from '../lib/orbit'
 import { themes } from '../lib/themes'
 import { catalog, core, groups } from '../scripts/studies/catalog'
@@ -69,7 +69,7 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   const visible = () => catalog.filter((_, i) => !figures[i].hidden)
   const date = parseDate('2027-07-20')!
   const paper = themes.paper
-  const full = (art: string) => compose(1206, 2622, art, paper.bg)
+  const full = (art: Artwork) => compose(1206, 2622, art, paper.bg)
   catalog.forEach((item, i) => {
     assert.ok(svg(i) === full(render(item, date, paper)), item.name)
   })
@@ -111,7 +111,7 @@ test('The shared countdown handles singular, leap and final days', () => {
     ['2027-12-31', '2027 complete'],
     ['2028-01-01', '365 days left in 2028'],
   ]) {
-    const svg = render(gondola, parseDate(date)!, themes.paper, false)
+    const svg = compose(1206, 2622, render(gondola, parseDate(date)!, themes.paper, false))
     assert.ok(svg.includes(`aria-label="${expected}"`), date)
   }
 })
@@ -125,7 +125,7 @@ test('Quarters puts each date in a distinct Sunday-aligned cell of the right qua
     const total = year === 2027 ? 365 : 366
     for (let i = 1; i <= total; i++) {
       const date = calendarDate(year, 1, i)
-      const svg = render(quarters, date, themes.paper, false)
+      const svg = compose(1206, 2622, render(quarters, date, themes.paper, false))
       const ring = svg.match(/<circle cx="(-?\d+)" cy="(\d+)"/)
       assert.ok(ring)
       const x = Number(ring[1]),

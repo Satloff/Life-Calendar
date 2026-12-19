@@ -44,6 +44,42 @@ test('legacy docs, sample URLs, cache busters and omitted parameters', async () 
   await render('/api/days?width=400&height=870&theme=sage&date=2025-11-27&_t=100', 400, 870)
 })
 
+// In the lower band, allow only the small line centered between the controls.
+// Check the real PNG against the button edges and home indicator at 110% zoom.
+function checkControlArea(pixels: Buffer, width: number, height: number, top: number, footer: boolean) {
+  const band = pixels.subarray(top * width * 3)
+  const background = Buffer.alloc(band.length, pixels.subarray(0, 3))
+  if (!footer) return assert.ok(band.equals(background))
+  let minX = width,
+    maxX = -1,
+    minY = height,
+    maxY = -1
+  for (let offset = 0; offset < band.length; offset += 3) {
+    if (
+      band[offset] === background[offset] &&
+      band[offset + 1] === background[offset + 1] &&
+      band[offset + 2] === background[offset + 2]
+    )
+      continue
+    const index = offset / 3
+    const x = index % width
+    const y = top + Math.floor(index / width)
+    minX = Math.min(minX, x)
+    maxX = Math.max(maxX, x)
+    minY = Math.min(minY, y)
+    maxY = Math.max(maxY, y)
+  }
+  assert.ok(maxX >= 0, 'Missing progress line')
+  const cx = ((maxX + minX + 1) * 201) / width
+  const cy = ((maxY + minY + 1) * 437) / height
+  assert.ok(Math.abs(cx - 201) < 2 && Math.abs(cy - 788) < 3, 'Progress line is off center')
+  const zoom = 1.1
+  assert.ok(((minX * 402) / width - 201) * zoom + 201 >= 92 + 16)
+  assert.ok((((maxX + 1) * 402) / width - 201) * zoom + 201 <= 310 - 16)
+  assert.ok((minY * 874) / height >= 778)
+  assert.ok((((maxY + 1) * 874) / height - 437) * zoom + 437 <= 859 - 20)
+}
+
 test('all historical phone dimensions, all five layouts and all theme options', async () => {
   const sizes = [
     [1320, 2868],
@@ -76,7 +112,7 @@ test('all historical phone dimensions, all five layouts and all theme options', 
         const start = Math.floor(h * 0.28) - 1
         const end = Math.ceil(h * 0.82)
         assert.ok(pixels.subarray(0, start * w * 3).equals(Buffer.alloc(start * w * 3, row)))
-        assert.ok(pixels.subarray(end * w * 3).equals(Buffer.alloc((h - end) * w * 3, row)))
+        checkControlArea(pixels, w, h, end, layout === 'quarters')
         assert.ok(
           !pixels.subarray(start * w * 3, end * w * 3).equals(Buffer.alloc((end - start) * w * 3, row)),
         )
@@ -95,12 +131,8 @@ test('two-line notes clear both lock screen controls with 10% centered zoom', as
       const path = `/api/${layout}?width=${width}&height=${height}&date=2027-05-29&notes=1`
       const png = await render(path, width, height)
       const top = Math.floor(height * limit)
-      const band = await sharp(png)
-        .extract({ left: 0, top, width, height: height - top })
-        .removeAlpha()
-        .raw()
-        .toBuffer()
-      assert.ok(band.equals(Buffer.alloc(band.length, band.subarray(0, 3))), path)
+      const pixels = await sharp(png).removeAlpha().raw().toBuffer()
+      checkControlArea(pixels, width, height, top, layout === 'quarters')
     }
   }
 })

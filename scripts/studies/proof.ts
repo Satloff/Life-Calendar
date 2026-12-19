@@ -6,6 +6,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { readFileSync } from 'node:fs'
 import { parse } from '@shuding/opentype.js'
 
+import { place } from '../../lib/composition'
 import { themes } from '../../lib/themes'
 import { illustration, studies } from './art'
 import { collection } from './collection'
@@ -45,14 +46,16 @@ function sample(i: number, column: number, recent?: Study[], date = defaultDate)
     <rect x="-60" y="15" width="120" height="36" rx="18" fill="#070706"/>
     ${type(label, 0, 101, 20, c.done, -0.5)}
     ${type('9:41', 0, 193, 114, c.done, -6)}
-    <g transform="translate(0 245) scale(.393)">${
+    <g transform="translate(-201 0)">${place(
+      402,
+      874,
       recent
         ? render(recent[i], date, c)
         : illustration(i, date, c, (text, x, y, size, ink, align) => {
             const width = clockFont.getAdvanceWidth(text, size) - 1.2 * (text.length - 1)
             return type(text, x + ((align === 'start' ? 1 : -1) * width) / 2, y, size, ink, -1.2)
-          })
-    }</g>
+          }),
+    )}</g>
     <svg x="-201" y="0" width="402" height="874">${device}</svg>
     ${type(recent ? recent[i].name : studies[i][0], 0, 929, 24, themes.paper.done, -0.6)}
   </g>`
@@ -61,6 +64,7 @@ async function proof() {
   const quarter = groups.Calendars.find((item) => item.name === 'Quarters')!
   const examples = [quarter, quarter, quarter]
   const boards: [string, number[], Study[]?, Date[]?][] = [
+    ['footer', [0, 1, 2], [quarter, groups.Favorites[1], groups.Favorites[4]]],
     ['quarters', [0, 1, 2], examples, [calendarDate(2027, 1, 1), defaultDate, calendarDate(2027, 11, 25)]],
     ['calendars', [0, 1, 2, 3, 4], groups.Calendars],
     ['originals', [0, 1, 2, 3, 4], groups.Originals],

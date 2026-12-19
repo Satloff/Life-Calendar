@@ -1,5 +1,6 @@
 import { yearProgress } from '../../lib/calendar'
-import { yearView, type Summary } from '../../lib/year-view'
+import type { Artwork } from '../../lib/composition'
+import { yearView } from '../../lib/year-view'
 import { grid } from '../../lib/grid'
 import { orbitAccent, themes, type Theme } from '../../lib/themes'
 
@@ -27,10 +28,10 @@ export type Study = {
 } & (
   | {
       draw: (position: Position) => string
-      summary?: (position: Position) => Summary
+      summary?: (position: Position) => string
     }
   | {
-      wallpaper: (date: Date, colors: Theme, birth: Date | null, notes: boolean) => string
+      wallpaper: (date: Date, colors: Theme, birth: Date | null, notes: boolean) => Artwork
     }
 )
 
