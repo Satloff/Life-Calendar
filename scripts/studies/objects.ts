@@ -1,3 +1,4 @@
+import { birthday } from '../../lib/calendar'
 import { label } from '../../lib/label'
 import { dot, repeat, type Position, type Study } from './study'
 
@@ -85,12 +86,25 @@ function cairn({ month, fraction, color: c, accent }: Position) {
     .join('')
 }
 
-function matches({ month, fraction, color: c, accent }: Position) {
+function birthdayCandle(x: number, top: number, wick: string, wax: string) {
+  const height = 696 - top - 26
+  return `<g data-celebration="birthday" transform="translate(${x} ${top})">
+    <rect x="-21" y="26" width="42" height="${height}" rx="5" fill="${wax}"/>
+    <path fill="#fff5de" d="${repeat(Math.floor(height / 46), (i) => `M-21 ${height + 22 - 46 * i}l42 -24v-18l-42 24Z`)}"/>
+    <path d="M0 27Q3 11 -3 -7" fill="none" stroke="${wick}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0 3C-69 -12 -5 -90 -9 -155C17 -113 64 -16 0 3Z" fill="#ff7618"/>
+    <path d="M0 0Q-35 -15 5 -83Q31 -18 0 0Z" fill="#ffce51"/>
+  </g>`
+}
+
+function matches({ month, fraction, color: c, accent, date, birth, year }: Position) {
+  const celebrating = birthday(birth, year)?.getTime() === date.getTime()
   return repeat(12, (i) => {
     const x = (i - 5.5) * 65
     const spent = i < month,
       lit = i === month
     const top = spent ? 512 + Math.sin(i * 41) * 42 : lit ? 246 + 240 * fraction : 245
+    if (lit && celebrating) return birthdayCandle(x, top, c.done, accent)
     return `<g transform="translate(${x} 0)">
       <path d="M0 696V${top}" stroke="${spent ? c.done : c.future}" stroke-width="23"/>
       ${
@@ -291,7 +305,7 @@ export const objects: Study[] = [
   },
   {
     name: 'Matches',
-    description: 'A fresh match lights each month. The flame moves down the stem as the days pass.',
+    description: 'A fresh match lights each month. On your birthday it becomes a candle.',
     draw: matches,
   },
 

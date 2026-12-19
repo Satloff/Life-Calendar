@@ -39,6 +39,7 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   const group = { value: '', onchange() {} }
   const notes = { checked: true, onchange() {} }
   const birth = { value: '', onchange() {} }
+  const showBirthday = { onclick() {} }
   const back = { onclick() {} }
   const figures = catalog.map(() => {
     const img = { src: '' }
@@ -54,6 +55,7 @@ test('The offline comparison follows the selected day, birthday and filter, incl
     '#day': slider,
     '#group': group,
     '#birth': birth,
+    '#birthday': showBirthday,
     '#theme': { value: 'paper' },
     '#notes': notes,
     '#all': back,
@@ -73,10 +75,14 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   catalog.forEach((item, i) => {
     assert.ok(svg(i) === full(render(item, date, paper)), item.name)
   })
+  const matches = catalog.findIndex((item) => item.name === 'Matches')
+  showBirthday.onclick()
+  assert.equal(slider.value, '224')
+  assert.match(svg(matches), /data-celebration="birthday"/)
   birth.value = '2000-02-29'
   birth.onchange()
-  slider.value = '59'
-  slider.oninput()
+  showBirthday.onclick()
+  assert.equal(slider.value, '59')
   const birthday = parseDate('2027-02-28')!
   assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), true)))
   assert.match(svg(3), /data-celebration="birthday"/)
@@ -97,10 +103,33 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   back.onclick()
   assert.deepEqual(visible(), groups.Favorites)
   assert.doesNotMatch(svg(5), /data-caption/)
+  assert.match(svg(matches), /data-celebration="birthday"/)
   group.value = ''
   group.onchange()
   assert.equal(visible().length, catalog.length)
   assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), false)))
+})
+
+test('Matches replaces just the active month on the birthday, including leap birthdays', () => {
+  const matches = core.find((item) => item.name === 'Matches')!
+  const birth = parseDate('2000-02-29')
+  for (const year of [2027, 2028]) {
+    const total = year === 2027 ? 365 : 366
+    const lastDayOfFebruary = calendarDate(year, 3, 0)
+    for (let i = 1; i <= total; i++) {
+      const date = calendarDate(year, 1, i)
+      const wallpaper = (dob: Date | null) => compose(1206, 2622, render(matches, date, themes.paper, false, dob))
+      const output = wallpaper(birth)
+      if (date.getTime() !== lastDayOfFebruary.getTime()) {
+        assert.ok(output === wallpaper(null), date.toISOString())
+        continue
+      }
+      assert.equal(output.match(/data-celebration="birthday"/g)?.length, 1)
+      assert.match(output, /data-celebration="birthday" transform="translate\(-292.5 486\)"/)
+      assert.equal(output.match(/stroke-width="23"/g)?.length, 11)
+      assert.equal(output.match(/height="73"/g)?.length, 10)
+    }
+  }
 })
 
 test('The shared countdown handles singular, leap and final days', () => {

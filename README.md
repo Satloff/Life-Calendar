@@ -18,6 +18,8 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 The iPhone date shows the month. The [small countdown](docs/footer.png) sits between the flashlight and camera. Life shows weeks and lifetime progress, and Orbit keeps its countdown inside the dial. Paper is the default palette. Enter a birthdate to personalize Life and the daily notes. With no birthdate, Life uses January 1, 1990 as a sample.
 
+In **Matches**, select **Show birthday** to see the active match turn into a [striped birthday candle](docs/matches-birthday.png). It keeps the same flame height even with daily notes turned off. The button uses August 12, 1992 if you leave the birthdate blank.
+
 The comparison uses the existing calendar grids with a shared typeface, a quiet progress line and illustrated daily notes. Orbit uses the same drawing and special occasions as the Shortcut. These previews do not change existing iPhone setups.
 
 Preview [Vinyl, Labyrinth, Gondola and Library](docs/compare-1.png) and [Radio, Arcade, Candle and Zipper](docs/compare-2.png).

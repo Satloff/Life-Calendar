@@ -6,7 +6,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { readFileSync } from 'node:fs'
 import { parse } from '@shuding/opentype.js'
 
-import { place } from '../../lib/composition'
+import { compose, place } from '../../lib/composition'
 import { themes } from '../../lib/themes'
 import { illustration, studies } from './art'
 import { collection } from './collection'
@@ -17,7 +17,7 @@ import { render, studyPalette, type Study } from './study'
 import { calendarDate } from '../../lib/calendar'
 
 const clockFont = parse(
-  Uint8Array.from(readFileSync(process.argv[2] || 'public/fonts/DepartureMono-Regular.otf')).buffer,
+  Uint8Array.from(readFileSync(process.argv.slice(2).find((arg) => !arg.startsWith('--')) || 'public/fonts/DepartureMono-Regular.otf')).buffer,
 )
 function type(value: string, x: number, y: number, size: number, ink: string, tracking = 0) {
   const width = clockFont.getAdvanceWidth(value, size) + tracking * (value.length - 1)
@@ -60,7 +60,25 @@ function sample(i: number, column: number, recent?: Study[], date = defaultDate)
     ${type(recent ? recent[i].name : studies[i][0], 0, 929, 24, themes.paper.done, -0.6)}
   </g>`
 }
+async function matchesBirthday() {
+  const matches = groups.Favorites.find((item) => item.name === 'Matches')!
+  const birth = calendarDate(1992, 8, 12)
+  const panels = []
+  for (const day of [11, 12, 13]) {
+    const art = render(matches, calendarDate(2027, 8, day), themes.paper, true, birth)
+    const image = sharp(Buffer.from(compose(1206, 2622, art, themes.paper.bg)))
+    if (day === 12) await image.clone().png().toFile('docs/Matches.png')
+    const input = await image.extract({ left: 0, top: 825, width: 1206, height: 1380 }).resize(402).png().toBuffer()
+    panels.push({ input, left: panels.length * 405, top: 0 })
+  }
+  await sharp({ create: { width: 1212, height: 460, channels: 3, background: '#dedcd5' } })
+    .composite(panels)
+    .png()
+    .toFile('docs/matches-birthday.png')
+}
+
 async function proof() {
+  await matchesBirthday()
   const quarter = groups.Calendars.find((item) => item.name === 'Quarters')!
   const examples = [quarter, quarter, quarter]
   const boards: [string, number[], Study[]?, Date[]?][] = [
@@ -87,4 +105,5 @@ async function proof() {
       .toFile('docs/' + name + '.png')
   }
 }
-void proof()
+if (process.argv[2] === '--matches') void matchesBirthday()
+else void proof()

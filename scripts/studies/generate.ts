@@ -81,16 +81,19 @@ async function generate() {
       )
       .join('')
     const all = designs === catalog
-    const filters = all
+    const groupsFilter = all
       ? `<select id="group" aria-label="Filter designs"><option value="Core" selected>Core (${core.length})</option><option value="">All ${catalog.length} designs</option>${Object.entries(
           groups,
         )
           .map(([name, list]) => `<option value="${name}">${name} (${list.length})</option>`)
-          .join('')}</select>
-    <label>Birthdate<input id="birth" type="date" min="0001-01-01" max="2027-12-31"></label>`
+          .join('')}</select>`
+      : ''
+    const birthdayControls = designs.some(({ name }) => name === 'Matches')
+      ? `<label>Birthdate<input id="birth" type="date" min="0001-01-01" max="2027-12-31"></label>
+         <button id="birthday" type="button" style="text-decoration:underline;text-underline-offset:4px">Show birthday</button>`
       : ''
     const viewer = template
-      .replace('FILTERS', filters)
+      .replace('FILTERS', groupsFilter + birthdayControls)
       .replace(
         'PALETTES',
         `<option value="mix" ${all ? '' : 'selected'}>Paper + Midnight</option>` +

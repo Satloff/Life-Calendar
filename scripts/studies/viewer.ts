@@ -1,4 +1,4 @@
-import { calendarDate, parseDate } from '../../lib/calendar'
+import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
 import { compose } from '../../lib/composition'
 import { themes, type ThemeName } from '../../lib/themes'
 import { render, studyPalette, type Study } from './study'
@@ -104,6 +104,21 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {})
       window.scrollTo(0, 0)
     }
   if (birth) birth.onchange = draw
+  const showBirthday = document.querySelector<HTMLButtonElement>('#birthday')
+  if (birth && showBirthday) {
+    showBirthday.onclick = () => {
+      const sample = !birth.value
+      if (sample) birth.value = '1992-08-12'
+      const date = birthday(parseDate(birth.value), 2027)
+      if (!date) {
+        status.textContent = 'Enter a birthdate in 2027 or earlier.'
+        return
+      }
+      slider.value = String(yearProgress(date).day)
+      draw()
+      if (sample) status.textContent = 'Using August 12, 1992 as a sample birthday. Enter yours to change it.'
+    }
+  }
   back.onclick = () => focusOn(null)
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && focused !== null) focusOn(null)
