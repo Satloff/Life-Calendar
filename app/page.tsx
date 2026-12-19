@@ -7,7 +7,16 @@ import { themes, type ThemeName } from '@/lib/themes'
 import { phones, shortcutPath } from '@/lib/shortcut'
 import './page.css'
 
-const options = [...(Object.keys(themes) as ThemeName[]), 'random'] as const
+const palette = Object.keys(themes) as ThemeName[]
+const options = [...palette, 'random'] as const
+const instructions: Record<Layout, string> = {
+  days: 'Read left to right. The open square marks today.',
+  months: 'Weeks start on Sunday. The ring marks today.',
+  quarters: 'Each column is a week, starting Sunday. The percentages track each quarter.',
+  life: 'Each mark is one week up to age 90. Each band spans a decade.',
+  orbit: 'Start at the top and read clockwise. Each tick is one day. The long hand marks today.',
+}
+
 const format = (d: Date) => d.toISOString().slice(0, 10)
 const label = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
@@ -20,6 +29,8 @@ export default function Home() {
   const [layout, setLayout] = useState<Layout>('days')
   const [phone, setPhone] = useState(phones[0])
   const [theme, setTheme] = useState<(typeof options)[number]>('amber')
+  const [randomPreview, setRandomPreview] = useState<ThemeName>('amber')
+  const previewTheme = theme === 'random' ? randomPreview : theme
   const [birth, setBirth] = useState('')
   const [photo, setPhoto] = useState('')
   const [previewPhoto, setPreviewPhoto] = useState('')
@@ -28,6 +39,9 @@ export default function Home() {
   const [message, setMessage] = useState('')
   const [hearts, setHearts] = useState(0)
   const [failed, setFailed] = useState('')
+  const phoneImage = useRef<HTMLImageElement>(null)
+  const proof = useRef<HTMLCanvasElement>(null)
+  const largePreview = useRef<HTMLDialogElement>(null)
   const link = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -47,14 +61,25 @@ export default function Home() {
   const url = local.origin ? local.origin + shortcutPath(layout, phone, theme, birth, photo, local.tz) : ''
   const date = parseDate(preview) ?? parseDate(local.today)
   const src = date
-    ? shortcutPath(layout, phone, theme, birth, previewPhoto, local.tz) + '&date=' + format(date)
+    ? shortcutPath(layout, phone, previewTheme, birth, previewPhoto, local.tz) + '&date=' + format(date)
     : ''
   const year = date?.getUTCFullYear() ?? 0
-  const dark = ['amber', 'rose', 'midnight', 'random'].includes(theme)
+  const dark = ['amber', 'rose', 'midnight'].includes(previewTheme)
 
   useEffect(() => {
     setMessage('')
   }, [url])
+  // Reuse the decoded PNG, including any photo. Zoom must not trigger another render.
+  function expand() {
+    const image = phoneImage.current
+    const canvas = proof.current
+    if (!image?.naturalWidth || !canvas) return
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    canvas.getContext('2d')?.drawImage(image, 0, 0)
+    largePreview.current?.showModal()
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)
@@ -95,6 +120,7 @@ export default function Home() {
           >
             {src && (
               <img
+                ref={phoneImage}
                 key={src}
                 src={src}
                 alt={layout + ' wallpaper for ' + format(date!)}
@@ -110,12 +136,26 @@ export default function Home() {
             )}
             <div className="island" />
             <div className="bar" />
+            <button
+              className="expand"
+              aria-label="Enlarge wallpaper"
+              disabled={!src || src === failed}
+              onClick={expand}
+            />
             {src && src === failed && (
               <div className="error" role="alert">
                 Preview unavailable
               </div>
             )}
           </div>
+          <dialog
+            ref={largePreview}
+            aria-label="Wallpaper preview"
+            onClick={() => largePreview.current?.close()}
+          >
+            <canvas ref={proof} role="img" aria-label={layout + ' wallpaper'} />
+            <button aria-label="Close preview">×</button>
+          </dialog>
           <div className="preview-controls">
             <label htmlFor="preview">Preview date</label>
             <input
@@ -141,23 +181,17 @@ export default function Home() {
         </div>
         <div className="controls">
           <h1>Your life in pixels.</h1>
-          <p>Give each day a square on your lock screen. A daily Shortcut fills them in as you go.</p>
+          <p>Watch your year unfold on your lock screen. One Shortcut updates your wallpaper each morning.</p>
           <fieldset>
             <legend>Calendar</legend>
-            <div className="tabs">
+            <div className="tabs" aria-label="Calendar layout">
               {layouts.map((l) => (
                 <button key={l} aria-pressed={l === layout} onClick={() => setLayout(l)}>
                   {l}
                 </button>
               ))}
             </div>
-            <small>
-              {layout === 'life'
-                ? 'Each square is a week up to your 90th birthday.'
-                : layout === 'days'
-                  ? 'Read left to right. The open square is today.'
-                  : 'Weeks start on Sunday. The open square is today.'}
-            </small>
+            <small>{instructions[layout]}</small>
           </fieldset>
           <fieldset>
             <legend>
@@ -170,7 +204,11 @@ export default function Home() {
                   aria-label={key}
                   title={key}
                   aria-pressed={key === theme}
-                  onClick={() => setTheme(key)}
+                  onClick={() => {
+                    if (key === 'random')
+                      setRandomPreview(palette[Math.floor(Math.random() * palette.length)])
+                    setTheme(key)
+                  }}
                   style={{
                     background:
                       key === 'random'

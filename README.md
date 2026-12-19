@@ -1,8 +1,12 @@
 # Life Calendar
 
-A daily iPhone wallpaper that turns the year, or a lifetime, into squares. The open square marks today or the current week. A birthday gets its own color in the three year views.
+Five ways to track a year or a lifetime on your iPhone lock screen. Today's mark stands out from the rest. The caption below the calendar changes daily.
 
-![Four wallpapers showing New Year, the Moon landing, Halloween and Pi Day](docs/wallpapers.png)
+![Simulated lock screens showing Days, Orbit and Months](docs/lockscreens.png)
+
+[Compare all five wallpapers](docs/wallpapers.png) · [Offline gallery](docs/gallery.html) · [2027 daily calendar](docs/2027.md)
+
+Open the gallery in a browser to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
 
 ## iPhone setup
 
@@ -19,10 +23,11 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 
 | Route | Display |
 | --- | --- |
-| `/api/days` | 365 or 366 days in reading order, 15 per row |
-| `/api/months` | 12 months in four rows, Sunday first, room for six weeks |
-| `/api/quarters` | Four quarters in two rows, Sunday first |
-| `/api/life` | Weeks from birth to the 90th birthday, 52 per row, including a partial final week when needed |
+| `/api/days` | 365 or 366 days in reading order, 18 per row |
+| `/api/months` | 12 dot calendars, Sunday first. The current month and day are highlighted. |
+| `/api/quarters` | Four horizontal bands with individual progress percentages. Each column is a week starting Sunday. |
+| `/api/life` | Nine decades of weeks. Each row starts with the first week beginning at that age, with 52 or 53 marks. A pointer identifies the current row. |
+| `/api/orbit` | A clockwise dial with one tick per day. Each month gets an equal sector. The long marker is today. |
 
 | Parameter | Default | Behavior |
 | --- | --- | --- |
@@ -37,6 +42,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 /api/days?width=1179&height=2556&theme=amber
 /api/months?theme=midnight&tz=America%2FDenver
 /api/quarters?theme=retro&date=2027-11-25
+/api/orbit?theme=paper&tz=Europe%2FParis
 /api/life?width=1206&height=2622&theme=paper&birthdate=1990-05-15
 ```
 
@@ -53,7 +59,7 @@ npm ci
 npm run dev
 ```
 
-Visit [localhost:3000](http://localhost:3000). Run `npm run typecheck`, `npm test` and `npm run build` before shipping. Run `npm start` for the production build and `npm run preview` to regenerate the four sample images offline.
+Visit [localhost:3000](http://localhost:3000). Run `npm run typecheck`, `npm test` and `npm run build` before shipping. Run `npm start` for the production build and `npm run preview` to regenerate the five sample images offline. Run `npm run gallery` to refresh the offline gallery. Run `node --import tsx scripts/lockscreens.ts` with an optional local TTF path for the clock mockup.
 
 The handlers share one Node renderer. It converts local Departure Mono glyphs to outlines, groups grid squares into SVG paths and uses Sharp to make the PNG. Only optional remote backgrounds need a network connection. The [review and release checks](docs/REVIEW.md) cover compatibility and deployment.
 

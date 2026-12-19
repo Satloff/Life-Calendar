@@ -16,10 +16,11 @@ export function lettering(
   color: string,
   align: 'left' | 'right' | 'center' = 'center',
   maxWidth = Infinity,
+  weight = 0,
 ) {
   const width = font.getAdvanceWidth(value, size)
   const scale = Math.min(1, maxWidth / width)
   const offset = align === 'center' ? width / 2 : align === 'right' ? width : 0
   const path = font.getPath(value, x - offset * scale, baseline, size * scale).toPathData(2)
-  return '<path fill="' + color + '" d="' + path + '"/>'
+  return `<path fill="${color}" stroke="${color}" stroke-width="${weight}" d="${path}"/>`
 }

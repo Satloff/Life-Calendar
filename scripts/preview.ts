@@ -8,10 +8,11 @@ import { dailyNote } from '../lib/events'
 
 // Generate the README directly from representative PNGs, without a server.
 const examples: [Layout, ThemeName, string][] = [
-  ['days', 'amber', '2027-01-01'],
+  ['days', 'amber', '2027-05-29'],
   ['months', 'midnight', '2027-07-20'],
   ['quarters', 'retro', '2027-10-31'],
-  ['life', 'rose', '2027-03-14'],
+  ['orbit', 'paper', '2027-09-05'],
+  ['life', 'rose', '2027-08-12'],
 ]
 async function preview() {
   const width = 400,
@@ -57,15 +58,16 @@ const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'sh
 const lines = [
   '# ' + year + ' daily calendar',
   '',
-  'These are the default messages for all four wallpapers. A personal birthday or milestone can change the message for that date. The last column identifies the pixel illustration, if any.',
+  'These are the default messages for all five wallpapers. A personal birthday or milestone can change the message for that date. The last column identifies special artwork. Other days rotate through seven small illustrations.',
   '',
 ]
 for (let d = calendarDate(year, 1, 1); d.getUTCFullYear() === year; d.setUTCDate(d.getUTCDate() + 1)) {
   if (d.getUTCDate() === 1)
     lines.push('## ' + month.format(d), '', '| Date | Message | Art |', '| --- | --- | --- |')
   const note = dailyNote(d, null)
+  const message = note.anniversaryYear ? note.anniversaryYear + '   ' + note.text : note.text
   lines.push(
-    '| ' + weekday.format(d) + ' ' + d.getUTCDate() + ' | ' + note.text + ' | ' + (note.icon ?? '') + ' |',
+    '| ' + weekday.format(d) + ' ' + d.getUTCDate() + ' | ' + message + ' | ' + (note.icon ?? '') + ' |',
   )
   if (calendarDate(year, d.getUTCMonth() + 1, d.getUTCDate() + 1).getUTCDate() === 1) lines.push('')
 }

@@ -22,7 +22,7 @@ export type Icon =
   | 'duck'
   | 'alien'
   | 'snow'
-export type Note = { text: string; icon?: Icon }
+export type Note = { text: string; icon?: Icon; anniversaryYear?: number }
 const event = (text: string, icon: Icon = 'star'): Note => ({ text, icon })
 
 // Gregorian Easter, Meeus/Jones/Butcher algorithm.

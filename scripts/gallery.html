@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life Calendar | Design gallery</title>
+<style>
+*{box-sizing:border-box}
+body{background:#e9e7e0;color:#222320;margin:0;padding:4vw;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1740px;margin:auto}
+header,nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+header{padding-bottom:24px;border-bottom:1px solid #2223}
+h1{font-size:clamp(26px,3vw,52px);font-weight:600;letter-spacing:-.055em;margin:0}
+label,figcaption{font:12px ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.075em}
+select{display:block;margin-top:8px;min-height:42px;background:#faf9f6;border-radius:6px;border:1px solid #0003;padding:7px 12px;color:inherit;font-size:16px}
+section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.25vw;margin:4vw 0 2vw}
+figure{margin:0;text-align:center}
+.screen{position:relative;aspect-ratio:1206/2622;background:var(--bg);color:var(--clock);container-type:inline-size;border-radius:14% / 6.44%;box-shadow:0 0 0 4px #171716,0 0 0 5px #6e6e68,0 14px 24px #231e121e}
+.screen:before,.screen:after{content:'';position:absolute;left:35%;top:1.7%;height:4%;width:30%;background:#080807;border-radius:40px}
+.screen:after{background:var(--clock);height:.55%;top:98%;opacity:.8}
+.view,svg{width:100%;height:100%;display:block}
+[hidden]{display:none}
+.clock{position:absolute;top:9.2%;width:100%;font-size:4.8cqw;font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.clock b{display:block;font-size:26cqw;font-weight:650;letter-spacing:-.06em}
+figcaption{margin-top:24px}
+p{line-height:1.55;max-width:70ch;color:#595b54}
+@media(max-width:1040px){section{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}}
+@media(max-width:660px){body{padding:24px}section{grid-template-columns:1fr;max-width:340px;margin:40px auto}nav{gap:6px}select{padding:6px;font-size:14px}header{position:sticky;top:0;background:#e9e7e0;z-index:1;padding:10px 0}h1{font-size:24px}}
+</style>
+<main>
+<header>
+<h1>Life Calendar</h1>
+<nav>
+<label>Theme<select id="theme"><option value="">Mixed</option><!-- themes --></select></label>
+<label>Preview date<select id="date"><!-- choices --></select></label>
+</nav>
+</header>
+<section><!-- screens --></section>
+<p>Each preview shows the same date. The sample birthday is August 12, 1992. The clock and phone frame are for preview only.</p>
+</main>
+<script>
+/* data */
+const theme=document.querySelector('#theme'), date=document.querySelector('#date')
+function change(){
+  document.querySelectorAll('figure').forEach(figure=>{
+    figure.style.cssText=palettes[theme.value||figure.dataset.theme]
+    figure.querySelector('.clock span').textContent=dates[date.value]
+    figure.querySelectorAll('.view').forEach((screen,i)=>{screen.hidden=i!==Number(date.value)})
+  })
+}
+theme.addEventListener('change',change)
+date.addEventListener('change',change)
+change()
+</script>
+</html>

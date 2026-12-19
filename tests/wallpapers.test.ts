@@ -1,3 +1,4 @@
+import { dialTicks } from '../lib/dial'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
@@ -5,16 +6,17 @@ import { GET as days } from '../app/api/days/route'
 import { GET as months } from '../app/api/months/route'
 import { GET as quarters } from '../app/api/quarters/route'
 import { GET as life } from '../app/api/life/route'
+import { GET as orbit } from '../app/api/orbit/route'
 import { GET as docs } from '../app/api/route'
 import { isPublic } from '../lib/background'
-import { grid } from '../lib/grid'
+import { grid, lifeRows } from '../lib/grid'
 import { themes } from '../lib/themes'
 import { layouts } from '../lib/constants'
 import { phones, shortcutPath } from '../lib/shortcut'
-import { calendarDate, yearProgress } from '../lib/calendar'
+import { birthday, daysBetween, lifeProgress, calendarDate, yearProgress } from '../lib/calendar'
 import { dailyNote } from '../lib/events'
 
-const handlers = { days, months, quarters, life }
+const handlers = { days, months, quarters, life, orbit }
 const origin = 'https://life-cal-theo.vercel.app'
 async function render(path: string, width: number, height: number) {
   const route = path.split('?')[0].split('/').pop() as keyof typeof handlers
@@ -42,7 +44,7 @@ test('legacy docs, sample URLs, cache busters and omitted parameters', async () 
   await render('/api/days?width=400&height=870&theme=sage&date=2025-11-27&_t=100', 400, 870)
 })
 
-test('all historical phone dimensions, all four layouts and all theme options', async () => {
+test('all historical phone dimensions, all five layouts and all theme options', async () => {
   const sizes = [
     [1320, 2868],
     [1206, 2622],
@@ -118,7 +120,7 @@ test('Sunday aligned grids cover every date once, including six-row months', () 
   for (let year = 2000; year < 2400; year++)
     for (const layout of ['months', 'quarters'] as const) {
       const { total } = yearProgress(calendarDate(year, 1, 1))
-      const { panels, rows } = grid(layout, year, total)
+      const { panels, rows } = grid(layout, year)
       let next = 0
       for (const p of panels) {
         assert.equal(p.first, next)
@@ -172,4 +174,37 @@ test('public photo downloads keep a valid image and recheck redirect targets', a
   assert.ok(!photo.equals(plain))
   assert.ok((await render(url + '&bg=https://8.8.8.8/redirect', 400, 870)).equals(plain))
   assert.deepEqual(requests, ['https://8.8.8.8/photo', 'https://8.8.8.8/redirect'])
+})
+
+test('each dial tick belongs to exactly one day and its calendar month', () => {
+  for (const y of [1900, 2000, 2027, 2028, 2100]) {
+    const ticks = dialTicks(y)
+    assert.equal(ticks.length, yearProgress(calendarDate(y, 1, 1)).total)
+    for (const [i, tick] of ticks.entries()) {
+      assert.equal(i, tick.index)
+      assert.equal(Math.floor(tick.angle / 30), calendarDate(y, 1, i + 1).getUTCMonth())
+      assert.ok(i === 0 || tick.angle > ticks[i - 1].angle)
+    }
+  }
+})
+
+test('life bands group all weeks by age with no cumulative drift', () => {
+  for (const birth of [calendarDate(1990, 1, 1), calendarDate(2000, 2, 29), calendarDate(2027, 12, 31)]) {
+    const rows = lifeRows(birth)
+    assert.equal(rows.length, 90)
+    let next = 0
+    for (const entry of rows) {
+      assert.equal(entry.first, next)
+      assert.ok([52, 53].includes(entry.count))
+      const firstDay = calendarDate(
+        birth.getUTCFullYear(),
+        birth.getUTCMonth() + 1,
+        birth.getUTCDate() + 7 * next,
+      )
+      const start = birthday(birth, birth.getUTCFullYear() + entry.age)!
+      assert.ok(daysBetween(start, firstDay) >= 0 && daysBetween(start, firstDay) < 7)
+      next += entry.count
+    }
+    assert.equal(next, lifeProgress(birth, birth).cells)
+  }
 })

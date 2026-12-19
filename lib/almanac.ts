@@ -311,13 +311,34 @@ const discoveries = [
   'Ask someone what they wanted to be at age 8.',
 ]
 
+const dateIcons: Record<string, Icon> = {
+  '1-13': 'duck',
+  '1-27': 'candle',
+  '2-17': 'heart',
+  '3-3': 'leaf',
+  '3-30': 'tree',
+  '4-30': 'note',
+  '5-16': 'sun',
+  '5-20': 'flower',
+  '5-22': 'leaf',
+  '6-5': 'tree',
+  '6-30': 'rocket',
+  '7-26': 'tree',
+  '7-30': 'heart',
+  '9-7': 'sun',
+  '9-21': 'leaf',
+  '10-10': 'rocket',
+  '10-29': 'alien',
+  '11-26': 'tree',
+  '12-1': 'candle',
+}
 function dateFact(date: Date, key: string, day: number): Note | undefined {
   const anniversary = history[key]
   if (anniversary && date.getUTCFullYear() >= anniversary[0]) {
     const [year, what, icon] = anniversary
-    return { text: year + '   ' + what, icon }
+    return { text: what, anniversaryYear: year, icon }
   }
-  if (dates[key]) return { text: dates[key], icon: key === '1-13' ? 'duck' : undefined }
+  if (dates[key]) return { text: dates[key], icon: dateIcons[key] }
   const square = Math.sqrt(day)
   if (Number.isInteger(square))
     return { text: 'A square day! ' + square + ' x ' + square + ' = ' + day, icon: 'star' }

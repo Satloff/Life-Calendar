@@ -1,118 +1,87 @@
 import sharp from 'sharp'
 import { birthday, lifeProgress, parseDate, yearProgress } from './calendar'
-import { DEFAULTS, type Layout } from './constants'
+import { DEFAULTS, months, type Layout } from './constants'
 import { dailyNote } from './events'
 import { lettering } from './font'
-import { grid } from './grid'
+import { dayGrid, monthGrid, quarterGrid, weekGrid } from './marks'
+import { dial } from './dial'
 import { stamp } from './icons'
 import { getParams, type WallpaperParams } from './params'
-import { themes } from './themes'
+import { themes, type Theme } from './themes'
 import { background } from './background'
 
 function splitNote(text: string) {
-  if (text.length <= 39) return [text]
+  if (text.length <= 29) return [text]
   const spaces = Array.from(text.matchAll(/ +/g), (match) => match.index)
   const middle = text.length / 2
   const cut = spaces.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0]
   return cut ? [text.slice(0, cut), text.slice(cut).trim()] : [text]
 }
 
-export function artwork(layout: Layout, p: WallpaperParams) {
-  const colors = themes[p.theme]
-  const year = yearProgress(p.date)
-  const life = layout === 'life' ? lifeProgress(p.date, p.birthdate ?? parseDate(DEFAULTS.BIRTHDATE)!) : null
-  const current = life ? life.current : year.day - 1
-  const anniversary = birthday(p.birthdate, year.year)
-  const special = !life && anniversary ? yearProgress(anniversary).day - 1 : -1
+function caption(p: WallpaperParams, day: number, colors: Theme) {
   const note = dailyNote(p.date, p.birthdate)
-  const { columns, panels, across, rows } = grid(layout, year.year, life?.cells ?? year.total)
-  const down = panels.length / across
-
-  // Compose on a uniform design surface inside the original clock and control insets.
-  const scale = Math.min(p.width / 1000, p.height / 2100)
-  const top = p.height * 0.28 + (p.height * 0.572 - 1200 * scale) / 2
-  const out = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}">`,
-    `<g transform="translate(${p.width / 2} ${top}) scale(${scale})">`,
-  ]
-  const groupGap = across === 3 ? 46 : 80
-  const rowGap = 24
-  const label = panels.length === 1 ? 0 : 38
-  const pitch = Math.min(
-    (820 - groupGap * (across - 1)) / (across * columns),
-    (950 - rowGap * (down - 1) - label * down) / (rows * down),
-  )
-  const panelWidth = columns * pitch
-  const panelHeight = rows * pitch + label
-  const half = (panelWidth * across + groupGap * (across - 1)) / 2
-  const startY = 88 + (950 - panelHeight * down - rowGap * (down - 1)) / 2
-  const size = pitch * (life ? 0.64 : 0.61)
-  const paths = { done: '', now: '', future: '', special: '' }
-  let marker = ''
-  panels.forEach((panel, n) => {
-    const left = -half + (n % across) * (panelWidth + groupGap)
-    const y = startY + Math.floor(n / across) * (panelHeight + rowGap)
-    if (panel.label) {
-      const active = current >= panel.first && current < panel.first + panel.count
-      out.push(
-        lettering(panel.label, left + pitch * 0.2, y + 23, 28, active ? colors.now : colors.done, 'left'),
-      )
-    }
-    for (let i = 0; i < panel.count; i++) {
-      const index = panel.first + i
-      const slot = panel.offset + i
-      const x = left + ((slot % columns) + 0.5) * pitch
-      const cy = y + label + (Math.floor(slot / columns) + 0.5) * pitch
-      const state =
-        index === special ? 'special' : index === current ? 'now' : index < current ? 'done' : 'future'
-      const side = index === current ? pitch * 0.9 : size
-      const x0 = (x - side / 2).toFixed(2)
-      const y0 = (cy - side / 2).toFixed(2)
-      const s = side.toFixed(2)
-      paths[state] += `M${x0} ${y0}h${s}v${s}h-${s}z`
-      if (index === current) {
-        const inner = size / 2
-        marker = `<rect x="${x - inner / 2}" y="${cy - inner / 2}" width="${inner}" height="${inner}" fill="${colors.bg}"/>`
-      }
-    }
-  })
-  for (const state of Object.keys(paths) as (keyof typeof paths)[]) {
-    if (paths[state]) out.push('<path fill="' + colors[state] + '" d="' + paths[state] + '"/>')
-  }
-  out.push(marker)
-  const title = life ? 'LIFE' : String(year.year)
-  const counter = life
-    ? life.weeks.toLocaleString('en-US') + (life.weeks === 1 ? ' WEEK' : ' WEEKS')
-    : 'DAY ' + String(year.day).padStart(3, '0') + ' / ' + year.total
-  out.push(
-    lettering(title, -half, 40, 38, colors.done, 'left', half - 58),
-    lettering(counter, half, 40, 32, colors.done, 'right', half - 58),
-  )
-  if (note.icon) out.push(stamp(note.icon, -24, 0, 48, colors.now))
-  const summary = life
-    ? life.percent.toFixed(1) + '% to age ' + DEFAULTS.LIFESPAN
-    : year.left === 0
-      ? 'Year complete   100%'
-      : year.left + (year.left === 1 ? ' day' : ' days') + ' left   ' + year.percent + '%'
+  const icon = note.icon ?? (['mountain', 'moon', 'leaf', 'sun', 'flower', 'star', 'tree'] as const)[day % 7]
+  const date = months[p.date.getUTCMonth()] + ' ' + String(p.date.getUTCDate()).padStart(2, '0')
+  const heading = note.anniversaryYear
+    ? date + ', ' + note.anniversaryYear
+    : date + '  /  DAY ' + String(day).padStart(3, '0')
   const lines = splitNote(note.text)
-  out.push(lettering(summary, 0, lines.length === 2 ? 1090 : 1110, 38, colors.now))
-  lines.forEach((line, index) =>
-    out.push(
-      lettering(
-        line,
-        0,
-        1182 - (lines.length - 1 - index) * 40,
-        note.icon ? 37 : 33,
-        colors.done,
-        'center',
-        880,
-      ),
-    ),
-  )
-  out.push('</g></svg>')
-  return Buffer.from(out.join(''))
+  const y = lines.length === 1 ? 1104 : 1085
+  return [
+    `<path stroke="${colors.done}" opacity=".45" stroke-width="2" d="M-373 1030h746"/>`,
+    stamp(icon, -375, 1063, 116, colors),
+    lettering(heading, -217, y, 31, colors.now, 'left'),
+    ...lines.map((line, i) => lettering(line, -217, y + 52 + i * 43, 36, colors.done, 'left', 590)),
+  ].join('')
 }
 
+function chart(layout: Layout, p: WallpaperParams) {
+  const colors = themes[p.theme]
+  const { year, day, total, left, percent } = yearProgress(p.date)
+  const birth = p.birthdate ?? parseDate(DEFAULTS.BIRTHDATE)!
+  const life = layout === 'life' ? lifeProgress(p.date, birth) : null
+  const anniversary = birthday(p.birthdate, year)
+  const special = anniversary ? yearProgress(anniversary).day - 1 : -1
+  const current = day - 1
+  const remaining = left === 0 ? 'YEAR COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT')
+  const footer = caption(p, day, colors)
+  if (layout === 'orbit') {
+    return [
+      dial(year, current, special, colors),
+      lettering(String(year), 0, 393, 48, colors.done),
+      lettering(percent + '%', 0, 536, 157, colors.done, 'center', 369, 5),
+      lettering(remaining, 0, 621, 36, colors.now),
+      footer,
+    ].join('')
+  }
+  const summary = life
+    ? life.weeks.toLocaleString('en-US') + (life.weeks === 1 ? ' WEEK' : ' WEEKS')
+    : remaining
+  const heading = life ? 'LIFE' : String(year)
+  const fraction = (life ? life.percent.toFixed(1) : percent) + '%'
+  const marks = life
+    ? weekGrid(birth, life.current, colors)
+    : layout === 'months'
+      ? monthGrid(year, current, special, colors)
+      : layout === 'quarters'
+        ? quarterGrid(year, current, special, colors)
+        : dayGrid(total, current, special, colors)
+  return [
+    lettering(heading, -380, 90, 116, colors.done, 'left', 360, 4),
+    lettering(fraction, 374, 47, 58, colors.now, 'right'),
+    lettering(summary, 374, 93, 34, colors.done, 'right'),
+    marks,
+    footer,
+  ].join('')
+}
+
+export function artwork(layout: Layout, p: WallpaperParams) {
+  // Compose the entire calendar inside the original clock and controls insets.
+  const scale = Math.min(p.width / 1000, p.height / 2100)
+  const top = p.height * 0.28 + (p.height * 0.572 - 1200 * scale) / 2
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}">
+    <g transform="translate(${p.width / 2} ${top}) scale(${scale})">${chart(layout, p)}</g></svg>`)
+}
 export async function wallpaper(req: Request, layout: Layout) {
   const p = getParams(req.url)
   const color = themes[p.theme].bg

@@ -1,5 +1,5 @@
-import { calendarDate, daysBetween } from './calendar'
-import { months, type Layout } from './constants'
+import { birthday, calendarDate, daysBetween } from './calendar'
+import { DEFAULTS, months } from './constants'
 
 export interface Panel {
   label: string
@@ -9,16 +9,7 @@ export interface Panel {
 }
 
 // All panel indices are zero-based. A calendar week starts on Sunday.
-export function grid(layout: Layout, year: number, cells: number) {
-  if (layout === 'days' || layout === 'life') {
-    const columns = layout === 'days' ? 15 : 52
-    return {
-      columns,
-      across: 1,
-      rows: Math.ceil(cells / columns),
-      panels: [{ label: '', first: 0, count: cells, offset: 0 }],
-    }
-  }
+export function grid(layout: 'months' | 'quarters', year: number) {
   const monthly = layout === 'months'
   const step = monthly ? 1 : 3
   const start = calendarDate(year, 1, 1)
@@ -32,5 +23,16 @@ export function grid(layout: Layout, year: number, cells: number) {
       label: monthly ? months[i] : 'Q' + (i + 1),
     }
   })
-  return { columns: 7, across: monthly ? 3 : 2, rows: monthly ? 6 : 14, panels }
+  return { rows: monthly ? 6 : 14, panels }
+}
+
+// A week belongs to the age at which it starts. Using birthday boundaries keeps
+// a continuous seven-day cadence while giving each age 52 or 53 actual weeks.
+export function lifeRows(birth: Date) {
+  const firstWeek = (age: number) =>
+    Math.ceil(daysBetween(birth, birthday(birth, birth.getUTCFullYear() + age)!) / 7)
+  return Array.from({ length: DEFAULTS.LIFESPAN }, (_, age) => {
+    const first = firstWeek(age)
+    return { age, first, count: firstWeek(age + 1) - first }
+  })
 }

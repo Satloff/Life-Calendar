@@ -9,7 +9,8 @@
     "start": "next start",
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "preview": "node --import tsx scripts/preview.ts"
+    "preview": "node --import tsx scripts/preview.ts",
+    "gallery": "node --import tsx scripts/gallery.ts"
   },
   "dependencies": {
     "@shuding/opentype.js": "1.4.0-beta.0",

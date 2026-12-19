@@ -16,12 +16,16 @@ const DOCS = {
       example: '/api/months?width=1206&height=2622&theme=midnight',
     },
     '/api/quarters': {
-      description: 'Year progress as 4 quarterly grids (2×2 layout)',
+      description: 'Year progress as four horizontal quarters with one column per week',
       example: '/api/quarters?width=1206&height=2622&theme=retro',
     },
     '/api/life': {
       description: 'Life progress as weeks until age 90',
       example: '/api/life?width=1206&height=2622&theme=sage&birthdate=1990-01-15',
+    },
+    '/api/orbit': {
+      description: 'A dial with one tick per day, divided into twelve months',
+      example: '/api/orbit?width=1206&height=2622&theme=amber',
     },
   },
   parameters: {
