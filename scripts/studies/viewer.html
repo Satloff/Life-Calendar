@@ -25,6 +25,7 @@ input[type=range]{margin:0;min-width:80px;width:100%;height:36px}
 .stepper button:disabled{opacity:.3;cursor:default}
 output{width:142px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3vw;margin:clamp(25px,4vh,60px) auto 0;max-width:max(104vh,950px)}
+@media(min-width:1080px){main:has(#group) section:not(.focused){grid-template-columns:repeat(5,minmax(0,1fr));gap:3vw 2.4vw;max-width:max(132vh,1100px)}}
 figure{margin:0;text-align:center}
 .screen{position:relative;display:block;aspect-ratio:402/874;width:100%;container-type:inline-size;box-shadow:0 0 0 4px #171715,0 0 0 5px #77756b,0 16px 23px #24231b12;border-radius:14% / 6.44%;overflow:hidden;cursor:zoom-in}
 .screen:before{content:'';position:absolute;background:#080808;inset:1.7% 35% auto;height:4%;border-radius:99px;z-index:1}
@@ -57,7 +58,7 @@ small{display:block;text-align:center;color:#65635e;margin-top:24px}
 <input id="day" type="range" min="1" max="365" value="201" aria-label="Day of the year">
 </aside>
 <section>SCREENS</section>
-<footer hidden><button id="all">Compare all</button><button id="save">Save wallpaper</button></footer>
+<footer hidden><button id="all">Back to gallery</button><button id="save">Save wallpaper</button></footer>
 <small role="status">Select a phone to enlarge it and save the wallpaper. Drag the slider to move through 2027.</small>
 </main>
 <script>LOGIC</script>

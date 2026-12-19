@@ -6,17 +6,19 @@ import { parseDate } from '../lib/calendar'
 import { compose } from '../lib/composition'
 import { orbit } from '../lib/orbit'
 import { themes } from '../lib/themes'
-import { catalog, groups } from '../scripts/studies/catalog'
+import { catalog, core, groups } from '../scripts/studies/catalog'
 import { render } from '../scripts/studies/study'
 
 const page = readFileSync('docs/compare.html', 'utf8')
 
 test('Every layout has one phone and belongs to one filter', () => {
+  assert.match(page, /<option value="Core" selected>Core \(10\)<\/option>/)
+  assert.deepEqual(core, catalog.slice(0, 10))
   const names = catalog.map((item) => item.name)
   assert.deepEqual(names.slice(0, 4), ['Days', 'Months', 'Life', 'Orbit'])
   assert.deepEqual(
     groups.Favorites.map((item) => item.name),
-    ['Switchback', 'Portico', 'Cassette', 'Matches'],
+    ['Switchback', 'Portico', 'Cassette', 'Matches', 'Gondola'],
   )
   assert.equal(new Set(names).size, names.length)
   assert.deepEqual(
@@ -79,11 +81,17 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), true)))
   assert.match(svg(3), /data-celebration="birthday"/)
   assert.ok(svg(2) === full(render(catalog[2], birthday, paper, true, parseDate(birth.value))))
+  group.value = 'Core'
+  group.onchange()
+  assert.deepEqual(visible(), core)
   group.value = 'Favorites'
   group.onchange()
   assert.deepEqual(visible(), groups.Favorites)
-  figures[4].button.onclick()
-  assert.equal(visible().length, 1)
+  figures[9].button.onclick()
+  assert.deepEqual(
+    visible().map((item) => item.name),
+    ['Gondola'],
+  )
   notes.checked = false
   notes.onchange()
   back.onclick()
@@ -93,4 +101,17 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   group.onchange()
   assert.equal(visible().length, catalog.length)
   assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), false)))
+})
+
+test('The shared countdown handles singular, leap and final days', () => {
+  const gondola = core.find((item) => item.name === 'Gondola')!
+  for (const [date, expected] of [
+    ['2027-07-20', '164 days left in 2027'],
+    ['2027-12-30', '1 day left in 2027'],
+    ['2027-12-31', '2027 complete'],
+    ['2028-01-01', '365 days left in 2028'],
+  ]) {
+    const svg = render(gondola, parseDate(date)!, themes.paper, false)
+    assert.ok(svg.includes(`aria-label="${expected}"`), date)
+  }
 })

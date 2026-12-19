@@ -5,7 +5,7 @@ import { dayGrid, monthGrid, quarterGrid, weekGrid } from '../../lib/marks'
 import { orbit } from '../../lib/orbit'
 import { studies } from './art'
 import { collection } from './collection'
-import { favorites, latest } from './mix'
+import { favorites as earlierPicks, latest } from './mix'
 import { objects } from './objects'
 import type { Study, Position } from './study'
 
@@ -40,7 +40,7 @@ const gridArt =
             : dayGrid(total, day - 1, special, ink)
     return `<g transform="translate(0 410) scale(.85) translate(0 -574)">${chart}</g>`
   }
-const core: Study[] = [
+const calendars: Study[] = [
   { name: 'Days', description: 'One square per day. The hollow square marks today.', draw: gridArt('days') },
   {
     name: 'Months',
@@ -53,9 +53,7 @@ const core: Study[] = [
     draw: gridArt('life'),
     summary: ({ date, birth }) => {
       const { weeks, percent } = lifeProgress(date, birth ?? sampleBirth)
-      return (
-        weeks.toLocaleString('en-US') + (weeks === 1 ? ' week' : ' weeks') + '    ' + percent.toFixed(1) + '%'
-      )
+      return [weeks.toLocaleString('en-US') + (weeks === 1 ? ' week' : ' weeks'), percent.toFixed(1) + '%']
     },
   },
   {
@@ -88,12 +86,13 @@ const originals: Study[] = studies
         `<g transform="translate(0 410) scale(${scale}) translate(0 ${-center})">${art(date, color, true)}</g>`,
     }
   })
-const remaining = [...collection, ...objects].filter((item) => !favorites.includes(item))
+const favorites = [...earlierPicks, ...latest.filter((item) => item.name === 'Gondola')]
+export const core = [...calendars, ...favorites]
 export const groups: Record<string, Study[]> = {
-  Calendars: core,
+  Calendars: calendars,
   Favorites: favorites,
   Originals: originals,
-  'First studies': remaining,
-  'Latest studies': latest,
+  'First studies': [...collection, ...objects].filter((item) => !favorites.includes(item)),
+  'Latest studies': latest.filter((item) => !favorites.includes(item)),
 }
-export const catalog = [...core.slice(0, 4), ...favorites, ...originals, core[4], ...remaining, ...latest]
+export const catalog = Object.values(groups).flat()

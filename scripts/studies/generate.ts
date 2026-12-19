@@ -8,7 +8,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { themes } from '../../lib/themes'
 import { dialGlyph } from '../../lib/font'
 import { studies } from './art'
-import { catalog, groups } from './catalog'
+import { catalog, core, groups } from './catalog'
 import { objects } from './objects'
 import { collection } from './collection'
 
@@ -79,7 +79,7 @@ async function generate() {
       .join('')
     const all = designs === catalog
     const filters = all
-      ? `<select id="group" aria-label="Filter designs"><option value="">All ${catalog.length} designs</option>${Object.entries(
+      ? `<select id="group" aria-label="Filter designs"><option value="Core" selected>Core (${core.length})</option><option value="">All ${catalog.length} designs</option>${Object.entries(
           groups,
         )
           .map(([name, list]) => `<option value="${name}">${name} (${list.length})</option>`)

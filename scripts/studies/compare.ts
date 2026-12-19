@@ -1,4 +1,4 @@
-import { catalog, groups } from './catalog'
+import { catalog, core, groups } from './catalog'
 import { mount } from './viewer'
 
-mount(catalog, groups)
+mount(catalog, { Core: core, ...groups })
