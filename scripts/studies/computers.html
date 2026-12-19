@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life Calendar · Classic and Wear</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efede6;color:#252723;font:15px -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+main{max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(282px,335px) 1fr;gap:6vw;align-items:center;padding:4vh 35px;min-height:100svh}
+h1{margin:0;font-size:clamp(32px,4vw,49px);font-weight:560;line-height:1.05;letter-spacing:-.055em}
+h1:before{display:block;content:'';width:51px;height:7px;margin-bottom:22px;background:linear-gradient(90deg,#689847 16%,#edb73c 16% 33%,#d97f3c 33% 50%,#b74734 50% 66%,#89587b 66% 83%,#4a86a2 83%)}
+p{color:#5e6158;line-height:1.5;margin:14px 0 27px}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:#34586d}
+select,input[type=date]{background:transparent;border:1px solid #b8bab1;border-radius:6px;padding:8px 6px;max-width:66%;min-width:0}
+button{border:1px solid #c7c6bf;background:transparent;padding:9px 14px;border-radius:7px}
+button:hover{background:#0001}
+button:disabled{opacity:.3;cursor:default}
+.row,label{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:10px 0}
+nav{border-block:1px solid #c8c6bc;padding:10px 0 14px;margin-bottom:20px}
+#day{width:100%;margin:6px 0 2px}
+#play{background:#292b27;color:white;min-width:76px}
+#date{max-width:60%;flex:1;font-weight:550}
+input[type=checkbox]{width:18px;height:18px}
+aside{font-size:13px;line-height:1.45;color:#63665f;min-height:2.9em}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3.5vw,56px);width:min(100%,78vh);margin:auto}
+figure{margin:0;min-width:0}
+.phone{isolation:isolate;aspect-ratio:402/874;position:relative;background:#809eb2;container-type:inline-size;border-radius:14% / 6.44%;overflow:hidden;box-shadow:0 0 0 4px #191a18,0 0 0 5px #888881,0 16px 40px #2628221c;color:white}
+img,.lock-controls,.overlay{position:absolute;inset:0;width:100%;height:100%}
+.overlay:before{content:'';position:absolute;inset:1.7% 35% auto;height:4%;background:#121212;border-radius:40px}
+.overlay span,.overlay b{position:absolute;width:100%;text-align:center;left:0;top:9%;font-size:5cqw;letter-spacing:-.025em;font-weight:600}
+.overlay b{top:12%;font-size:27cqw;letter-spacing:-.065em}
+figcaption{display:flex;align-items:center;justify-content:space-between;margin:20px 0 0;font-size:19px;font-weight:550;letter-spacing:-.04em}
+figcaption button{font-size:14px;font-weight:450;letter-spacing:0}
+@media(max-width:870px){main{display:flex;flex-direction:column-reverse;justify-content:center;gap:22px;padding:22px 5%}section,article{width:min(100%,520px)}section{max-width:52vh}article h1,article p{display:none}nav{padding-top:0;margin-bottom:10px;border-top:0}figcaption{font-size:15px;margin-top:13px}figcaption button{font-size:12px;padding:6px}.phone{box-shadow:0 0 0 3px #191a18,0 0 0 4px #888881}}
+</style>
+<main>
+<article>
+<h1>Life Calendar</h1>
+<p>Classic stays pristine. Wear slowly falls apart. Both start fresh on January 1.</p>
+<nav>
+<div class="row">
+<button id="previous" aria-label="Previous day">‹</button>
+<input type="date" id="date" aria-label="Wallpaper date" value="2027-07-20" min="1900-01-01" max="9999-12-31">
+<button id="next" aria-label="Next day">›</button>
+<button id="play">Play</button></div>
+<input id="day" type="range" min="1" max="365" value="201" aria-label="Day of the year">
+</nav>
+<label>Jump to<select id="occasion"><option value="">Choose an event</option>EVENTS</select></label>
+<label>Birthdate<input id="birth" type="date" min="0001-01-01" max="9999-12-31"></label>
+<label>PNG size<select id="size">SIZES</select></label>
+<label>Show lock screen<input type="checkbox" checked id="overlay"></label>
+<label>Days left<input type="checkbox" id="count"></label>
+<aside role="status">The clock and controls only appear in this preview.</aside>
+</article>
+<section>PHONES</section>
+</main>
+<script>LOGIC</script>
+</html>

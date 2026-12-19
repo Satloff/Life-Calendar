@@ -132,7 +132,7 @@ const fixed: Record<string, Note> = {
   '12-25': celebration('christmas', 'Merry Christmas', 'tree'),
 }
 
-function holiday(date: Date, key: string) {
+export function holiday(date: Date, key: string) {
   const y = date.getUTCFullYear()
   const m = date.getUTCMonth() + 1
   const d = date.getUTCDate()

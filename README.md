@@ -12,6 +12,8 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 **Orbit is done for now.** The design is frozen at `fd7a871`. Physical iPhone testing and deployment are separate release steps.
 
+[Try Classic and Wear](docs/computers.html) in a separate offline gallery. Both computers show the date, year progress and special greetings on the CRT. Press **Play** to watch Wear fall apart and reboot on January 1. Choose **Birthday** to try the sample birthdate (August 12, 1992) or enter your own. The clock and controls stay out of saved PNGs. [Compare the screens](docs/computers.png) or [watch the time lapse](docs/Wear.mp4).
+
 [Open the core gallery](docs/compare.html). The shortlist is closed at ten designs. It combines [Days, Months, Life, Orbit and Quarters](docs/calendars.png) with [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png). Choose **All 31 designs** to revisit the other studies, including the [originals](docs/originals.png) and the horizontal quarter layout under **Bands**.
 
 The iPhone date shows the month. The [small countdown](docs/footer.png) sits between the flashlight and camera. Life shows weeks and lifetime progress, and Orbit keeps its countdown inside the dial. Paper is the default palette. Enter a birthdate to personalize Life and the daily notes. With no birthdate, Life uses January 1, 1990 as a sample.
@@ -81,7 +83,7 @@ npm run dev
 
 Visit [localhost:3000](http://localhost:3000). Run `npm run typecheck`, `npm test` and `npm run build` before shipping. Run `npm start` for the production build and `npm run preview` to regenerate the five sample images offline. Run `npm run gallery` to refresh the offline gallery. Run `node --import tsx scripts/lockscreens.ts` with an optional local TTF path for the clock mockup.
 
-Run `node --import tsx scripts/studies/generate.ts` to rebuild the standalone Orbit preview and design studies.
+Run `node --import tsx scripts/studies/generate.ts` to rebuild the standalone Orbit preview and design studies. Run `node --import tsx scripts/studies/computer-proof.ts` to render the computer wallpapers and comparison. Add `--film` to generate the time lapse with ffmpeg.
 
 The handlers share one Node renderer. It converts local Geist and Departure Mono glyphs to outlines, groups grid squares into SVG paths and uses Sharp to make the PNG. Only optional remote backgrounds need a network connection. The [review and release checks](docs/REVIEW.md) cover compatibility and deployment.
 

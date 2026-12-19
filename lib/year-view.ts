@@ -4,14 +4,14 @@ import { dailyNote } from './events'
 import { label } from './label'
 import type { Theme } from './themes'
 
-function yearSummary(year: number, left: number) {
+export function yearSummary(year: number, left: number) {
   if (left === 0) return year + ' complete'
   return left + (left === 1 ? ' day left in ' : ' days left in ') + year
 }
 
 // The inside edges of the buttons are 218 points apart. Limit the line to
 // 166 points so it retains at least 17 points per side at 10% centered zoom.
-function progressLine(text: string, color: Theme) {
+export function progressLine(text: string, color: Theme) {
   return `<g data-footer="progress" aria-label="${text}" opacity=".74">${label(text, 0, 4.3, 13, color.done, 0.18, -0.18, 166)}</g>`
 }
 

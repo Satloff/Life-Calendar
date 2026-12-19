@@ -1,0 +1,91 @@
+// Run with node --import tsx scripts/studies/computer-proof.ts.
+// Add --film with ffmpeg installed for the time lapse.
+import sharp from 'sharp'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { calendarDate, parseDate } from '../../lib/calendar'
+import { compose } from '../../lib/composition'
+import { desktopBlue, macintosh, type Edition } from './macintosh'
+
+const birthday = parseDate('1992-08-12')
+const date = (s: string) => parseDate('2027-' + s)!
+function wallpaper(d: Date, mode: Edition) {
+  return sharp(Buffer.from(compose(1206, 2622, macintosh(d, birthday, mode), desktopBlue)))
+}
+
+async function proof() {
+  await wallpaper(date('07-20'), 'Classic').png().toFile('docs/Classic.png')
+  await wallpaper(date('11-03'), 'Wear').png().toFile('docs/Wear.png')
+  const stages: [Edition, string][] = [
+    ['Classic', '07-20'],
+    ['Classic', '08-12'],
+    ['Classic', '02-14'],
+    ['Wear', '05-05'],
+    ['Wear', '09-27'],
+    ['Wear', '12-31'],
+  ]
+  const panels = await Promise.all(
+    stages.map(async ([mode, d], i) => ({
+      input: await wallpaper(date(d), mode)
+        .extract({ left: 63, top: 845, width: 1080, height: 1180 })
+        .resize(540)
+        .png()
+        .toBuffer(),
+      left: (i % 3) * 543,
+      top: Math.floor(i / 3) * 593,
+    })),
+  )
+  await sharp({ create: { width: 1626, height: 1183, channels: 3, background: '#edeae3' } })
+    .composite(panels)
+    .png()
+    .toFile('docs/computers.png')
+}
+
+async function film() {
+  const encoder = spawn(
+    'ffmpeg',
+    [
+      '-loglevel',
+      'error',
+      '-y',
+      '-f',
+      'rawvideo',
+      '-pix_fmt',
+      'rgb24',
+      '-s',
+      '840x960',
+      '-r',
+      '24',
+      '-i',
+      '-',
+      '-an',
+      '-c:v',
+      'libx264',
+      '-crf',
+      '17',
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      '+faststart',
+      'docs/Wear.mp4',
+    ],
+    { stdio: ['pipe', 'inherit', 'inherit'] },
+  )
+  const done = once(encoder, 'close')
+  const pauses = ['01-01', '02-14', '07-02', '08-12', '10-31', '11-25', '12-25', '12-31']
+  for (let i = 1; i <= 366; i++) {
+    const d = calendarDate(2027, 1, i)
+    const frame = await wallpaper(d, 'Wear')
+      .extract({ left: 71, top: 796, width: 1064, height: 1216 })
+      .resize(840, 960)
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+    const copies = pauses.includes(d.toISOString().slice(5, 10)) ? 23 : 1
+    for (let n = 0; n < copies; n++) if (!encoder.stdin.write(frame)) await once(encoder.stdin, 'drain')
+  }
+  encoder.stdin.end()
+  const [code] = await done
+  if (code !== 0) throw Error('Could not render the time lapse')
+}
+void proof().then(() => (process.argv.includes('--film') ? film() : undefined))

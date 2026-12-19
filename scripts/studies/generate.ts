@@ -1,3 +1,5 @@
+import { editions } from './macintosh'
+import { phones } from '../../lib/shortcut'
 import { occasions } from './occasions'
 // Run locally with node --import tsx scripts/studies/generate.ts
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -36,6 +38,7 @@ async function generate() {
       'scripts/studies/four.ts',
       'scripts/studies/eight.ts',
       'scripts/studies/compare.ts',
+      'scripts/studies/computers.ts',
     ],
     outdir: 'dist',
     bundle: true,
@@ -98,14 +101,26 @@ async function generate() {
       .replace('LOGIC', () => script(entry))
     writeFileSync('docs/' + entry + '.html', viewer)
   }
-  const orbit = readFileSync('scripts/studies/orbit.html', 'utf8')
-    .replace('CONTROLS', controls)
+  const jumps = Object.entries(occasions)
+    .map(([value, [text]]) => `<option value="${value}">${text}</option>`)
+    .join('')
+  const computers = readFileSync('scripts/studies/computers.html', 'utf8')
+    .replace('EVENTS', jumps)
+    .replace('SIZES', phones.map(({ width, height }) => `<option>${width} × ${height}</option>`).join(''))
     .replace(
-      'OCCASIONS',
-      Object.entries(occasions)
-        .map(([value, [text]]) => `<option value="${value}">${text}</option>`)
+      'PHONES',
+      editions
+        .map(
+          (name) =>
+            `<figure><div class="phone"><img alt="${name}"><div class="overlay"><span></span><b>9:41</b>${controls}</div></div><figcaption>${name}<button aria-label="Save ${name} wallpaper">Save PNG</button></figcaption></figure>`,
+        )
         .join(''),
     )
+    .replace('LOGIC', () => script('computers'))
+  writeFileSync('docs/computers.html', computers)
+  const orbit = readFileSync('scripts/studies/orbit.html', 'utf8')
+    .replace('CONTROLS', controls)
+    .replace('OCCASIONS', jumps)
     .replace('OPTIONS', options)
     .replace('LOGIC', () => script('orbit'))
   writeFileSync('docs/orbit.html', orbit)
