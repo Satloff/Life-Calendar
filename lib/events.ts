@@ -1,8 +1,12 @@
 import { thanksgiving, birthday, calendarDate, daysBetween, ordinal, yearProgress } from './calendar'
-import { months } from './constants'
 import { almanac } from './almanac'
 
 export type Icon =
+  | 'mirror'
+  | 'clock'
+  | 'cube'
+  | 'wave'
+  | 'planet'
   | 'star'
   | 'heart'
   | 'moon'
@@ -22,8 +26,11 @@ export type Icon =
   | 'duck'
   | 'alien'
   | 'snow'
-export type Note = { text: string; icon?: Icon; anniversaryYear?: number }
-const event = (text: string, icon: Icon = 'star'): Note => ({ text, icon })
+export type Note = { text: string; title?: string; icon?: Icon; anniversaryYear?: number }
+export function noteTitle(note: Note) {
+  return note.anniversaryYear ? 'On this day in ' + note.anniversaryYear : note.title
+}
+const event = (text: string, icon: Icon = 'star', title?: string): Note => ({ text, icon, title })
 
 // Gregorian Easter, Meeus/Jones/Butcher algorithm.
 export function easter(year: number) {
@@ -88,23 +95,23 @@ const holyDays: Record<string, Note> = {
 const fixed: Record<string, Note> = {
   '2-2': event('Groundhog Day. Groundhog Day.'),
   '2-14': event("Happy Valentine's Day", 'heart'),
-  '2-29': event('Leap Day! A bonus square.', 'egg'),
+  '2-29': event('An extra day, once in a while.', 'egg', 'Leap Day'),
   '3-8': event("International Women's Day", 'flower'),
-  '3-14': event('Pi Day   3.141592653589793', 'pi'),
+  '3-14': event('3.141592653589793', 'pi', 'Pi Day'),
   '3-17': event("Happy St. Patrick's Day", 'leaf'),
-  '4-1': event('April Fools! It is still April 1.', 'duck'),
+  '4-1': event('It is still April 1.', 'duck', 'April Fools!'),
   '4-22': event('Earth Day', 'leaf'),
   '5-4': event('May the fourth be with you', 'rocket'),
   '6-19': event('Juneteenth', 'star'),
   '6-21': event('Make Music Day', 'note'),
   '7-4': event('Independence Day', 'flag'),
-  '7-22': event('Pi Approximation Day   22/7', 'pi'),
+  '7-22': event('22/7', 'pi', 'Pi Approximation Day'),
   '8-13': event('Left-Handers Day', 'heart'),
-  '9-11': event('September 11   We remember', 'candle'),
+  '9-11': event('We remember', 'candle', 'September 11'),
   '9-19': event('Talk Like a Pirate Day. Arrr!', 'flag'),
   '10-31': event('Happy Halloween', 'ghost'),
   '11-11': event('Veterans Day', 'flag'),
-  '11-23': event('Fibonacci Day   1 1 2 3 5 8 13'),
+  '11-23': event('1  1  2  3  5  8  13', 'star', 'Fibonacci Day'),
   '12-11': event('International Mountain Day', 'mountain'),
   '12-24': event('Christmas Eve', 'snow'),
   '12-25': event('Merry Christmas', 'tree'),
@@ -117,7 +124,7 @@ function holiday(date: Date, key: string) {
   const weekday = date.getUTCDay()
   const nth = (day: number, n: number) => weekday === day && Math.ceil(d / 7) === n
   if (key === '1-1') return event('Happy ' + y + '!')
-  if (key === '12-31') return event("New Year's Eve   Next up: " + (y + 1))
+  if (key === '12-31') return event('Next up, ' + (y + 1), 'star', "New Year's Eve")
   if (key === '9-11' && y >= 2001) return fixed[key]
   if (m === 1 && nth(1, 3)) return event('Martin Luther King Jr. Day', 'candle')
   if (key === lunarNewYear[y]) return event('Lunar New Year', 'moon')
@@ -152,10 +159,13 @@ export function dailyNote(date: Date, birth: Date | null): Note {
     if (age % 3500 === 0) return event((age / 7).toLocaleString('en-US') + ' weeks on Earth', 'moon')
   }
   if (date.getUTCDate() === 13 && date.getUTCDay() === 5)
-    return event(months[date.getUTCMonth()] + '   Friday the 13th', 'ghost')
+    return event(
+      'Friday the 13th in ' + date.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }),
+      'ghost',
+    )
   if (day === Math.ceil(total / 2)) return event('Halfway through ' + year + ' today', 'sun')
   if (day === 100) return event('Triple digits! Day 100 of ' + year)
-  if (day === 256) return event("Programmers' Day   2^8 days", 'alien')
+  if (day === 256) return event('2 to the eighth power is 256.', 'alien', "Programmers' Day")
   if (left === 100) return event('The final 100 days start tomorrow', 'flag')
   return almanac(date, day)
 }

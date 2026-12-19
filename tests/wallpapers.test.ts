@@ -234,6 +234,10 @@ test('Orbit labels, markers and tick counts follow the calendar through year end
     for (const ordinal of [1, 59, 60, n - 1, n]) {
       const date = calendarDate(year, 1, ordinal)
       const svg = dial(date, themes.paper)
+      const left = n - ordinal
+      const description =
+        left === 0 ? year + ' Year complete' : left + (left === 1 ? ' day' : ' days') + ' left in ' + year
+      assert.ok(svg.includes('aria-label="' + description + '"'))
       const marks = [...svg.matchAll(/<path stroke="[^"]+" stroke-width="[^"]+" d="([^"]*)"/g)]
       assert.deepEqual(
         marks.map((m) => m[1].split('M').length - 1),

@@ -31,9 +31,15 @@ const orbits: typeof samples = [
   ['orbit', 'midnight', '2027-07-20'],
   ['orbit', 'retro', '2027-12-18'],
 ]
-async function phone([layout, theme, date]: (typeof samples)[number], birthday: boolean) {
+const captions: typeof samples = [
+  ['orbit', 'paper', '2027-02-03'],
+  ['orbit', 'midnight', '2027-07-20'],
+  ['orbit', 'paper', '2027-10-31'],
+]
+async function phone([layout, theme, date]: (typeof samples)[number], birthday: boolean, notes: boolean) {
   const url = new URL('/api/' + layout, 'https://example.org')
   url.search = new URLSearchParams({
+    ...(notes ? { notes: '1' } : {}),
     width: '1206',
     height: '2622',
     date,
@@ -67,7 +73,9 @@ async function phone([layout, theme, date]: (typeof samples)[number], birthday: 
 }
 
 async function render(name: string, examples: typeof samples) {
-  const screens = await Promise.all(examples.map((sample) => phone(sample, examples === samples)))
+  const screens = await Promise.all(
+    examples.map((sample) => phone(sample, examples === samples, examples === captions)),
+  )
   const positions = [76, 988, 1900]
   const frame = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="2780" height="1900">
     <rect width="2780" height="1900" fill="#e1dfd8"/>
@@ -82,4 +90,6 @@ async function render(name: string, examples: typeof samples) {
     .png()
     .toFile('docs/' + name + '.png')
 }
-void render('lockscreens', samples).then(() => render('orbit', orbits))
+void render('lockscreens', samples)
+  .then(() => render('orbit', orbits))
+  .then(() => render('orbit-notes', captions))

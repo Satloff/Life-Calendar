@@ -1,5 +1,5 @@
 import { caption } from '../../lib/caption'
-import { dailyNote } from '../../lib/events'
+import { dailyNote, noteTitle } from '../../lib/events'
 import { dial } from '../../lib/dial'
 import { compose } from '../../lib/composition'
 import { calendarDate, parseDate, yearProgress } from '../../lib/calendar'
@@ -42,12 +42,10 @@ function draw() {
   previous.disabled = ordinal === 1
   next.disabled = ordinal === total
   const note = dailyNote(selected, null)
-  noteDate.textContent = note.anniversaryYear
-    ? 'On this day in ' + note.anniversaryYear
-    : 'Day ' + ordinal + ' of ' + total
+  noteDate.textContent = noteTitle(note) ?? ''
   noteText.textContent = note.text
   const scene = dial(selected, colors, -1, notes.checked)
-  const footer = notes.checked ? caption(selected, ordinal, colors, note) : ''
+  const footer = notes.checked ? caption(ordinal, colors, note, true) : ''
   const svg = compose(width, height, scene + footer, colors.bg)
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
   status.textContent = hint

@@ -25,8 +25,7 @@ export function lettering(
   return `<path fill="${color}" stroke="${color}" stroke-width="${weight}" d="${path}"/>`
 }
 
-// Only Orbit uses Geist. Load once, from the same pinned Next installation
-// used to build the app. Keep the other calendars independent of this asset.
+// The dial and daily captions share Geist from the pinned Next installation.
 function loadDialFace() {
   try {
     return parse(

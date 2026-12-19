@@ -5,8 +5,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   outputFileTracingIncludes: {
-    '/api/*': ['./public/fonts/DepartureMono-Regular.otf'],
-    '/api/orbit': ['./node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf'],
+    '/api/*': [
+      './public/fonts/DepartureMono-Regular.otf',
+      './node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf',
+    ],
   },
 }
 

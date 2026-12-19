@@ -1,6 +1,6 @@
 // Standalone 2027 design studies. These are deliberately outside the API layout list.
 import { dailyNote } from '../../lib/events'
-import { stamp } from '../../lib/icons'
+import { caption } from '../../lib/caption'
 import { dial } from '../../lib/dial'
 import { calendarDate, yearProgress } from '../../lib/calendar'
 import { lettering } from '../../lib/font'
@@ -308,27 +308,5 @@ export function illustration(index: number, date: Date, c: Theme = themes.paper,
   if (render === orbit) return render(date, c)
   if (render === bloom || render === glass) return render(date, c) + monthScale(date, c, label)
   const { day } = yearProgress(date)
-  const note = dailyNote(date, null)
-  const icon = note.icon ?? (['mountain', 'moon', 'leaf', 'sun', 'flower', 'star', 'tree'] as const)[day % 7]
-  const header =
-    months[date.getUTCMonth()] +
-    ' ' +
-    date.getUTCDate() +
-    (note.anniversaryYear ? ', ' + note.anniversaryYear : '  /  DAY ' + day)
-  const lines = [note.text]
-  if (note.text.length > 29) {
-    const middle = note.text.length / 2
-    const cut = Array.from(note.text.matchAll(/ /g), (m) => m.index).sort(
-      (a, b) => Math.abs(a - middle) - Math.abs(b - middle),
-    )[0]
-    if (cut) lines.splice(0, 1, note.text.slice(0, cut), note.text.slice(cut + 1))
-  }
-  const baseline = lines.length === 1 ? 1104 : 1085
-  return (
-    render(date, c) +
-    path('M-381 1020H381', c.future, 2) +
-    stamp(icon, -381, 1058, 116, c) +
-    lettering(header, -227, baseline, 31, c.now, 'left') +
-    lines.map((s, i) => lettering(s, -227, baseline + 52 + 43 * i, 36, c.done, 'left', 604)).join('')
-  )
+  return render(date, c) + caption(day, c, dailyNote(date, null))
 }

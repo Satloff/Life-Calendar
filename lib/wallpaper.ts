@@ -21,7 +21,9 @@ function chart(layout: Layout, p: WallpaperParams) {
   const current = day - 1
   const remaining = left === 0 ? 'YEAR COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT')
   const footer =
-    layout === 'orbit' && !p.notes ? '' : caption(p.date, day, colors, dailyNote(p.date, p.birthdate))
+    layout === 'orbit' && !p.notes
+      ? ''
+      : caption(day, colors, dailyNote(p.date, p.birthdate), layout === 'orbit')
   if (layout === 'orbit') return dial(p.date, colors, special, p.notes) + footer
   const summary = life
     ? life.weeks.toLocaleString('en-US') + (life.weeks === 1 ? ' WEEK' : ' WEEKS')

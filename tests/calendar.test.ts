@@ -11,11 +11,14 @@ import {
   ordinal,
 } from '../lib/calendar'
 import { getParams } from '../lib/params'
-import { dailyNote } from '../lib/events'
+import { dailyNote, noteTitle } from '../lib/events'
 import { themes } from '../lib/themes'
 
 const date = (s: string) => parseDate(s)!
-const note = (s: string, birth?: string) => dailyNote(date(s), birth ? date(birth) : null).text
+const note = (s: string, birth?: string) => {
+  const entry = dailyNote(date(s), birth ? date(birth) : null)
+  return [noteTitle(entry), entry.text].filter(Boolean).join(' ')
+}
 const now = new Date('2027-01-01T04:30:00Z')
 const params = (query: string) => getParams('https://example.org/api/days?' + query, now)
 
@@ -115,7 +118,10 @@ test('holidays follow the relevant calendar, including years with five Thursdays
 test('every day has a short, renderable note', () => {
   for (let y = 2026; y <= 2036; y++) {
     for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
-      assert.match(dailyNote(d, null).text, /^[ -~]{1,52}$/)
+      const entry = dailyNote(d, null)
+      const heading = noteTitle(entry)
+      if (heading) assert.match(heading, /^[ -~]{1,40}$/)
+      assert.match(entry.text, /^[ -~]{1,52}$/)
     }
   }
 })
@@ -149,9 +155,9 @@ test('word puzzles printed on the wallpaper are correct', () => {
   const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
   const sorted = (s: string) => letters(s).split('').sort().join('')
   for (let d = calendarDate(2026, 1, 1); d.getUTCFullYear() <= 2036; d.setUTCDate(d.getUTCDate() + 1)) {
-    const line = dailyNote(d, null).text
-    if (line.startsWith('A palindrome:')) {
-      const clean = letters(line.split(':')[1])
+    const { text: line, title } = dailyNote(d, null)
+    if (title === 'Read it backwards') {
+      const clean = letters(line)
       assert.equal(clean, clean.split('').reverse().join(''), line)
     }
     const match = line.match(

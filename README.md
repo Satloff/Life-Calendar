@@ -27,7 +27,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 | `/api/months` | 12 dot calendars, Sunday first. The current month and day are highlighted. |
 | `/api/quarters` | Four horizontal bands with individual progress percentages. Each column is a week starting Sunday. |
 | `/api/life` | Nine decades of weeks. Each row starts with the first week beginning at that age, with 52 or 53 marks. A pointer identifies the current row. |
-| `/api/orbit` | A clockwise dial with one tick per day. Each month gets an equal sector. The long marker is today. |
+| `/api/orbit` | A clockwise dial with one tick per day. Each month gets an equal sector. The long marker is today. The center counts days left in the year. |
 
 | Parameter | Default | Behavior |
 | --- | --- | --- |

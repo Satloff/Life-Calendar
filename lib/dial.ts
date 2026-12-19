@@ -1,7 +1,7 @@
 import { months } from './constants'
 import { grid } from './grid'
 import { yearProgress } from './calendar'
-import { dialGlyph } from './font'
+import { label } from './label'
 import { orbitAccent, type Theme } from './themes'
 
 // The year starts at twelve o'clock. Equal month sectors make a familiar dial.
@@ -21,33 +21,8 @@ function polar(radius: number, degrees: number) {
   return [radius * Math.sin(a), -radius * Math.cos(a)]
 }
 
-// Use the same outlines for the PNG and offline dial, with no client font or
-// network request. Constrain the longest labels (100% and Year complete).
-function label(
-  text: string,
-  x: number,
-  y: number,
-  size: number,
-  ink: string,
-  weight: number,
-  tracking: number,
-  max = Infinity,
-) {
-  const letters = Array.from(text, dialGlyph)
-  const advance = (tracking * 1000) / size
-  const width = letters.reduce((sum, g) => sum + g.width + advance, -advance)
-  const scale = Math.min(size / 1000, max / width)
-  let cursor = -width / 2
-  const parts = letters.map(({ width, path }) => {
-    const start = cursor
-    cursor += width + advance
-    return path ? `<path transform="translate(${start} 0)" d="${path}"/>` : ''
-  })
-  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="${ink}" stroke="${ink}" stroke-width="${(weight * 1000) / size}" stroke-linejoin="round">${parts.join('')}</g>`
-}
-
 export function dial(date: Date, colors: Theme, special = -1, notes = false) {
-  const { year, day, percent, left } = yearProgress(date)
+  const { year, day, left } = yearProgress(date)
   const active = orbitAccent(colors)
   const paths = { done: '', future: '' }
   let markers = ''
@@ -73,13 +48,13 @@ export function dial(date: Date, colors: Theme, special = -1, notes = false) {
     const current = i === date.getUTCMonth()
     return label(name, x, y + 11, 32, current ? active : colors.done, current ? 1.55 : 0.53, 0.08)
   })
-  const remaining = left === 0 ? 'Year complete' : left + (left === 1 ? ' day left' : ' days left')
-  return `<g transform="translate(0 ${notes ? 488 : 552})" fill="none">
+  const value = left === 0 ? String(year) : String(left)
+  const remaining = left === 0 ? 'Year complete' : (left === 1 ? 'day left in ' : 'days left in ') + year
+  return `<g aria-label="${value} ${remaining}" transform="translate(0 ${notes ? 488 : 552})" fill="none">
     <path stroke="${colors.future}" stroke-width="2.9" d="${paths.future}"/>
     <path stroke="${colors.done}" stroke-width="4.1" d="${paths.done}"/>
     ${markers}${labels.join('')}
-    ${label(String(year), 0, -97, 43, colors.done, 0.9, 0)}
-    ${label(percent + '%', 0, 51, 143, colors.done, 5, -4.7, 340)}
-    ${label(remaining, 0, 130, 42, colors.done, 0.85, -1.2, 335)}
+    ${label(value, 0, 18, 124, colors.done, 3.5, -3.8, 310)}
+    ${label(remaining, 0, 94, 42, colors.done, 0.85, -1, 348)}
   </g>`
 }
