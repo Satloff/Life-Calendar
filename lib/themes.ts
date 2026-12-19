@@ -21,3 +21,7 @@ export const themes = {
 
 export type ThemeName = keyof typeof themes
 export type Theme = (typeof themes)[ThemeName]
+
+export function orbitAccent(theme: Theme) {
+  return theme === themes.paper ? '#ff5108' : theme.now
+}

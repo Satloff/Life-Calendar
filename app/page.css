@@ -442,3 +442,20 @@ dialog button {
     font-size: clamp(10px, 3vw, 12px);
   }
 }
+
+.notes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 6px 0 0;
+  cursor: pointer;
+}
+.notes input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--orange);
+}

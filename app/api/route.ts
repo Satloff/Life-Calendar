@@ -37,6 +37,11 @@ const DOCS = {
       description: 'Color theme',
       options: [...Object.keys(themes), 'random'],
     },
+    notes: {
+      type: 'string',
+      default: '0',
+      description: 'Set notes=1 on /api/orbit to include the daily illustration and caption.',
+    },
     tz: {
       type: 'string',
       default: 'UTC',

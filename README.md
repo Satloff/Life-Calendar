@@ -1,12 +1,12 @@
 # Life Calendar
 
-Five ways to track a year or a lifetime on your iPhone lock screen. Today's mark stands out from the rest. The caption below the calendar changes daily.
+Five ways to track a year or a lifetime on your iPhone lock screen. Today's mark stands out from the rest. The illustrated daily note is optional on Orbit and included on the other four layouts.
 
 ![Simulated lock screens showing Days, Orbit and Months](docs/lockscreens.png)
 
-[Compare all five wallpapers](docs/wallpapers.png) · [Offline gallery](docs/gallery.html) · [2027 daily calendar](docs/2027.md)
+[Try Orbit offline](docs/orbit.html) · [Compare all five wallpapers](docs/wallpapers.png) · [Offline gallery](docs/gallery.html) · [2027 daily calendar](docs/2027.md)
 
-Open the gallery in a browser to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
+Open the Orbit preview in a browser to pick a date, palette and resolution and save a static PNG. Use a Shortcut for automatic daily updates. Open the gallery to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
 
 ## iPhone setup
 
@@ -36,6 +36,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 | date | Today | YYYY-MM-DD overrides the clock. An impossible date falls back to today. |
 | tz | UTC | IANA zone such as America/Denver. New links use the browser zone at copy time. This stays fixed when traveling. Unknown zones use UTC. |
 | birthdate | None | YYYY-MM-DD. Life uses 1990-01-01 for progress if absent. Only explicit birthdays trigger greetings. |
+| notes | Off for Orbit | Add `notes=1` to include the daily illustration and caption on Orbit. Other layouts ignore this setting. |
 | bg | None | URL-encoded public HTTP or HTTPS photo, centered and cropped at 15% opacity. Unavailable or invalid images fall back to the theme. |
 
 ```text
@@ -43,6 +44,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 /api/months?theme=midnight&tz=America%2FDenver
 /api/quarters?theme=retro&date=2027-11-25
 /api/orbit?theme=paper&tz=Europe%2FParis
+/api/orbit?theme=midnight&notes=1
 /api/life?width=1206&height=2622&theme=paper&birthdate=1990-05-15
 ```
 
@@ -61,10 +63,12 @@ npm run dev
 
 Visit [localhost:3000](http://localhost:3000). Run `npm run typecheck`, `npm test` and `npm run build` before shipping. Run `npm start` for the production build and `npm run preview` to regenerate the five sample images offline. Run `npm run gallery` to refresh the offline gallery. Run `node --import tsx scripts/lockscreens.ts` with an optional local TTF path for the clock mockup.
 
-The handlers share one Node renderer. It converts local Departure Mono glyphs to outlines, groups grid squares into SVG paths and uses Sharp to make the PNG. Only optional remote backgrounds need a network connection. The [review and release checks](docs/REVIEW.md) cover compatibility and deployment.
+Run `node --import tsx scripts/studies/generate.ts` to rebuild the standalone Orbit preview and design studies.
+
+The handlers share one Node renderer. It converts local Geist and Departure Mono glyphs to outlines, groups grid squares into SVG paths and uses Sharp to make the PNG. Only optional remote backgrounds need a network connection. The [review and release checks](docs/REVIEW.md) cover compatibility and deployment.
 
 ## Credits
 
-Inspired by Tim Urban's [Your Life in Weeks](https://waitbutwhy.com/2014/05/life-weeks.html) and [Luis Batalha](https://www.linkedin.com/in/luis-batalha-90811838a/). [Departure Mono](https://departuremono.com) by Helena Zhang.
+Inspired by Tim Urban's [Your Life in Weeks](https://waitbutwhy.com/2014/05/life-weeks.html) and [Luis Batalha](https://www.linkedin.com/in/luis-batalha-90811838a/). [Departure Mono](https://departuremono.com) by Helena Zhang. Orbit uses Geist Regular from the pinned Next.js package, with Departure Mono as a fallback.
 
 MIT License

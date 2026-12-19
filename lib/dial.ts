@@ -1,6 +1,8 @@
+import { months } from './constants'
 import { grid } from './grid'
-import { lettering } from './font'
-import type { Theme } from './themes'
+import { yearProgress } from './calendar'
+import { dialGlyph } from './font'
+import { orbitAccent, type Theme } from './themes'
 
 // The year starts at twelve o'clock. Equal month sectors make a familiar dial.
 // Keep a visible gap between December and January, even after the final day.
@@ -19,33 +21,65 @@ function polar(radius: number, degrees: number) {
   return [radius * Math.sin(a), -radius * Math.cos(a)]
 }
 
-export function dial(year: number, current: number, special: number, colors: Theme) {
+// Use the same outlines for the PNG and offline dial, with no client font or
+// network request. Constrain the longest labels (100% and Year complete).
+function label(
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  ink: string,
+  weight: number,
+  tracking: number,
+  max = Infinity,
+) {
+  const letters = Array.from(text, dialGlyph)
+  const advance = (tracking * 1000) / size
+  const width = letters.reduce((sum, g) => sum + g.width + advance, -advance)
+  const scale = Math.min(size / 1000, max / width)
+  let cursor = -width / 2
+  const parts = letters.map(({ width, path }) => {
+    const start = cursor
+    cursor += width + advance
+    return path ? `<path transform="translate(${start} 0)" d="${path}"/>` : ''
+  })
+  return `<g transform="translate(${x} ${y}) scale(${scale})" fill="${ink}" stroke="${ink}" stroke-width="${(weight * 1000) / size}" stroke-linejoin="round">${parts.join('')}</g>`
+}
+
+export function dial(date: Date, colors: Theme, special = -1, notes = false) {
+  const { year, day, percent, left } = yearProgress(date)
+  const active = orbitAccent(colors)
   const paths = { done: '', future: '' }
   let markers = ''
   for (const { index, angle, long } of dialTicks(year)) {
-    const today = index === current
+    const today = index === day - 1
     const birthday = index === special
-    const outer = today ? 449 : 422
-    const inner = today ? 301 : long ? 306 : 326
+    const outer = today ? 456 : 419
+    const inner = today ? 324 : long ? 330 : 346
     const [x1, y1] = polar(inner, angle)
     const [x2, y2] = polar(outer, angle)
     const line = `M${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}`
     if (today || birthday) {
-      const ink = birthday ? colors.special : colors.now
-      markers += `<path stroke="${ink}" stroke-width="6" d="${line}"/>`
-      const [cx, cy] = polar(outer + 15, angle)
-      markers += `<circle fill="${ink}" cx="${cx}" cy="${cy}" r="${today ? 12 : 8}"/>`
+      const ink = birthday ? colors.special : active
+      markers += `<path stroke="${ink}" stroke-width="${today ? 7 : 5}" d="${line}"/>`
+      const [cx, cy] = polar(today ? 461 : 433, angle)
+      markers += `<circle fill="${ink}" cx="${cx}" cy="${cy}" r="${today ? 12 : 7}"/>`
     } else {
-      paths[index < current ? 'done' : 'future'] += line
+      paths[index < day - 1 ? 'done' : 'future'] += line
     }
   }
-  const labels = grid('months', year).panels.map(({ first, count, label }, i) => {
-    const [x, y] = polar(262, i * 30 + 15)
-    const active = current >= first && current < first + count
-    return lettering(label, x, y + 10, 31, active ? colors.now : colors.done)
+  const labels = months.map((name, i) => {
+    const [x, y] = polar(274, i * 30 + 15)
+    const current = i === date.getUTCMonth()
+    return label(name, x, y + 11, 32, current ? active : colors.done, current ? 1.55 : 0.53, 0.08)
   })
-  return `<g transform="translate(0 488)" fill="none">
-    <path stroke="${colors.future}" stroke-width="3.2" d="${paths.future}"/>
-    <path stroke="${colors.done}" stroke-width="4" d="${paths.done}"/>
-    ${markers}${labels.join('')}</g>`
+  const remaining = left === 0 ? 'Year complete' : left + (left === 1 ? ' day left' : ' days left')
+  return `<g transform="translate(0 ${notes ? 488 : 552})" fill="none">
+    <path stroke="${colors.future}" stroke-width="2.9" d="${paths.future}"/>
+    <path stroke="${colors.done}" stroke-width="4.1" d="${paths.done}"/>
+    ${markers}${labels.join('')}
+    ${label(String(year), 0, -97, 43, colors.done, 0.9, 0)}
+    ${label(percent + '%', 0, 51, 143, colors.done, 5, -4.7, 340)}
+    ${label(remaining, 0, 130, 42, colors.done, 0.85, -1.2, 335)}
+  </g>`
 }

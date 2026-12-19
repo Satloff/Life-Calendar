@@ -4,6 +4,7 @@ import { DEFAULTS, months, type Layout } from './constants'
 import { dailyNote } from './events'
 import { lettering } from './font'
 import { dayGrid, monthGrid, quarterGrid, weekGrid } from './marks'
+import { compose } from './composition'
 import { dial } from './dial'
 import { stamp } from './icons'
 import { getParams, type WallpaperParams } from './params'
@@ -44,16 +45,10 @@ function chart(layout: Layout, p: WallpaperParams) {
   const special = anniversary ? yearProgress(anniversary).day - 1 : -1
   const current = day - 1
   const remaining = left === 0 ? 'YEAR COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT')
-  const footer = caption(p, day, colors)
   if (layout === 'orbit') {
-    return [
-      dial(year, current, special, colors),
-      lettering(String(year), 0, 393, 48, colors.done),
-      lettering(percent + '%', 0, 536, 157, colors.done, 'center', 369, 5),
-      lettering(remaining, 0, 621, 36, colors.now),
-      footer,
-    ].join('')
+    return dial(p.date, colors, special, p.notes) + (p.notes ? caption(p, day, colors) : '')
   }
+  const footer = caption(p, day, colors)
   const summary = life
     ? life.weeks.toLocaleString('en-US') + (life.weeks === 1 ? ' WEEK' : ' WEEKS')
     : remaining
@@ -76,14 +71,9 @@ function chart(layout: Layout, p: WallpaperParams) {
 }
 
 export function artwork(layout: Layout, p: WallpaperParams) {
-  // Leave 28% for the clock and 18% for the flashlight, camera and home indicator.
-  // The extra room below two-line notes allows for modest centered wallpaper zoom.
-  const available = p.height * (1 - 0.28 - 0.18)
-  const scale = Math.min(p.width / 1000, available / 1200)
-  const top = p.height * 0.28 + (available - 1200 * scale) / 2
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}">
-    <g transform="translate(${p.width / 2} ${top}) scale(${scale})">${chart(layout, p)}</g></svg>`)
+  return Buffer.from(compose(p.width, p.height, chart(layout, p)))
 }
+
 export async function wallpaper(req: Request, layout: Layout) {
   const p = getParams(req.url)
   const color = themes[p.theme].bg

@@ -26,18 +26,23 @@ const samples: [Layout, ThemeName, string][] = [
   ['orbit', 'paper', '2027-09-05'],
   ['months', 'midnight', '2027-07-20'],
 ]
-async function phone([layout, theme, date]: (typeof samples)[number]) {
+const orbits: typeof samples = [
+  ['orbit', 'paper', '2027-03-14'],
+  ['orbit', 'midnight', '2027-07-20'],
+  ['orbit', 'retro', '2027-12-18'],
+]
+async function phone([layout, theme, date]: (typeof samples)[number], birthday: boolean) {
   const url = new URL('/api/' + layout, 'https://example.org')
   url.search = new URLSearchParams({
     width: '1206',
     height: '2622',
     date,
     theme,
-    birthdate: '1992-08-12',
+    birthdate: birthday ? '1992-08-12' : '',
   }).toString()
   const response = await wallpaper(new Request(url), layout)
   const bytes = Buffer.from(await response.arrayBuffer())
-  const ink = theme === 'paper' ? '#2d2d2d' : '#fff9f0'
+  const ink = ['paper', 'retro'].includes(theme) ? '#2d2d2d' : '#fff9f0'
   const label = new Intl.DateTimeFormat('en-US', {
     month: 'long',
     weekday: 'long',
@@ -61,8 +66,8 @@ async function phone([layout, theme, date]: (typeof samples)[number]) {
   return sharp(screen).resize(804, 1748).png().toBuffer()
 }
 
-async function render() {
-  const screens = await Promise.all(samples.map(phone))
+async function render(name: string, examples: typeof samples) {
+  const screens = await Promise.all(examples.map((sample) => phone(sample, examples === samples)))
   const positions = [76, 988, 1900]
   const frame = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="2780" height="1900">
     <rect width="2780" height="1900" fill="#e1dfd8"/>
@@ -72,6 +77,9 @@ async function render() {
     .composite(screens.map((input, i) => ({ input, left: positions[i], top: 76 })))
     .png()
     .toBuffer()
-  await sharp(board).resize(1668).png().toFile('docs/lockscreens.png')
+  await sharp(board)
+    .resize(1668)
+    .png()
+    .toFile('docs/' + name + '.png')
 }
-void render()
+void render('lockscreens', samples).then(() => render('orbit', orbits))

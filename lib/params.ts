@@ -27,6 +27,7 @@ export function getParams(url: string, now = new Date()) {
     date: parseDate(q.get('date')) ?? todayIn(now, q.get('tz') || 'UTC'),
     birthdate: parseDate(q.get('birthdate')),
     bg: q.get('bg'),
+    notes: q.get('notes') === '1',
   }
 }
 

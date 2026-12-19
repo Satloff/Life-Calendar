@@ -1,4 +1,4 @@
-import { dialTicks } from '../lib/dial'
+import { dial, dialTicks } from '../lib/dial'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
@@ -92,7 +92,7 @@ test('two-line notes clear both lock screen controls with 10% centered zoom', as
   const limit = 0.5 + ((762 - 12) / 874 - 0.5) / zoom
   for (const layout of layouts) {
     for (const { width, height } of phones) {
-      const path = `/api/${layout}?width=${width}&height=${height}&date=2027-05-29`
+      const path = `/api/${layout}?width=${width}&height=${height}&date=2027-05-29&notes=1`
       const png = await render(path, width, height)
       const top = Math.floor(height * limit)
       const band = await sharp(png)
@@ -225,5 +225,48 @@ test('life bands group all weeks by age with no cumulative drift', () => {
       next += entry.count
     }
     assert.equal(next, lifeProgress(birth, birth).cells)
+  }
+})
+
+test('Orbit labels, markers and tick counts follow the calendar through year end', () => {
+  for (const year of [2027, 2028]) {
+    const n = year === 2027 ? 365 : 366
+    for (const ordinal of [1, 59, 60, n - 1, n]) {
+      const date = calendarDate(year, 1, ordinal)
+      const svg = dial(date, themes.paper)
+      const marks = [...svg.matchAll(/<path stroke="[^"]+" stroke-width="[^"]+" d="([^"]*)"/g)]
+      assert.deepEqual(
+        marks.map((m) => m[1].split('M').length - 1),
+        [n - ordinal, ordinal - 1, 1],
+      )
+      assert.equal((svg.match(/<circle /g) || []).length, 1)
+      assert.doesNotMatch(svg, /NaN|undefined/)
+      assert.equal((dial(date, themes.paper, ordinal - 1).match(/<circle /g) || []).length, 1)
+      assert.equal((dial(date, themes.paper, ordinal % n).match(/<circle /g) || []).length, 2)
+    }
+  }
+})
+
+test('The illustrated note is an Orbit option and leaves legacy links unchanged', async () => {
+  const phone = phones[0]
+  for (const layout of layouts) {
+    const path = (notes: boolean) => shortcutPath(layout, phone, 'paper', '', '', 'UTC', notes)
+    if (layout !== 'orbit') {
+      assert.equal(path(true), path(false))
+      continue
+    }
+    assert.equal(path(false), '/api/orbit?width=1206&height=2622&theme=paper&tz=UTC')
+    assert.equal(new URL(path(true), origin).searchParams.get('notes'), '1')
+    const sample = (notes: boolean) => render(path(notes) + '&date=2027-07-20', phone.width, phone.height)
+    const hasCaption = async (png: Buffer) => {
+      const band = await sharp(png)
+        .extract({ left: 0, top: Math.ceil(phone.height * 0.762), width: phone.width, height: 132 })
+        .removeAlpha()
+        .raw()
+        .toBuffer()
+      return !band.equals(Buffer.alloc(band.length, band.subarray(0, 3)))
+    }
+    assert.equal(await hasCaption(await sample(false)), false)
+    assert.equal(await hasCaption(await sample(true)), true)
   }
 })

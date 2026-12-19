@@ -5,6 +5,8 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { LockControls } from '../../lib/lock-controls'
 import { themes } from '../../lib/themes'
+import { dialGlyph } from '../../lib/font'
+import { months } from '../../lib/constants'
 import { studies } from './art'
 
 async function generate() {
@@ -20,8 +22,11 @@ async function generate() {
     <span></span><b>9:41</b><svg class="scene" viewBox="-511 0 1022 1200" role="img"></svg>${controls}
     </div><figcaption><h2>${name}</h2><p>${description}</p></figcaption></figure>`,
   )
+  const alphabet = new Set(months.join('') + '0123456789% days left Year complete')
+  const outlines = Object.fromEntries(Array.from(alphabet, (char) => [char, dialGlyph(char)]))
   const bundle = await build({
-    entryPoints: ['scripts/studies/browser.ts'],
+    entryPoints: ['scripts/studies/browser.ts', 'scripts/studies/orbit.ts'],
+    outdir: 'dist',
     bundle: true,
     write: false,
     platform: 'browser',
@@ -32,6 +37,8 @@ async function generate() {
         setup(b) {
           b.onLoad({ filter: /\/lib\/font\.ts$/ }, () => ({
             contents: `
+        const outlines=${JSON.stringify(outlines)}
+        export const dialGlyph=character=>outlines[character]
         export function lettering(value,x,y,size,color,align="center",max=Infinity,weight=0){
           const el=document.createElementNS("http://www.w3.org/2000/svg","text")
           const attrs={x,y,fill:color,stroke:color,"stroke-width":weight,"font-size":Math.min(size,max/(.61*value.length)),
@@ -45,10 +52,16 @@ async function generate() {
       },
     ],
   })
+  const script = (name: string) => bundle.outputFiles.find((f) => f.path.endsWith('/' + name + '.js'))!.text
+  const orbit = readFileSync('scripts/studies/orbit.html', 'utf8')
+    .replace('CONTROLS', controls)
+    .replace('OPTIONS', options)
+    .replace('LOGIC', () => script('orbit'))
+  writeFileSync('docs/orbit.html', orbit)
   const page = readFileSync('scripts/studies/index.html', 'utf8')
     .replace('FONT_DATA', readFileSync('public/fonts/DepartureMono-Regular.otf', 'base64'))
     .replace('OPTIONS', options)
-    .replace('LOGIC', () => bundle.outputFiles[0].text)
+    .replace('LOGIC', () => script('browser'))
   const full = page.replace('LAYOUT', 'all').replace('SCREENS', screens.join(''))
   writeFileSync('docs/concepts.html', full)
   const pair = page

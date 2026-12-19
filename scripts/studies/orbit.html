@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit · Life Calendar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9e8e3;color:#232421;font:16px -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+main{margin:auto;max-width:960px;min-height:100svh;display:grid;grid-template-columns:minmax(280px,1fr) 1fr;place-items:center;gap:8%;padding:40px}
+.screen{position:relative;aspect-ratio:402/874;container-type:inline-size;width:min(100%,39vh);border-radius:14% / 6.44%;box-shadow:0 0 0 5px #151514,0 0 0 6px #77756b,0 22px 40px #191a161c;overflow:hidden}
+.screen:before{content:'';position:absolute;background:#080808;inset:1.7% 35% auto;height:4%;border-radius:99px;z-index:1}
+.screen svg,.screen img{position:absolute;inset:0;width:100%;height:100%}
+span,b{position:absolute;left:0;width:100%;top:9%;font-size:5cqw;font-weight:600;letter-spacing:-.025em;text-align:center}
+b{top:12%;font-size:27cqw;letter-spacing:-.065em;line-height:1.05}
+section{width:100%;max-width:360px}
+h1{font-size:clamp(50px,6vw,80px);letter-spacing:-.066em;margin:0}
+p{color:#545551;line-height:1.48;margin:10px 0 28px;max-width:34ch}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #2223;padding:13px 0}
+select,input,button{font:inherit;color:inherit;accent-color:#fa5109}
+select,input[type=date]{min-width:0;border:none;border-radius:4px;padding:8px;background:#f7f6f1}
+input[type=range]{width:100%;height:32px;margin:0 0 18px;cursor:ew-resize}
+button{background:#222320;color:#fcfbf5;border:0;cursor:pointer;padding:15px;border-radius:6px;width:100%;margin-top:12px}
+small{display:block;color:#52534e;margin-top:10px;text-align:center;line-height:1.45}
+@media(max-width:690px){main{display:flex;flex-direction:column;gap:24px;padding:24px}.screen{width:min(65vw,23svh)}h1{font-size:32px}p{margin:6px 0 14px;font-size:14px}.row{padding:7px 0}input[type=range]{margin-bottom:6px}}
+</style>
+<main>
+<div class="screen" aria-hidden="true"><img alt=""><span></span><b>9:41</b>CONTROLS</div>
+<section>
+<h1>Orbit</h1>
+<p>One tick for each day. Move through the year to see the dial fill clockwise.</p>
+<label class="row">Date <input id="date" type="date" value="2027-07-20" min="0001-01-01" max="9999-12-31"></label>
+<input id="day" type="range" min="1" max="365" value="201" aria-label="Day of the year">
+<label class="row">Palette <select id="palette">OPTIONS</select></label>
+<label class="row">Resolution <select id="size"></select></label>
+<button type="button">Save wallpaper</button>
+<small role="status">Saves the selected date as a PNG without the clock or controls.</small>
+</section>
+</main>
+<script>LOGIC</script>
+</html>

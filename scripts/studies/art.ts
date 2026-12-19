@@ -23,21 +23,7 @@ const ring = (r: number, c: string, w = 2) =>
 const line = (a: Point, b: Point, color: string, width: number) => path('M' + a + 'L' + b, color, width)
 const group = (x: number, y: number, content: string) => `<g transform="translate(${x} ${y})">${content}</g>`
 
-const orbit: Study = (date, c) => {
-  const { year, day, percent, left } = yearProgress(date)
-  return (
-    dial(year, day - 1, -1, c) +
-    lettering(String(year), 0, 393, 48, c.done) +
-    lettering(percent + '%', 0, 536, 157, c.done, 'center', 369, 5) +
-    lettering(
-      left === 0 ? 'YEAR COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT'),
-      0,
-      621,
-      36,
-      c.now,
-    )
-  )
-}
+const orbit: Study = (date, c) => dial(date, c)
 
 const chronograph: Study = (date, c) => {
   const { year, day, percent } = yearProgress(date)
@@ -319,6 +305,7 @@ export const studies: [string, string, Study][] = [
 
 export function illustration(index: number, date: Date, c: Theme = themes.paper, label: Label = systemLabel) {
   const render = studies[index][2]
+  if (render === orbit) return render(date, c)
   if (render === bloom || render === glass) return render(date, c) + monthScale(date, c, label)
   const { day } = yearProgress(date)
   const note = dailyNote(date, null)

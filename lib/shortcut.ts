@@ -18,10 +18,12 @@ export function shortcutPath(
   birthdate: string,
   bg: string,
   tz: string,
+  notes = false,
 ) {
   const query = new URLSearchParams({ width: String(phone.width), height: String(phone.height), theme })
   if (birthdate) query.set('birthdate', birthdate)
   if (bg.trim()) query.set('bg', bg.trim())
+  if (layout === 'orbit' && notes) query.set('notes', '1')
   if (tz) query.set('tz', tz)
   return '/api/' + layout + '?' + query
 }

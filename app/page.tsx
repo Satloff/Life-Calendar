@@ -32,6 +32,7 @@ export default function Home() {
   const [theme, setTheme] = useState<(typeof options)[number]>('amber')
   const [randomPreview, setRandomPreview] = useState<ThemeName>('amber')
   const previewTheme = theme === 'random' ? randomPreview : theme
+  const [notes, setNotes] = useState(false)
   const [birth, setBirth] = useState('')
   const [photo, setPhoto] = useState('')
   const [previewPhoto, setPreviewPhoto] = useState('')
@@ -59,10 +60,14 @@ export default function Home() {
     return () => clearTimeout(timer)
   }, [photo])
 
-  const url = local.origin ? local.origin + shortcutPath(layout, phone, theme, birth, photo, local.tz) : ''
+  const url = local.origin
+    ? local.origin + shortcutPath(layout, phone, theme, birth, photo, local.tz, notes)
+    : ''
   const date = parseDate(preview) ?? parseDate(local.today)
   const src = date
-    ? shortcutPath(layout, phone, previewTheme, birth, previewPhoto, local.tz) + '&date=' + format(date)
+    ? shortcutPath(layout, phone, previewTheme, birth, previewPhoto, local.tz, notes) +
+      '&date=' +
+      format(date)
     : ''
   const year = date?.getUTCFullYear() ?? 0
   const dark = ['amber', 'rose', 'midnight'].includes(previewTheme)
@@ -116,10 +121,7 @@ export default function Home() {
       </header>
       <section className="studio">
         <div className="preview">
-          <div
-            className="device"
-            style={{ aspectRatio: phone.width + '/' + phone.height, color: ink }}
-          >
+          <div className="device" style={{ aspectRatio: phone.width + '/' + phone.height, color: ink }}>
             {src && (
               <img
                 ref={phoneImage}
@@ -197,6 +199,12 @@ export default function Home() {
               ))}
             </div>
             <small>{instructions[layout]}</small>
+            {layout === 'orbit' && (
+              <label className="notes">
+                <input type="checkbox" checked={notes} onChange={(e) => setNotes(e.target.checked)} />
+                Show the illustrated daily note
+              </label>
+            )}
           </fieldset>
           <fieldset>
             <legend>

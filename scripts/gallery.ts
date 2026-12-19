@@ -4,7 +4,7 @@ import { LockControls } from '../lib/lock-controls'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { layouts } from '../lib/constants'
 import { getParams } from '../lib/params'
-import { themes, type ThemeName } from '../lib/themes'
+import { themes, orbitAccent, type ThemeName } from '../lib/themes'
 import { artwork } from '../lib/wallpaper'
 
 // This standalone proof embeds only the vector paths. Reusing the geometry
@@ -22,6 +22,8 @@ function palette(name: ThemeName) {
     Object.entries(themes[name])
       .map(([key, value]) => '--' + key + ':' + value)
       .join(';') +
+    ';--orbit:' +
+    orbitAccent(themes[name]) +
     ';--clock:' +
     (['rose', 'amber', 'midnight'].includes(name) ? '#fff8ee' : '#25201a')
   )
@@ -29,7 +31,8 @@ function palette(name: ThemeName) {
 function example(date: string, layout: (typeof layouts)[number]) {
   const p = getParams('https://example.org/?width=1206&height=2622&birthdate=1992-08-12&date=' + date)
   let svg = artwork(layout, p).toString().replace('width="1206" height="2622"', 'viewBox="0 0 1206 2622"')
-  for (const [key, value] of Object.entries(themes.amber)) svg = svg.replaceAll(value, 'var(--' + key + ')')
+  for (const [key, value] of Object.entries(themes.amber))
+    svg = svg.replaceAll(value, 'var(--' + (layout === 'orbit' && key === 'now' ? 'orbit' : key) + ')')
   return svg
 }
 const captions = dates.map((date) =>
