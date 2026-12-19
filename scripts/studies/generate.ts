@@ -15,13 +15,11 @@ async function generate() {
         `<option value="${name}" ${name === 'paper' ? 'selected' : ''}>${name[0].toUpperCase() + name.slice(1)}</option>`,
     )
     .join('')
-  const screens = studies
-    .map(
-      ([name, description]) => `<figure><div class="screen">
+  const screens = studies.map(
+    ([name, description], index) => `<figure><div class="screen" data-index="${index}">
     <span></span><b>9:41</b><svg class="scene" viewBox="-511 0 1022 1200" role="img"></svg>${controls}
     </div><figcaption><h2>${name}</h2><p>${description}</p></figcaption></figure>`,
-    )
-    .join('')
+  )
   const bundle = await build({
     entryPoints: ['scripts/studies/browser.ts'],
     bundle: true,
@@ -50,8 +48,13 @@ async function generate() {
   const page = readFileSync('scripts/studies/index.html', 'utf8')
     .replace('FONT_DATA', readFileSync('public/fonts/DepartureMono-Regular.otf', 'base64'))
     .replace('OPTIONS', options)
-    .replace('SCREENS', screens)
     .replace('LOGIC', () => bundle.outputFiles[0].text)
-  writeFileSync('docs/concepts.html', page)
+  const full = page.replace('LAYOUT', 'all').replace('SCREENS', screens.join(''))
+  writeFileSync('docs/concepts.html', full)
+  const pair = page
+    .replace('LAYOUT', 'pair')
+    .replace('Six views of 2027', 'Bloom and Hourglass')
+    .replace('SCREENS', screens.slice(-2).join(''))
+  writeFileSync('docs/bloom-hourglass.html', pair)
 }
 void generate()

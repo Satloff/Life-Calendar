@@ -20,7 +20,8 @@ function redraw() {
   const when = dateLabel.format(date)
   slider.setAttribute('aria-valuetext', when)
   output.textContent = when.split(', ')[1] + '  ·  ' + day + '/365'
-  screens.forEach((el, i) => {
+  screens.forEach((el) => {
+    const i = Number(el.dataset.index)
     el.style.background = colors.bg
     el.style.color = ['amber', 'midnight', 'rose'].includes(theme) ? '#fffaf2' : '#26221f'
     el.querySelector('span')!.textContent = when

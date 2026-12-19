@@ -1,7 +1,6 @@
 // Standalone 2027 design studies. These are deliberately outside the API layout list.
 import { dailyNote } from '../../lib/events'
 import { stamp } from '../../lib/icons'
-import { grid } from '../../lib/grid'
 import { dial } from '../../lib/dial'
 import { calendarDate, yearProgress } from '../../lib/calendar'
 import { lettering } from '../../lib/font'
@@ -108,54 +107,26 @@ const chronograph: Study = (date, c) => {
   )
 }
 
+const accent = (c: Theme) => (c === themes.paper ? '#ff520b' : c.now)
+
 const bloom: Study = (date, c) => {
-  const { day, total, percent, left, year } = yearProgress(date)
-  const m = date.getUTCMonth()
+  const { day, total } = yearProgress(date)
   const golden = Math.PI * (3 - Math.sqrt(5))
-  const inner = 155,
-    outer = 351
-  const spot = (i: number) =>
-    polar(Math.sqrt(inner ** 2 + ((outer ** 2 - inner ** 2) * (i + 0.5)) / total), i * golden)
-  const seeds = series(total, (i) => {
-    const [x, y] = spot(i)
-    const open = i < day
-    const size = open ? 0.86 : 0.45
-    return `<ellipse cx="${x}" cy="${y}" rx="${11.8 * size}" ry="${16.4 * size}" transform="rotate(${(i * golden * 360) / tau + 31} ${x} ${y})" fill="${open ? c.done : c.future}"/>`
-  })
-  const [x, y] = spot(day - 1)
-  const flower = seeds + dot(x, y, 20, c.bg) + dot(x, y, 16, c.now) + dot(x, y, 5, c.bg)
-  const remaining = left === 0 ? 'COMPLETE' : left + (left === 1 ? ' DAY LEFT' : ' DAYS LEFT')
-  const heart =
-    lettering(
-      months[m] + ' ' + String(date.getUTCDate()).padStart(2, '0'),
-      0,
-      -46,
-      46,
-      c.now,
-      'center',
-      205,
-      1,
-    ) +
-    lettering(percent + '%', 0, 37, 89, c.done, 'center', 213, 3) +
-    lettering(remaining, 0, 88, 30, c.done, 'center', 209)
-  const track = grid('months', year)
-    .panels.map(({ first, count, label }, i) => {
-      const elapsed = Math.max(0, Math.min(1, (day - first) / count))
-      const ink = i === m ? c.now : c.done
-      const a = (tau * i) / 12 + 0.019
-      const b = tau / 12 - 0.038
-      const arc = (fraction: number, color: string, width: number) =>
-        path('M' + polar(453, a) + 'A453 453 0 0 1 ' + polar(453, a + b * fraction), color, width)
-      const [lx, ly] = polar(409, a + b / 2)
-      return (
-        arc(1, c.future, 9) +
-        (elapsed ? arc(elapsed, ink, 18) : '') +
-        lettering(label, lx, ly + 10, 31, ink, 'center', 80, i === m ? 1 : 0)
-      )
-    })
-    .join('')
-  return group(0, 488, track + flower + heart)
+  // Equal area per seed. Keep each day's position fixed as the flower opens.
+  return group(
+    0,
+    491,
+    series(total, (i) => {
+      const radius = 357 * Math.sqrt((i + 0.5) / total)
+      const [x, y] = polar(radius, i * golden)
+      if (i === day - 1) return dot(x, y, 16, accent(c))
+      const past = i < day
+      const angle = round((i * golden * 360) / tau + 30)
+      return `<ellipse cx="${x}" cy="${y}" rx="${past ? 9.3 : 7}" ry="${past ? 14.2 : 10.6}" transform="rotate(${angle} ${x} ${y})" fill="${past ? c.done : c.future}"/>`
+    }),
+  )
 }
+
 const tide: Study = (date, c) => {
   const { day, total, percent } = yearProgress(date)
   const level = round(400 - (800 * day) / total)
@@ -264,75 +235,73 @@ const summit: Study = (date, c) => {
 // Pack staggered rows into the same curved wall that we draw. The two
 // chambers share positions, but the sand dips above and mounds below.
 function glassGeometry() {
-  const top = 397
-  const radius = (y: number) => 12 + 288 * Math.pow(Math.sin(((Math.PI / 2) * y) / top), 1.52)
+  const top = 351
+  const radius = (y: number) => 14 + 245 * Math.pow(Math.sin(((Math.PI / 2) * y) / top), 1.52)
   const wall =
-    'M12 0' +
+    'M14 0' +
     series(100, (i) => {
       const y = (top * (i + 1)) / 100
       return 'L' + round(radius(y)) + ' ' + round(y)
     })
 
   const cells: Point[] = []
-  for (let row = 0; row < 22; row++) {
-    const y = top - 17 - row * 16
-    const w = radius(y) - 22
+  for (let row = 0; row < 23; row++) {
+    const y = top - 16 - row * 14
+    const w = radius(y) - 16
     for (let j = -17; j <= 17; j++) {
-      const x = (j + (row % 2) * 0.5) * 18.5
+      const x = (j + (row % 2) * 0.5) * 16.2
       if (Math.abs(x) <= w) cells.push([x, y])
     }
   }
 
-  const highlight = series(31, (i) => {
-    const y = i * 4 + 232
-    return (i ? 'L' : 'M') + round(12 - radius(y)) + ' ' + y
-  })
   const order =
     (slope: number) =>
     ([x, y]: Point, [a, b]: Point) =>
       b - y + slope * (Math.abs(x) - Math.abs(a))
-  return { wall, highlight, lower: cells.slice().sort(order(0.43)), upper: cells.sort(order(0.18)).reverse() }
+  return { wall, lower: cells.slice().sort(order(0.43)), upper: cells.sort(order(0.18)).reverse() }
 }
 const glassShape = glassGeometry()
 const glass: Study = (date, c) => {
-  const { day, left, percent } = yearProgress(date)
-  const { wall, highlight, lower, upper } = glassShape
-  const edge = path(wall, c.done, 5)
-  const chamber = edge + `<g transform="scale(-1 1)">${edge}</g>`
-  const pile = lower.slice(0, day - 1)
-  const grains = (pts: Point[], side: number, ink: string) =>
-    pts.map(([x, y]) => dot(x, side * y, 7.35, ink)).join('')
-  const reach = pile.reduce((h, p) => Math.min(h, p[1]), 390) - 9
-  const stream = left && reach > 24 ? path('M-2 17L2 17L0 ' + reach + 'Z', c.now) : ''
-  const frame = (side: number) => `<g transform="scale(1 ${side})">${chamber}
-    <rect x="-333" y="396" width="666" height="26" rx="12" fill="${c.done}"/>
-    ${path('M-304 432H304', c.done, 5)}
-    ${path(highlight, c.future, 4)}
-    </g>`
-  const scale = months
-    .map((name, i) => {
-      const chosen = date.getUTCMonth() === i
-      const y = -385 + i * 70
-      const col = chosen ? c.now : i < date.getUTCMonth() ? c.done : c.future
-      return (
-        lettering(name, -397, y + 12, 37, col, 'center', 100, chosen ? 1 : 0) +
-        (chosen ? path(`M-348 ${y - 12}l17 12 -17 12Z`, c.now) : '')
-      )
-    })
-    .join('')
-  const labels =
-    lettering(String(left), -235, -1, 74, c.now, 'center', 174, 2) +
-    lettering(left === 1 ? 'DAY LEFT' : 'DAYS LEFT', -235, 45, 29, c.done) +
-    lettering(percent + '%', 235, -1, 74, c.done, 'center', 188, 2) +
-    lettering('COMPLETE', 235, 45, 31, c.done)
-  const display =
-    grains(upper.slice(0, left), -1, c.now) +
-    grains(pile, 1, c.done) +
-    frame(1) +
-    frame(-1) +
-    stream +
-    dot(0, 0, 7, c.now)
-  return group(0, 490, scale + group(44, 0, display + labels))
+  const { day, left } = yearProgress(date)
+  const { wall, lower, upper } = glassShape
+  const edge = path(wall, c.done, 3.6)
+  const chamber =
+    edge +
+    `<g transform="scale(-1 1)">${edge}</g><rect x="-280" y="349" width="560" height="12" rx="4" fill="${c.done}"/>`
+  const grains = (slots: Point[], count: number, side: number, ink: string) =>
+    slots
+      .slice(0, count)
+      .map(([x, y]) => dot(x, y * side, 6.3, ink))
+      .join('')
+  return group(
+    0,
+    491,
+    chamber +
+      `<g transform="scale(1 -1)">${chamber}</g>` +
+      grains(upper, left, -1, c.future) +
+      grains(lower, day - 1, 1, c.done) +
+      dot(0, 0, 9, accent(c)),
+  )
+}
+
+type Label = (text: string, x: number, y: number, size: number, ink: string, align: 'start' | 'end') => string
+const systemLabel: Label = (text, x, y, size, ink, align) =>
+  `<text x="${x}" y="${y}" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="${size}" font-weight="600" letter-spacing="-1.2" fill="${ink}" text-anchor="${align}">${text}</text>`
+
+const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' })
+function monthScale(date: Date, c: Theme, label: Label) {
+  const { left } = yearProgress(date)
+  const current = date.getUTCMonth()
+  const remaining = left === 0 ? 'Year complete' : left + (left === 1 ? ' day left' : ' days left')
+  const bar = series(12, (i) => {
+    const ink = i === current ? accent(c) : i < current ? c.done : c.future
+    return `<rect x="${-308 + i * 52}" y="972" width="44" height="8" fill="${ink}"/>`
+  })
+  return (
+    bar +
+    label(monthName.format(date), -308, 1063, 54, c.done, 'start') +
+    `<g opacity=".8">${label(remaining, 308, 1063, 40, c.done, 'end')}</g>`
+  )
 }
 
 export const studies: [string, string, Study][] = [
@@ -344,15 +313,13 @@ export const studies: [string, string, Study][] = [
   ],
   ['Summit', 'Follow the red route from base camp to the summit on December 31.', summit],
   ['Tide', 'The waterline climbs with the year. The red marker shows its exact height.', tide],
-  ['Bloom', 'One seed opens each day. The outer ring fills clockwise, one month at a time.', bloom],
-  [
-    'Hourglass',
-    'Read the months from top to bottom. Each grain above today is a day left in the year.',
-    glass,
-  ],
+  ['Bloom', 'A new seed opens each day. The twelve marks below follow the months.', bloom],
+  ['Hourglass', 'Each grain above the center is a day left in the year.', glass],
 ]
 
-export function illustration(index: number, date: Date, c: Theme = themes.paper) {
+export function illustration(index: number, date: Date, c: Theme = themes.paper, label: Label = systemLabel) {
+  const render = studies[index][2]
+  if (render === bloom || render === glass) return render(date, c) + monthScale(date, c, label)
   const { day } = yearProgress(date)
   const note = dailyNote(date, null)
   const icon = note.icon ?? (['mountain', 'moon', 'leaf', 'sun', 'flower', 'star', 'tree'] as const)[day % 7]
@@ -371,7 +338,7 @@ export function illustration(index: number, date: Date, c: Theme = themes.paper)
   }
   const baseline = lines.length === 1 ? 1104 : 1085
   return (
-    studies[index][2](date, c) +
+    render(date, c) +
     path('M-381 1020H381', c.future, 2) +
     stamp(icon, -381, 1058, 116, c) +
     lettering(header, -227, baseline, 31, c.now, 'left') +

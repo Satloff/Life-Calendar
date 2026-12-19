@@ -39,7 +39,10 @@ function sample(i: number, column: number) {
     <rect x="-60" y="15" width="120" height="36" rx="18" fill="#070706"/>
     ${type(label, 0, 101, 20, c.done, -0.5)}
     ${type('9:41', 0, 193, 114, c.done, -6)}
-    <g transform="translate(0 245) scale(.393)">${illustration(i, date)}</g>
+    <g transform="translate(0 245) scale(.393)">${illustration(i, date, c, (text, x, y, size, ink, align) => {
+      const width = clockFont.getAdvanceWidth(text, size) - 1.2 * (text.length - 1)
+      return type(text, x + ((align === 'start' ? 1 : -1) * width) / 2, y, size, ink, -1.2)
+    })}</g>
     <svg x="-201" y="0" width="402" height="874">${device}</svg>
     ${type(studies[i][0], 0, 929, 24, c.done, -0.6)}
   </g>`

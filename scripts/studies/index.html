@@ -26,12 +26,18 @@ span,b{position:absolute;left:0;width:100%;top:9%;font-size:5cqw;font-weight:600
 b{top:12%;font-size:27cqw;letter-spacing:-.065em}
 h2{font-size:23px;letter-spacing:-.04em;margin:26px 0 6px}
 figure p{margin:0 auto;max-width:31ch;font-size:15px}
+.pair{max-width:840px;padding:clamp(20px,3vw,44px)}
+.pair h1{font-size:clamp(22px,4vw,34px)}
+.pair input{accent-color:#ff520b}
+.pair output{font:500 15px -apple-system,Helvetica,Arial,sans-serif;min-width:18ch}
+.pair section{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(26px,4vw,64px);max-width:min(100%,64vh);margin:34px auto}
+.pair figcaption p,.pair small{display:none}
 @media(max-width:760px){section{grid-template-columns:1fr 1fr}aside{flex-direction:column;gap:5px;padding:10px 0}output{text-align:center}}
-@media(max-width:480px){section{grid-template-columns:1fr;margin:26px auto;max-width:310px}main{padding:6vw}select{max-width:112px}}
+@media(max-width:480px){.pair section,section{grid-template-columns:1fr;margin:26px auto;max-width:310px}main{padding:6vw}select{max-width:112px}}
 </style>
-<main>
+<main class="LAYOUT">
 <header><h1>Life Calendar / 2027</h1><select aria-label="Palette">OPTIONS</select></header>
-<p>Drag through the year to watch each calendar change. All six show the same day, with the clock and lock screen buttons overlaid for scale.</p>
+<p>Drag the slider to compare lock screens throughout 2027.</p>
 <aside><output for="day"></output><input id="day" type="range" min="1" max="365" value="201" aria-label="Day of 2027"></aside>
 <section>SCREENS</section>
 <small>Design studies / Local preview</small>
