@@ -74,7 +74,7 @@ test('all historical phone dimensions, all five layouts and all theme options', 
         const base = pixels.subarray(0, 3)
         const row = Buffer.alloc(w * 3, base)
         const start = Math.floor(h * 0.28) - 1
-        const end = Math.ceil(h * 0.852) + 1
+        const end = Math.ceil(h * 0.82)
         assert.ok(pixels.subarray(0, start * w * 3).equals(Buffer.alloc(start * w * 3, row)))
         assert.ok(pixels.subarray(end * w * 3).equals(Buffer.alloc((h - end) * w * 3, row)))
         assert.ok(
@@ -83,6 +83,25 @@ test('all historical phone dimensions, all five layouts and all theme options', 
         if (theme !== 'random')
           assert.equal('#' + base.toString('hex'), themes[theme as keyof typeof themes].bg)
       }
+  }
+})
+
+test('two-line notes clear both lock screen controls with 10% centered zoom', async () => {
+  // Both buttons begin at y=762 in the 874 point preview. Require 12 points of space.
+  const zoom = 1.1
+  const limit = 0.5 + ((762 - 12) / 874 - 0.5) / zoom
+  for (const layout of layouts) {
+    for (const { width, height } of phones) {
+      const path = `/api/${layout}?width=${width}&height=${height}&date=2027-05-29`
+      const png = await render(path, width, height)
+      const top = Math.floor(height * limit)
+      const band = await sharp(png)
+        .extract({ left: 0, top, width, height: height - top })
+        .removeAlpha()
+        .raw()
+        .toBuffer()
+      assert.ok(band.equals(Buffer.alloc(band.length, band.subarray(0, 3))), path)
+    }
   }
 })
 

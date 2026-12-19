@@ -1,3 +1,6 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { LockControls } from '../lib/lock-controls'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { layouts } from '../lib/constants'
 import { getParams } from '../lib/params'
@@ -48,6 +51,7 @@ const screens = layouts
     const theme = defaultThemes[layout]
     return `<figure data-theme="${theme}" style="${palette(theme)}">
     <div class="screen">
+      ${renderToStaticMarkup(createElement(LockControls))}
       <div class="clock"><span>${captions[0]}</span><b>9:41</b></div>
       ${dates.map((d, i) => `<div class="view" ${i ? 'hidden' : ''}>${example(d, layout)}</div>`).join('')}
     </div>

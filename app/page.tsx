@@ -5,6 +5,7 @@ import { layouts, type Layout } from '@/lib/constants'
 import { todayIn, parseDate, thanksgiving, calendarDate } from '@/lib/calendar'
 import { themes, type ThemeName } from '@/lib/themes'
 import { phones, shortcutPath } from '@/lib/shortcut'
+import { LockControls } from '@/lib/lock-controls'
 import './page.css'
 
 const palette = Object.keys(themes) as ThemeName[]
@@ -65,6 +66,7 @@ export default function Home() {
     : ''
   const year = date?.getUTCFullYear() ?? 0
   const dark = ['amber', 'rose', 'midnight'].includes(previewTheme)
+  const ink = dark ? '#fff' : '#1c1b19'
 
   useEffect(() => {
     setMessage('')
@@ -116,7 +118,7 @@ export default function Home() {
         <div className="preview">
           <div
             className="device"
-            style={{ aspectRatio: phone.width + '/' + phone.height, color: dark ? '#fff' : '#1c1b19' }}
+            style={{ aspectRatio: phone.width + '/' + phone.height, color: ink }}
           >
             {src && (
               <img
@@ -135,7 +137,7 @@ export default function Home() {
               </div>
             )}
             <div className="island" />
-            <div className="bar" />
+            <LockControls />
             <button
               className="expand"
               aria-label="Enlarge wallpaper"
@@ -153,7 +155,10 @@ export default function Home() {
             aria-label="Wallpaper preview"
             onClick={() => largePreview.current?.close()}
           >
-            <canvas ref={proof} role="img" aria-label={layout + ' wallpaper'} />
+            <div className="proof" style={{ color: ink }}>
+              <canvas ref={proof} role="img" aria-label={layout + ' wallpaper'} />
+              <LockControls />
+            </div>
             <button aria-label="Close preview">×</button>
           </dialog>
           <div className="preview-controls">

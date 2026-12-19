@@ -15,8 +15,8 @@ select{display:block;margin-top:8px;min-height:42px;background:#faf9f6;border-ra
 section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.25vw;margin:4vw 0 2vw}
 figure{margin:0;text-align:center}
 .screen{position:relative;aspect-ratio:1206/2622;background:var(--bg);color:var(--clock);container-type:inline-size;border-radius:14% / 6.44%;box-shadow:0 0 0 4px #171716,0 0 0 5px #6e6e68,0 14px 24px #231e121e}
-.screen:before,.screen:after{content:'';position:absolute;left:35%;top:1.7%;height:4%;width:30%;background:#080807;border-radius:40px}
-.screen:after{background:var(--clock);height:.55%;top:98%;opacity:.8}
+.screen:before{content:'';position:absolute;left:35%;top:1.7%;height:4%;width:30%;background:#080807;border-radius:40px}
+.lock-controls{position:absolute;inset:0;pointer-events:none}
 .view,svg{width:100%;height:100%;display:block}
 [hidden]{display:none}
 .clock{position:absolute;top:9.2%;width:100%;font-size:4.8cqw;font-weight:600;letter-spacing:-.035em;line-height:1.1}
@@ -35,7 +35,7 @@ p{line-height:1.55;max-width:70ch;color:#595b54}
 </nav>
 </header>
 <section><!-- screens --></section>
-<p>Each preview shows the same date. The sample birthday is August 12, 1992. The clock and phone frame are for preview only.</p>
+<p>Each preview shows the same date. The sample birthday is August 12, 1992. The clock, flashlight, camera and home indicator appear only in the preview.</p>
 </main>
 <script>
 /* data */

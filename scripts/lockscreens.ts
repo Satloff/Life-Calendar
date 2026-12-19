@@ -1,5 +1,8 @@
 // Presentation only. Device controls, date and time never enter the wallpaper PNG.
 import sharp from 'sharp'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { LockControls } from '../lib/lock-controls'
 import { readFileSync } from 'node:fs'
 import { parse } from '@shuding/opentype.js'
 import { wallpaper } from '../lib/wallpaper'
@@ -45,14 +48,7 @@ async function phone([layout, theme, date]: (typeof samples)[number]) {
     <rect x="141" y="15" width="120" height="36" rx="18" fill="#070706"/>
     ${type(label, 201, 101, 20, ink, -0.5)}
     ${type('9:41', 201, 193, 114, ink, -6)}
-    <g fill="${ink}" opacity=".14">
-      <circle cx="66" cy="788" r="26"/><circle cx="336" cy="788" r="26"/>
-    </g>
-    <g fill="${ink}">
-      <path d="M59 776h14v3H59zM59 781h14l-4 6v12h-6v-12z"/>
-      <path fill-rule="evenodd" d="M324 783h5l3-4h8l3 4h5v15h-24z M331 790a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/>
-      <rect x="131" y="859" width="140" height="5" rx="2.5"/>
-    </g>
+    ${renderToStaticMarkup(createElement(LockControls, { ink }))}
   </svg>`
   const mask = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="1206" height="2622"><rect width="1206" height="2622" rx="169"/></svg>',

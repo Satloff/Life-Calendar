@@ -76,9 +76,11 @@ function chart(layout: Layout, p: WallpaperParams) {
 }
 
 export function artwork(layout: Layout, p: WallpaperParams) {
-  // Compose the entire calendar inside the original clock and controls insets.
-  const scale = Math.min(p.width / 1000, p.height / 2100)
-  const top = p.height * 0.28 + (p.height * 0.572 - 1200 * scale) / 2
+  // Leave 28% for the clock and 18% for the flashlight, camera and home indicator.
+  // The extra room below two-line notes allows for modest centered wallpaper zoom.
+  const available = p.height * (1 - 0.28 - 0.18)
+  const scale = Math.min(p.width / 1000, available / 1200)
+  const top = p.height * 0.28 + (available - 1200 * scale) / 2
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${p.width}" height="${p.height}">
     <g transform="translate(${p.width / 2} ${top}) scale(${scale})">${chart(layout, p)}</g></svg>`)
 }
