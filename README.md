@@ -8,6 +8,12 @@ Five ways to track a year or a lifetime on your iPhone lock screen. Today's mark
 
 Open the Orbit preview in a browser. Drag the slider or use the arrows to read daily facts and events. Use **Jump to** for [special days](docs/orbit-treats.png) and [birthday and holiday examples](docs/orbit-holidays.png). The preview starts with illustrated notes enabled. A birthday or milestone jump fills in August 12, 1992 if no birthdate is set. You can edit or clear it. The offline preview keeps the birthdate on your device. Turn off **Include on wallpaper** to save just the dial. Use a Shortcut for automatic daily updates. Open the gallery to switch between nine color palettes and six sample dates. The frame, date above the clock and time are just for the preview. They never appear in the downloaded wallpaper.
 
+## Design status
+
+**Orbit is done for now.** The design is frozen at `fd7a871`. Physical iPhone testing and deployment are separate release steps.
+
+[Compare four new studies](docs/four.html) or see the [lock screen examples](docs/four.png). Switchback, Ridgeline, Folio and Phase are offline prototypes. They use the same daily notes as the current calendar. Choose a phone to enlarge it and save a 1206 × 2622 PNG for the selected date. These studies have no Shortcut endpoints.
+
 ## iPhone setup
 
 1. Choose a layout, phone and theme in the configurator. Add a birthday or public photo URL if desired. Copy the **Daily Shortcut URL**. The preview date never goes into this link.

@@ -8,6 +8,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { themes } from '../../lib/themes'
 import { dialGlyph } from '../../lib/font'
 import { studies } from './art'
+import { collection } from './collection'
 
 async function generate() {
   const controls = renderToStaticMarkup(createElement(LockControls))
@@ -27,7 +28,7 @@ async function generate() {
   alphabet.push('·')
   const outlines = Object.fromEntries(alphabet.map((char) => [char, dialGlyph(char)]))
   const bundle = await build({
-    entryPoints: ['scripts/studies/browser.ts', 'scripts/studies/orbit.ts'],
+    entryPoints: ['scripts/studies/browser.ts', 'scripts/studies/orbit.ts', 'scripts/studies/four.ts'],
     outdir: 'dist',
     bundle: true,
     write: false,
@@ -55,6 +56,18 @@ async function generate() {
     ],
   })
   const script = (name: string) => bundle.outputFiles.find((f) => f.path.endsWith('/' + name + '.js'))!.text
+  const newScreens = collection
+    .map(
+      ({ name, description }) =>
+        `<figure><button class="screen" aria-label="Enlarge ${name}"><img alt=""><span></span><b>9:41</b>${controls}</button>
+    <figcaption><h2>${name}</h2><p>${description}</p></figcaption></figure>`,
+    )
+    .join('')
+  const four = readFileSync('scripts/studies/four.html', 'utf8')
+    .replace('OPTIONS', options.replace(' selected', ''))
+    .replace('SCREENS', newScreens)
+    .replace('LOGIC', () => script('four'))
+  writeFileSync('docs/four.html', four)
   const orbit = readFileSync('scripts/studies/orbit.html', 'utf8')
     .replace('CONTROLS', controls)
     .replace(
