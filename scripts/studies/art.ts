@@ -3,12 +3,13 @@ import { dailyNote } from '../../lib/events'
 import { caption } from '../../lib/caption'
 import { dial } from '../../lib/dial'
 import { calendarDate, yearProgress } from '../../lib/calendar'
+import { label as outline } from '../../lib/label'
 import { lettering } from '../../lib/font'
-import { themes, type Theme } from '../../lib/themes'
+import { orbitAccent, themes, type Theme } from '../../lib/themes'
 import { months } from '../../lib/constants'
 
 type Point = [number, number]
-type Study = (date: Date, colors: Theme) => string
+type Study = (date: Date, colors: Theme, shared?: boolean) => string
 const tau = Math.PI * 2
 const series = (count: number, draw: (i: number) => string) =>
   Array.from({ length: count }, (_, i) => draw(i)).join('')
@@ -25,7 +26,12 @@ const group = (x: number, y: number, content: string) => `<g transform="translat
 
 const orbit: Study = (date, c) => dial(date, c)
 
-const chronograph: Study = (date, c) => {
+const chronograph: Study = (date, c, shared) => {
+  const ink = shared ? orbitAccent(c) : c.now
+  const text = shared
+    ? (value: string, x: number, y: number, size: number, color: string) =>
+        outline(value, x, y, size, color, 0.9, -0.5)
+    : lettering
   const { year, day, percent } = yearProgress(date)
   const m = date.getUTCMonth()
   const angle = (tau * (m + (date.getUTCDate() - 0.5) / calendarDate(year, m + 2, 0).getUTCDate())) / 12
@@ -42,7 +48,7 @@ const chronograph: Study = (date, c) => {
   const labels = months
     .map((name, i) => {
       const [x, y] = polar(335, ((i + 0.5) * tau) / 12)
-      return lettering(name, x, y + 12, 34, m === i ? c.now : c.done)
+      return text(name, x, y + 12, 34, m === i ? ink : c.done)
     })
     .join('')
   function register(x: number, count: number, value: number, label: string) {
@@ -60,20 +66,20 @@ const chronograph: Study = (date, c) => {
       18,
       ring(122, c.future) +
         marks +
-        line([0, 0], pointer, c.now, 7) +
-        dot(0, 0, 12, c.now) +
-        lettering(label, x > 0 ? -5 : 5, 176, 33, c.done),
+        line([0, 0], pointer, ink, 7) +
+        dot(0, 0, 12, ink) +
+        text(label, x > 0 ? -5 : 5, 176, 33, c.done),
     )
   }
-  const hand = path('M-17 -466H17L0 -365Z', c.now)
+  const hand = path('M-17 -466H17L0 -365Z', ink)
   return group(
     0,
     488,
     ring(447, c.done, 4) +
       track +
       labels +
-      lettering(String(year), 0, -205, 54, c.done) +
-      lettering(percent + '%', 0, -148, 35, c.now) +
+      text(String(year), 0, -205, 54, c.done) +
+      text(percent + '%', 0, -148, 35, ink) +
       register(
         -145,
         calendarDate(year, m + 2, 0).getUTCDate(),
@@ -86,16 +92,17 @@ const chronograph: Study = (date, c) => {
         date.getUTCDay() + 1,
         ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][date.getUTCDay()],
       ) +
-      lettering('DAY ' + String(day).padStart(3, '0'), 0, 259, 35, c.done) +
+      (shared ? '' : text('DAY ' + String(day).padStart(3, '0'), 0, 259, 35, c.done)) +
       `<g transform="rotate(${(angle * 360) / tau})">${hand}</g>` +
       dot(0, 0, 20, c.done) +
-      dot(0, 0, 10, c.now),
+      dot(0, 0, 10, ink),
   )
 }
 
 const accent = (c: Theme) => (c === themes.paper ? '#ff520b' : c.now)
 
-const bloom: Study = (date, c) => {
+const bloom: Study = (date, c, shared) => {
+  const ink = shared ? orbitAccent(c) : accent(c)
   const { day, total } = yearProgress(date)
   const golden = Math.PI * (3 - Math.sqrt(5))
   // Equal area per seed. Keep each day's position fixed as the flower opens.
@@ -105,7 +112,7 @@ const bloom: Study = (date, c) => {
     series(total, (i) => {
       const radius = 357 * Math.sqrt((i + 0.5) / total)
       const [x, y] = polar(radius, i * golden)
-      if (i === day - 1) return dot(x, y, 16, accent(c))
+      if (i === day - 1) return dot(x, y, 16, ink)
       const past = i < day
       const angle = round((i * golden * 360) / tau + 30)
       return `<ellipse cx="${x}" cy="${y}" rx="${past ? 9.3 : 7}" ry="${past ? 14.2 : 10.6}" transform="rotate(${angle} ${x} ${y})" fill="${past ? c.done : c.future}"/>`
@@ -113,7 +120,8 @@ const bloom: Study = (date, c) => {
   )
 }
 
-const tide: Study = (date, c) => {
+const tide: Study = (date, c, shared) => {
+  const ink = shared ? orbitAccent(c) : c.now
   const { day, total, percent } = yearProgress(date)
   const level = round(400 - (800 * day) / total)
   const phase = (day * tau) / 28
@@ -136,7 +144,7 @@ const tide: Study = (date, c) => {
   const scale = series(21, (i) =>
     line([403, i * 40 - 400], [i % 5 ? 417 : 433, i * 40 - 400], c.done, i % 5 ? 2 : 5),
   )
-  const sky = dot(117, -205, 94, c.now) + birds
+  const sky = dot(117, -205, 94, ink) + birds
   return group(
     -20,
     480,
@@ -144,12 +152,13 @@ const tide: Study = (date, c) => {
     <g clip-path="url(#sea)">${sky}<rect x="-405" y="${level}" width="810" height="810" fill="${c.bg}"/>${waves}</g>` +
       ring(401, c.done, 4) +
       scale +
-      path(`M398 ${level}l49 -17v34Z`, c.now) +
-      lettering(percent + '%', 17, 480, 55, c.done),
+      path(`M398 ${level}l49 -17v34Z`, ink) +
+      (shared ? '' : lettering(percent + '%', 17, 480, 55, c.done)),
   )
 }
 
-const summit: Study = (date, c) => {
+const summit: Study = (date, c, shared) => {
+  const ink = shared ? orbitAccent(c) : c.now
   const { day, total, percent } = yearProgress(date)
   // Switchbacks are traversed by path length, so the marker always advances.
   const route: Point[] = [
@@ -199,7 +208,7 @@ const summit: Study = (date, c) => {
     return dot(a, b, 9, c.bg) + dot(a, b, 5, c.done)
   })
   return (
-    dot(-221, 235, 83, c.now) +
+    dot(-221, 235, 83, ink) +
     path(mountain, c.future) +
     path(crags, c.done) +
     path(shadow, c.done) +
@@ -207,14 +216,14 @@ const summit: Study = (date, c) => {
     path(mountain, c.done, 4) +
     `<clipPath id="slope"><path d="${mountain}"/></clipPath><g clip-path="url(#slope)" opacity=".5">${contour}</g>` +
     line([78, 208], [78, 119], c.done, 6) +
-    path('M81 119l89 22 -89 26Z', c.now) +
+    path('M81 119l89 22 -89 26Z', ink) +
     `<g stroke-linejoin="round">${path(track, c.bg, 17)}<path d="${track}" fill="none" stroke="${c.done}" stroke-width="5" stroke-dasharray="10 8"/>
-    <path d="${track}" fill="none" stroke="${c.now}" stroke-width="10" stroke-dasharray="${(distance * day) / total} ${distance}"/></g>` +
+    <path d="${track}" fill="none" stroke="${ink}" stroke-width="10" stroke-dasharray="${(distance * day) / total} ${distance}"/></g>` +
     camps +
     dot(x, y, 28, c.bg) +
-    dot(x, y, 22, c.now) +
+    dot(x, y, 22, ink) +
     dot(x, y, 8, c.bg) +
-    lettering(percent + '%', 0, 962, 58, c.done)
+    (shared ? '' : lettering(percent + '%', 0, 962, 58, c.done))
   )
 }
 
@@ -247,7 +256,8 @@ function glassGeometry() {
   return { wall, lower: cells.slice().sort(order(0.43)), upper: cells.sort(order(0.18)).reverse() }
 }
 const glassShape = glassGeometry()
-const glass: Study = (date, c) => {
+const glass: Study = (date, c, shared) => {
+  const ink = shared ? orbitAccent(c) : accent(c)
   const { day, left } = yearProgress(date)
   const { wall, lower, upper } = glassShape
   const edge = path(wall, c.done, 3.6)
@@ -266,7 +276,7 @@ const glass: Study = (date, c) => {
       `<g transform="scale(1 -1)">${chamber}</g>` +
       grains(upper, left, -1, c.future) +
       grains(lower, day - 1, 1, c.done) +
-      dot(0, 0, 9, accent(c)),
+      dot(0, 0, 9, ink),
   )
 }
 

@@ -8,7 +8,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { themes } from '../../lib/themes'
 import { dialGlyph } from '../../lib/font'
 import { studies } from './art'
-import { mix } from './mix'
+import { catalog, groups } from './catalog'
 import { objects } from './objects'
 import { collection } from './collection'
 
@@ -68,7 +68,7 @@ async function generate() {
   for (const [entry, title, designs] of [
     ['four', 'Four studies', collection],
     ['eight', 'Eight new studies', objects],
-    ['compare', 'Eight studies and four favorites', mix],
+    ['compare', 'All calendar designs', catalog],
   ] as const) {
     const newScreens = designs
       .map(
@@ -77,9 +77,23 @@ async function generate() {
     <figcaption><h2>${name}</h2><p>${description}</p></figcaption></figure>`,
       )
       .join('')
+    const all = designs === catalog
+    const filters = all
+      ? `<select id="group" aria-label="Filter designs"><option value="">All ${catalog.length} designs</option>${Object.entries(
+          groups,
+        )
+          .map(([name, list]) => `<option value="${name}">${name} (${list.length})</option>`)
+          .join('')}</select>
+    <label>Birthdate<input id="birth" type="date" min="0001-01-01" max="2027-12-31"></label>`
+      : ''
     const viewer = template
+      .replace('FILTERS', filters)
+      .replace(
+        'PALETTES',
+        `<option value="mix" ${all ? '' : 'selected'}>Paper + Midnight</option>` +
+          (all ? options : options.replace(' selected', '')),
+      )
       .replace('TITLE', title)
-      .replace('OPTIONS', options.replace(' selected', ''))
       .replace('SCREENS', newScreens)
       .replace('LOGIC', () => script(entry))
     writeFileSync('docs/' + entry + '.html', viewer)

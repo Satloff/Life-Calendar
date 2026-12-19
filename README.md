@@ -12,13 +12,17 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 **Orbit is done for now.** The design is frozen at `fd7a871`. Physical iPhone testing and deployment are separate release steps.
 
-[Compare eight new studies with four favorites](docs/compare.html). Preview [Vinyl, Labyrinth, Gondola and Library](docs/compare-1.png), [Radio, Arcade, Candle and Zipper](docs/compare-2.png) and [Switchback, Portico, Cassette and Matches](docs/favorites.png).
+[Compare all 30 designs](docs/compare.html). The first row shows [Days, Months, Life and Orbit](docs/calendars.png). The next row keeps the four favorites together. Use the filter to return to the [original studies](docs/originals.png) or see the five calendars together. Paper is the default palette. Enter a birthdate to personalize Life and the daily notes. With no birthdate, Life uses January 1, 1990 as a sample.
+
+The comparison uses the existing calendar grids with a shared typeface, centered progress and illustrated daily notes. Orbit uses the same drawing and special occasions as the Shortcut. These previews do not change existing iPhone setups.
+
+Preview [Vinyl, Labyrinth, Gondola and Library](docs/compare-1.png), [Radio, Arcade, Candle and Zipper](docs/compare-2.png) and [Switchback, Portico, Cassette and Matches](docs/favorites.png).
 
 [Explore the earlier eight studies](docs/eight.html). See [Cassette, Portico, Cairn and Matches](docs/eight-1.png) or [Flight, Signal, Grove and Meter](docs/eight-2.png).
 
 [Compare the previous four studies](docs/four.html) or see [Switchback, Ridgeline, Folio and Phase](docs/four.png).
 
-All three galleries work offline. Drag the slider through 2027, change the palette or toggle daily notes. Select a phone to enlarge it and save a 1206 × 2622 PNG for that date. These studies have no Shortcut endpoints.
+All three comparison galleries work offline. Drag the slider through 2027, change the palette or toggle daily notes. Select a phone to enlarge it and save a 1206 × 2622 PNG for that date. Only the five calendars listed below have Shortcut endpoints.
 
 ## iPhone setup
 

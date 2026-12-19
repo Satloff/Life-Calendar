@@ -1,4 +1,4 @@
-import { mix } from './mix'
+import { catalog, groups } from './catalog'
 import { mount } from './viewer'
 
-mount(mix)
+mount(catalog, groups)

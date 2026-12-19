@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { runInNewContext } from 'node:vm'
+import { parseDate } from '../lib/calendar'
+import { compose } from '../lib/composition'
+import { orbit } from '../lib/orbit'
+import { themes } from '../lib/themes'
+import { catalog, groups } from '../scripts/studies/catalog'
+import { render } from '../scripts/studies/study'
+
+const page = readFileSync('docs/compare.html', 'utf8')
+
+test('Every layout has one phone and belongs to one filter', () => {
+  const names = catalog.map((item) => item.name)
+  assert.deepEqual(names.slice(0, 4), ['Days', 'Months', 'Life', 'Orbit'])
+  assert.deepEqual(
+    groups.Favorites.map((item) => item.name),
+    ['Switchback', 'Portico', 'Cassette', 'Matches'],
+  )
+  assert.equal(new Set(names).size, names.length)
+  assert.deepEqual(
+    Object.values(groups)
+      .flat()
+      .map((item) => item.name)
+      .sort(),
+    [...names].sort(),
+  )
+  assert.deepEqual(
+    Array.from(page.matchAll(/<h2>([^<]+)<\/h2>/g), (match) => match[1]),
+    names,
+  )
+})
+
+test('The offline comparison follows the selected day, birthday and filter, including after zoom', () => {
+  const slider = { value: '201', max: '365', setAttribute() {}, oninput() {} }
+  const group = { value: '', onchange() {} }
+  const notes = { checked: true, onchange() {} }
+  const birth = { value: '', onchange() {} }
+  const back = { onclick() {} }
+  const figures = catalog.map(() => {
+    const img = { src: '' }
+    const button = {
+      style: {},
+      onclick() {},
+      setAttribute() {},
+      querySelector: (name: string) => (name === 'img' ? img : {}),
+    }
+    return { hidden: false, button, img, querySelector: (name: string) => (name === 'button' ? button : {}) }
+  })
+  const fields: Record<string, unknown> = {
+    '#day': slider,
+    '#group': group,
+    '#birth': birth,
+    '#theme': { value: 'paper' },
+    '#notes': notes,
+    '#all': back,
+    section: { querySelectorAll: () => figures, classList: { toggle() {} } },
+  }
+  const script = page.match(/<script>([\s\S]+)<\/script>/)?.[1]
+  assert.ok(script)
+  runInNewContext(script, {
+    window: { scrollY: 0, scrollTo() {} },
+    document: { querySelector: (name: string) => fields[name] ?? {}, addEventListener() {} },
+  })
+  const svg = (i: number) => decodeURIComponent(figures[i].img.src.split(',')[1])
+  const visible = () => catalog.filter((_, i) => !figures[i].hidden)
+  const date = parseDate('2027-07-20')!
+  const paper = themes.paper
+  const full = (art: string) => compose(1206, 2622, art, paper.bg)
+  catalog.forEach((item, i) => {
+    assert.ok(svg(i) === full(render(item, date, paper)), item.name)
+  })
+  birth.value = '2000-02-29'
+  birth.onchange()
+  slider.value = '59'
+  slider.oninput()
+  const birthday = parseDate('2027-02-28')!
+  assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), true)))
+  assert.match(svg(3), /data-celebration="birthday"/)
+  assert.ok(svg(2) === full(render(catalog[2], birthday, paper, true, parseDate(birth.value))))
+  group.value = 'Favorites'
+  group.onchange()
+  assert.deepEqual(visible(), groups.Favorites)
+  figures[4].button.onclick()
+  assert.equal(visible().length, 1)
+  notes.checked = false
+  notes.onchange()
+  back.onclick()
+  assert.deepEqual(visible(), groups.Favorites)
+  assert.doesNotMatch(svg(5), /data-caption/)
+  group.value = ''
+  group.onchange()
+  assert.equal(visible().length, catalog.length)
+  assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), false)))
+})

@@ -1,9 +1,11 @@
-import { calendarDate } from '../../lib/calendar'
+import { calendarDate, parseDate } from '../../lib/calendar'
 import { compose } from '../../lib/composition'
 import { themes, type ThemeName } from '../../lib/themes'
 import { render, studyPalette, type Study } from './study'
 
-export function mount(collection: Study[]) {
+export function mount(collection: Study[], groups: Record<string, Study[]> = {}) {
+  const filter = document.querySelector<HTMLSelectElement>('#group')
+  const birth = document.querySelector<HTMLInputElement>('#birth')
   const slider = document.querySelector<HTMLInputElement>('#day')!
   const picker = document.querySelector<HTMLSelectElement>('#theme')!
   const notes = document.querySelector<HTMLInputElement>('#notes')!
@@ -27,7 +29,25 @@ export function mount(collection: Study[]) {
     height = 2622
   let focused: number | null = null
 
+  // Only redraw nearby phones when the slider moves. Life alone has over 4,600 cells.
+  const visible = new Set<Element>()
+  const observer =
+    typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) visible.add(entry.target)
+              else visible.delete(entry.target)
+            }
+            draw()
+          },
+          { rootMargin: '320px 0px' },
+        )
+  figures.forEach((figure) => observer?.observe(figure))
   function draw() {
+    const dob = parseDate(birth?.value ?? null)
+    const birthdate = dob && dob.getUTCFullYear() <= 2027 ? dob : null
     const day = Number(slider.value)
     const date = calendarDate(2027, 1, day)
     const when = clock.format(date)
@@ -38,10 +58,20 @@ export function mount(collection: Study[]) {
     status.textContent =
       focused === null ? hint : 'The PNG includes only the wallpaper, without the clock and controls.'
     figures.forEach((figure, i) => {
-      if (figure.hidden) return
+      if (figure.hidden || (observer && focused === null && !visible.has(figure))) return
       const theme = picker.value === 'mix' ? studyPalette(i) : themes[picker.value as ThemeName]
-      const svg = compose(width, height, render(collection[i], date, theme, notes.checked), theme.bg)
+      const svg = compose(
+        width,
+        height,
+        render(collection[i], date, theme, notes.checked, birthdate),
+        theme.bg,
+      )
       const screen = figure.querySelector('button')!
+      if (collection[i].name === 'Life') {
+        figure.querySelector('p')!.textContent = birthdate
+          ? 'One week per square. Each row is a year, grouped into decades.'
+          : collection[i].description
+      }
       screen.style.color = theme.done
       screen.setAttribute(
         'aria-label',
@@ -57,7 +87,10 @@ export function mount(collection: Study[]) {
     if (focused === null) overviewY = window.scrollY
     focused = index
     section.classList.toggle('focused', index !== null)
-    figures.forEach((figure, i) => (figure.hidden = index !== null && index !== i))
+    const group = filter?.value ? groups[filter.value] : collection
+    figures.forEach(
+      (figure, i) => (figure.hidden = index !== null ? index !== i : !group.includes(collection[i])),
+    )
     footer.hidden = index === null
     draw()
     window.scrollTo(0, index === null ? overviewY : 0)
@@ -65,6 +98,12 @@ export function mount(collection: Study[]) {
   figures.forEach(
     (figure, i) => (figure.querySelector('button')!.onclick = () => focusOn(focused === null ? i : null)),
   )
+  if (filter)
+    filter.onchange = () => {
+      focusOn(null)
+      window.scrollTo(0, 0)
+    }
+  if (birth) birth.onchange = draw
   back.onclick = () => focusOn(null)
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && focused !== null) focusOn(null)
@@ -96,5 +135,6 @@ export function mount(collection: Study[]) {
       status.textContent = 'Could not save the PNG. Open this file in a browser and try again.'
     }
   }
-  draw()
+  if (filter?.value) focusOn(null)
+  else draw()
 }

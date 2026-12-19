@@ -225,13 +225,13 @@ function zipper({ day, total, color: c, accent }: Position) {
   )
 }
 
-const favorites = ['Switchback', 'Portico', 'Cassette', 'Matches'].map((name) => {
+export const favorites = ['Switchback', 'Portico', 'Cassette', 'Matches'].map((name) => {
   const study = [...collection, ...objects].find((item) => item.name === name)
   if (!study) throw new Error('Missing calendar study ' + name)
   return study
 })
 
-export const mix: Study[] = [
+export const latest: Study[] = [
   { name: 'Vinyl', description: 'The needle moves inward, playing one groove each month.', draw: vinyl },
   {
     name: 'Labyrinth',
@@ -268,5 +268,4 @@ export const mix: Study[] = [
     description: 'The slider pulls the two sides together from January at the bottom to December at the top.',
     draw: zipper,
   },
-  ...favorites,
 ]

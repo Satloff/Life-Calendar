@@ -2,8 +2,10 @@ import type { Theme } from './themes'
 import { grid, lifeRows } from './grid'
 import { lettering } from './font'
 
+type Ink = Record<keyof Theme, string>
+
 // Bundle like-colored cells into paths so even the Life view has just a few layers.
-function field(current: number, special: number, colors: Theme) {
+function field(current: number, special: number, colors: Ink) {
   const paths = { done: '', future: '', now: '', special: '' }
   let center = ''
   function mark(index: number, x: number, y: number, size: number, round = false, stretch = 1) {
@@ -35,7 +37,7 @@ function field(current: number, special: number, colors: Theme) {
   return { mark, render }
 }
 
-export function dayGrid(total: number, current: number, special: number, colors: Theme) {
+export function dayGrid(total: number, current: number, special: number, colors: Ink) {
   const dots = field(current, special, colors)
   for (let i = 0; i < total; i++) {
     dots.mark(i, -357 + (i % 18) * 42, 156 + Math.floor(i / 18) * 41, 26)
@@ -43,7 +45,7 @@ export function dayGrid(total: number, current: number, special: number, colors:
   return dots.render()
 }
 
-export function monthGrid(year: number, current: number, special: number, colors: Theme) {
+export function monthGrid(year: number, current: number, special: number, colors: Ink, text = lettering) {
   const dots = field(current, special, colors)
   let labels = ''
   grid('months', year).panels.forEach(({ first, count, label, offset }, m) => {
@@ -51,7 +53,7 @@ export function monthGrid(year: number, current: number, special: number, colors
     const y = 146 + Math.floor(m / 3) * 226
     const active = current >= first && current < first + count
     if (active) labels += `<rect x="${x - 11}" y="${y - 7}" width="90" height="39" fill="${colors.now}"/>`
-    labels += lettering(label, x + 34, y + 24, 34, active ? colors.bg : colors.done)
+    labels += text(label, x + 34, y + 24, 34, active ? colors.bg : colors.done)
     for (let i = 0; i < count; i++) {
       const slot = offset + i
       dots.mark(first + i, x + (slot % 7) * 30, y + 55 + Math.floor(slot / 7) * 25, 17, true)
@@ -60,16 +62,16 @@ export function monthGrid(year: number, current: number, special: number, colors
   return labels + dots.render()
 }
 
-export function quarterGrid(year: number, current: number, special: number, colors: Theme) {
+export function quarterGrid(year: number, current: number, special: number, colors: Ink, text = lettering) {
   const dots = field(current, special, colors)
   let labels = ''
   grid('quarters', year).panels.forEach(({ first, count, label, offset }, q) => {
     const y = 150 + q * 231
     const active = current >= first && current < first + count
     const ink = active ? colors.now : colors.done
-    labels += lettering(label, -374, y + 78, 76, ink, 'left')
+    labels += text(label, -374, y + 78, 76, ink, 'left')
     const completed = Math.min(count, Math.max(0, current - first + 1))
-    labels += lettering(Math.floor((completed * 100) / count) + '%', -370, y + 130, 37, ink, 'left')
+    labels += text(Math.floor((completed * 100) / count) + '%', -370, y + 130, 37, ink, 'left')
     for (let i = 0; i < count; i++) {
       const slot = offset + i
       const x = -215 + Math.floor(slot / 7) * 44
@@ -80,13 +82,13 @@ export function quarterGrid(year: number, current: number, special: number, colo
   return labels + dots.render()
 }
 
-export function weekGrid(birth: Date, current: number, colors: Theme) {
+export function weekGrid(birth: Date, current: number, colors: Ink, text = lettering) {
   const dots = field(current, -1, colors)
   let labels = ''
   for (const { age, first, count } of lifeRows(birth)) {
     const y = 149 + age * 8 + Math.floor(age / 10) * 18
     if (age % 10 === 0) {
-      labels += lettering(String(age).padStart(2, '0'), -374, y + 23, 32, colors.done, 'left')
+      labels += text(String(age).padStart(2, '0'), -374, y + 23, 32, colors.done, 'left')
     }
     const active = current >= first && current < first + count
     if (active) labels += `<path d="M-326 ${y - 11}l16 11-16 11z" fill="${colors.now}"/>`
