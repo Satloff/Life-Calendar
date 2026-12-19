@@ -4,7 +4,6 @@ import { repeat } from './study'
 // All objects live in the same 300-unit front elevation as the case. The
 // #patina reference reuses its embedded grain so the props print at any size.
 const materials = `<defs>
-  <radialGradient id="contact"><stop stop-color="#121b21" stop-opacity=".74"/><stop offset="1" stop-color="#172735" stop-opacity="0"/></radialGradient>
   <linearGradient id="glaze">
     <stop stop-color="#b9af95"/><stop offset=".07" stop-color="#e0d9c1"/><stop offset=".19" stop-color="#fff8e4"/>
     <stop offset=".43" stop-color="#f1e9d3"/><stop offset=".7" stop-color="#d7ceba"/><stop offset=".92" stop-color="#988e7b"/><stop offset="1" stop-color="#b9b09d"/>

@@ -8,6 +8,7 @@ import { compose } from '../lib/composition'
 import { phones } from '../lib/shortcut'
 import { screenEvent } from '../scripts/studies/crt'
 import { desktopBlue, editions, macintosh } from '../scripts/studies/macintosh'
+import { cropSquare } from '../scripts/studies/photo'
 import { occasions } from '../scripts/studies/occasions'
 
 function svg(
@@ -30,6 +31,7 @@ test('Both CRTs advance across common and leap years and start pristine each Jan
         // The embedded JPEG can contain the letters NaN in valid base64.
         const output = svg(date, worn).replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, '')
         assert.ok(output.includes(i + ' of ' + total + ' days in ' + year))
+        assert.equal(output.match(/aria-label="Pink rubber duck"/g)?.length, 1)
         const progress = output.match(/x="-86" y="189" width="([^"]+)"/)
         assert.ok(progress)
         assert.equal(Number(progress[1]), (172 * i) / total)
@@ -118,7 +120,7 @@ test('Special dates stay legible inside the computer and birthdays take priority
   }
 })
 
-test('Standalone computer preview plays, scrubs and jumps to birthdays and holidays', () => {
+function openGallery(controls: Record<string, unknown> = {}, globals: Record<string, unknown> = {}) {
   const html = readFileSync('docs/computers.html', 'utf8')
   const script = html.match(/<script>([\s\S]+)<\/script>/)![1]
   const day = { value: '', setAttribute() {}, oninput() {} }
@@ -130,6 +132,7 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
   const details = { checked: true, onchange() {} }
   const note = { value: 'rotate', onchange() {} }
   const fields: Record<string, unknown> = {
+    ...controls,
     '#day': day,
     '#occasion': jump,
     '#birth': birth,
@@ -146,6 +149,7 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
     querySelector: (selector: string) => (selector === 'img' ? img : { style: {} }),
   }))
   runInNewContext(script, {
+    ...globals,
     document: { querySelector: (s: string) => fields[s] ?? {}, querySelectorAll: () => figures },
     window: {
       setTimeout(fn: () => void) {
@@ -156,6 +160,11 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
     },
   })
   const image = (index: number) => decodeURIComponent(images[index].src.split(',')[1])
+  return { day, jump, calendar, play, count, details, note, image, tick: () => tick() }
+}
+
+test('Standalone computer preview plays, scrubs and jumps to birthdays and holidays', () => {
+  const { day, jump, calendar, play, count, details, note, image, tick } = openGallery()
   assert.ok(image(0) === svg(parseDate(calendar.value)!, false))
   assert.ok(image(1) === svg(parseDate(calendar.value)!, true))
   for (const selection of ['great', 'love', 'doodles', 'off']) {
@@ -201,4 +210,136 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
   count.checked = true
   count.onchange()
   assert.match(image(1), /38 days left in 2028/)
+})
+
+test('Square crops stay inside portrait and landscape photos at every edge', () => {
+  assert.deepEqual(cropSquare(400, 800, 1), { left: 0, top: 200, side: 400 })
+  assert.deepEqual(cropSquare(800, 400, 1), { left: 200, top: 0, side: 400 })
+  assert.deepEqual(cropSquare(800, 400, 2, -200, 550), { left: 0, top: 200, side: 200 })
+  assert.deepEqual(cropSquare(400, 800, 4, 600, -100), { left: 300, top: 0, side: 100 })
+})
+
+test('Both wallpapers keep the cropped photo through date changes until removed', async () => {
+  const jpeg =
+    'data:image/jpeg;base64,' +
+    (
+      await sharp({
+        create: { width: 32, height: 32, channels: 3, background: '#00fa91' },
+      })
+        .jpeg()
+        .toBuffer()
+    ).toString('base64')
+  const file = { files: [{ name: 'test-image.jpg', type: 'image/jpeg' }], async onchange() {} }
+  const frame = {
+    showModal() {},
+    close() {
+      this.onclose()
+    },
+    onclose() {},
+  }
+  const zoom = { value: '1', oninput() {} }
+  const use = { onclick() {} },
+    remove = { onclick() {} },
+    recrop = { onclick() {} },
+    cancel = { onclick() {} }
+  let region: number[] = []
+  const crop = {
+    width: 448,
+    height: 448,
+    clientWidth: 224,
+    clientHeight: 224,
+    focus() {},
+    setPointerCapture() {},
+    onpointerdown(_event: unknown) {},
+    onpointermove(_event: unknown) {},
+    getContext: () => ({
+      fillRect() {},
+      clearRect() {},
+      drawImage(_image: unknown, ...args: number[]) {
+        region = args.slice(0, 4)
+      },
+    }),
+    toDataURL(type: string) {
+      assert.equal(type, 'image/jpeg')
+      return jpeg
+    },
+  }
+  let released = false
+  const { image, day } = openGallery(
+    {
+      '#photo': file,
+      '#frame': frame,
+      '#crop': crop,
+      '#zoom': zoom,
+      '#use': use,
+      '#remove': remove,
+      '#recrop': recrop,
+      '#cancel': cancel,
+    },
+    {
+      Image: class {
+        naturalWidth = 800
+        naturalHeight = 400
+        async decode() {}
+      },
+      URL: {
+        createObjectURL: () => 'blob:local',
+        revokeObjectURL() {
+          released = true
+        },
+      },
+    },
+  )
+  await file.onchange()
+  assert.ok(released)
+  assert.deepEqual(region, [200, 0, 400, 400])
+  zoom.value = '2'
+  zoom.oninput()
+  crop.onpointerdown({ isPrimary: true, pointerId: 1, clientX: 112, clientY: 112 })
+  crop.onpointermove({ pointerId: 1, clientX: 168, clientY: 56 })
+  assert.deepEqual(region, [250, 150, 200, 200])
+  use.onclick()
+  recrop.onclick()
+  assert.deepEqual(region, [250, 150, 200, 200])
+  zoom.value = '1'
+  zoom.oninput()
+  cancel.onclick()
+  recrop.onclick()
+  assert.deepEqual(region, [250, 150, 200, 200])
+  cancel.onclick()
+  day.value = '360'
+  day.oninput()
+  for (const i of [0, 1]) {
+    const art = image(i)
+    assert.ok(art.includes(jpeg) && !art.includes('test-image.jpg'))
+    // Sample the center of the print in the default 1206 × 2622 wallpaper.
+    const pixel = await sharp(Buffer.from(art))
+      .extract({ left: 910, top: 1270, width: 4, height: 4 })
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+    assert.ok(pixel[0] < 30 && pixel[1] > 220 && pixel[2] > 110, String(pixel.subarray(0, 3).toJSON().data))
+  }
+  remove.onclick()
+  for (const i of [0, 1]) assert.ok(!image(i).includes('Instant photo') && !image(i).includes(jpeg))
+  remove.onclick()
+  for (const i of [0, 1]) assert.ok(image(i).includes('id="evening"') && !image(i).includes(jpeg))
+})
+
+test('The contact shadow follows the lower edge even when desk accessories are hidden', async () => {
+  const date = parseDate('2027-12-30')!
+  for (const edition of editions) {
+    const art = macintosh(date, null, edition, false, false, 'off', 'off')
+    const wallpaper = compose(1206, 2622, art, desktopBlue)
+    // Sample a vertical strip below the base or the fallen panel, away from the corners.
+    const strip = edition === 'Classic' ? { left: 603, top: 1650 } : { left: 645, top: 1760 }
+    const pixels = await sharp(Buffer.from(wallpaper))
+      .extract({ ...strip, width: 1, height: 40 })
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+    const blue = (row: number) => pixels[row * 3 + 2]
+    assert.ok(blue(0) < blue(9) && blue(9) < blue(39), edition)
+    assert.equal('#' + pixels.subarray(-3).toString('hex'), desktopBlue)
+  }
 })

@@ -14,7 +14,9 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 [Try Classic and Wear](docs/computers.html) in a separate offline gallery. Both computers show the date, year progress and special greetings on the CRT. Press **Play** to watch Wear fall apart and reboot on January 1. Choose **Birthday** to try the sample birthdate (August 12, 1992) or enter your own. The clock and controls stay out of saved PNGs. [Compare the screens](docs/computers.png) or [watch the time lapse](docs/Wear.mp4).
 
-Both computers have a handwritten sticky note. It alternates every two weeks and reads “I love you” on birthdays and Valentine’s Day. Choose **Sticky note** to keep one message, switch to monthly doodles or remove it. **Desk details on Wear** adds a mug that refills on Mondays and a pencil that gets shorter over the year. On birthdays a cupcake takes the mug’s place. Turn both options off for the original wallpapers.
+A tiny pink rubber duck sits on top of both computers. Under **Polaroid**, click **Choose photo**, drag and zoom to frame it, then click **Use photo**. Both previews and saved PNGs include the crop. Your photo stays on your device and clears when you reload the gallery.
+
+The handwritten sticky note alternates every two weeks and reads “I love you” on birthdays and Valentine’s Day. Choose **Sticky note** to keep one message, switch to monthly doodles or remove it. **Desk details on Wear** adds a mug that refills on Mondays and a pencil that gets shorter over the year. On birthdays a cupcake takes the mug’s place.
 
 [Open the core gallery](docs/compare.html). The shortlist is closed at ten designs. It combines [Days, Months, Life, Orbit and Quarters](docs/calendars.png) with [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png). Choose **All 31 designs** to revisit the other studies, including the [originals](docs/originals.png) and the horizontal quarter layout under **Bands**.
 

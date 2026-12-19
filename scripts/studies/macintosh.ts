@@ -1,3 +1,4 @@
+import { instantPrint, type Print } from './instant-print'
 import { desk, type Stationery } from './desk'
 import { material } from './wear-map'
 import { progressLine, yearSummary } from '../../lib/year-view'
@@ -12,6 +13,7 @@ export type Edition = (typeof editions)[number]
 const display =
   'M-110 31Q0 21 110 31Q118 32 118 41Q124 118 118 206Q117 215 108 216Q0 224 -108 216Q-118 215 -118 206Q-124 116 -118 41Q-118 32 -110 31Z'
 const definitions = `<defs>
+  <radialGradient id="contact"><stop stop-color="#121b21" stop-opacity=".74"/><stop offset="1" stop-color="#172735" stop-opacity="0"/></radialGradient>
   <linearGradient id="ivory" x1="0" y1="0" x2=".9" y2="1">
     <stop stop-color="#e4daba"/><stop offset=".6" stop-color="#dbd0ab"/><stop offset="1" stop-color="#d1c29c"/>
   </linearGradient>
@@ -164,10 +166,53 @@ function abrasion(t: number) {
   </g>`
 }
 
+// Anchor the feet to the top edge, just inside the corner that chips away on Wear.
+const duck = `<g aria-label="Pink rubber duck" transform="translate(88 0)">
+  <defs>
+    <radialGradient id="duckHead" cx=".34" cy=".24" r=".78">
+      <stop stop-color="#ffc4da"/><stop offset=".62" stop-color="#ff86af"/><stop offset="1" stop-color="#db4f83"/>
+    </radialGradient>
+    <linearGradient id="duckBody" x2=".14" y2="1">
+      <stop stop-color="#ffaccb"/><stop offset=".48" stop-color="#ff87b1"/><stop offset=".88" stop-color="#e05785"/><stop offset="1" stop-color="#a93662"/>
+    </linearGradient>
+    <radialGradient id="duckShadow">
+      <stop stop-color="#463022" stop-opacity=".65"/><stop offset="1" stop-color="#463022" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="2" cy="1" rx="24" ry="2.6" fill="url(#duckShadow)"/>
+  <path d="M-16 -17C-21 -12 -18 -3 -11 -.5Q0 1 11 -.5C18 -2 23 -10 22 -20Q22 -23 20 -21C12 -15 9 -20 3 -20Z" fill="url(#duckBody)"/>
+  <path d="M-5 -13C0 -20 9 -12 16 -16C13 -5 0 -3 -5 -9Z" fill="#c94877"/>
+  <path d="M-5 -13C1 -21 10 -13 16 -17C13 -7 1 -5 -4 -10Z" fill="url(#duckHead)"/>
+  <circle cx="-8" cy="-26" r="12" fill="url(#duckHead)"/>
+  <path d="M-16 -32Q-13 -36 -9 -36" stroke="#ffebf1" stroke-linecap="round" stroke-width="1.8" fill="none"/>
+  <circle cx="-13" cy="-27" r="2.35" fill="#291a28"/><circle cx="-13.7" cy="-27.8" r=".74" fill="#fff"/>
+  <path d="M-19 -24Q-23 -22 -26 -23Q-29 -22 -25 -19Q-19 -14 -15 -21Z" fill="#d85a27"/>
+  <path d="M-19 -25Q-21 -22 -26 -24C-30 -22 -24 -18 -15 -21Z" fill="#ffb539"/>
+</g>`
+
+// The chassis stays on the desk when the lower panel comes loose.
+const caseShadow = `<g fill="url(#contact)">
+  <ellipse cx="17" cy="380" rx="202" ry="22" opacity=".54"/>
+  <ellipse cx="8" cy="378" rx="171" ry="10" opacity=".68"/>
+</g>`
+const panelShadow = `<g fill="url(#contact)">
+  <ellipse cx="6" cy="384" rx="173" ry="9" opacity=".72"/>
+  <ellipse cx="1" cy="382" rx="162" ry="4"/>
+</g>`
+
 function computer(date: Date, birth: Date | null, t: number, props: string) {
   const displayContents = screen(date, birth, t) + `<path fill="url(#scan)" d="${display}"/>`
   if (!t)
-    return board + panel + shell + `<g transform="translate(-120 313)">${badge}</g>` + displayContents + props
+    return (
+      caseShadow +
+      panelShadow +
+      board +
+      panel +
+      shell +
+      `<g transform="translate(-120 313)">${badge}</g>` +
+      displayContents +
+      props
+    )
   const split = phase(t, 0.72, 1)
   const sag = phase(t, 0.52, 0.72) * 2 + split * 19
   const aging = Math.min(1, 1.16 * t ** 0.86)
@@ -184,6 +229,8 @@ function computer(date: Date, birth: Date | null, t: number, props: string) {
       <clipPath id="foot"><rect x="-149" y="348" width="298" height="34"/></clipPath>
       ${split ? `<clipPath id="case"><path d="${shard}"/></clipPath>` : ''}
     </defs>
+    ${caseShadow}
+    <g transform="${drop}">${panelShadow}</g>
     ${sag ? chassis : ''}
     <g transform="${drop}">
       <path fill="#413d32" d="M-149 348h298v34h-298Z"/>
@@ -214,10 +261,11 @@ export function macintosh(
   count = false,
   details = true,
   choice: Stationery = 'rotate',
+  photo: Print = 'sample',
 ) {
   const { day, total, year, left } = yearProgress(date)
   const t = edition === 'Wear' ? (day - 1) / (total - 1) : 0
   const props = desk(date, birth, t, details && edition === 'Wear', choice)
-  const body = `<g transform="translate(0 489) scale(1.48) translate(0 -191)">${definitions}${computer(date, birth, t, props)}</g>`
+  const body = `<g transform="translate(0 489) scale(1.48) translate(0 -191)">${definitions}${computer(date, birth, t, props)}${duck}${instantPrint(photo)}</g>`
   return count ? { body, footer: progressLine(yearSummary(year, left), themes.midnight) } : body
 }

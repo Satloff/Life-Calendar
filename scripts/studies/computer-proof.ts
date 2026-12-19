@@ -19,14 +19,14 @@ async function proof() {
   const pair = await Promise.all(
     (['Classic', 'Wear'] as const).map(async (mode, i) => ({
       input: await sharp('docs/' + mode + '.png')
-        .extract({ left: i ? 98 : 188, top: 873, width: 830, height: 1010 })
+        .extract({ left: 123, top: 840, width: 960, height: 1070 })
         .png()
         .toBuffer(),
-      left: i * 834,
+      left: i * 964,
       top: 0,
     })),
   )
-  await sharp({ create: { width: 1664, height: 1010, channels: 3, background: '#edeae3' } })
+  await sharp({ create: { width: 1924, height: 1070, channels: 3, background: '#edeae3' } })
     .composite(pair)
     .png()
     .toFile('docs/Sticky-notes.png')

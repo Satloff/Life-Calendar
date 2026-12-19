@@ -1,3 +1,5 @@
+import { mountPhoto } from './photo'
+import type { Print } from './instant-print'
 import type { Stationery } from './desk'
 import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
 import { phones } from '../../lib/shortcut'
@@ -29,6 +31,7 @@ const stamp = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
 })
+let photo: Print = 'sample'
 let date = parseDate(calendar.value)!
 let timer: number | undefined
 let paused = false
@@ -61,6 +64,7 @@ function draw() {
       count.checked,
       details.checked,
       note.value as Stationery,
+      photo,
     )
     const img = figure.querySelector('img')!
     img.src =
@@ -165,3 +169,13 @@ figures.forEach((figure, i) => {
   }
 })
 draw()
+mountPhoto(
+  stop,
+  (value) => {
+    photo = value
+    draw()
+  },
+  (message) => {
+    status.textContent = message
+  },
+)
