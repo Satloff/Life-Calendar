@@ -312,13 +312,15 @@ test('Both wallpapers keep the cropped photo through date changes until removed'
   for (const i of [0, 1]) {
     const art = image(i)
     assert.ok(art.includes(jpeg) && !art.includes('test-image.jpg'))
-    // Sample the center of the print in the default 1206 × 2622 wallpaper.
-    const pixel = await sharp(Buffer.from(art))
-      .extract({ left: 278, top: 976, width: 4, height: 4 })
+    // The green photo is visible at its center, but the case covers its lower right corner.
+    const pixels = await sharp(Buffer.from(art))
+      .extract({ left: 318, top: 941, width: 65, height: 57 })
       .removeAlpha()
       .raw()
       .toBuffer()
-    assert.ok(pixel[0] < 30 && pixel[1] > 220 && pixel[2] > 110, String(pixel.subarray(0, 3).toJSON().data))
+    const isPhoto = ([r, g, b]: Buffer) => r < 30 && g > 220 && b > 110
+    assert.ok(isPhoto(pixels))
+    assert.ok(!isPhoto(pixels.subarray(-3)))
   }
   remove.onclick()
   for (const i of [0, 1]) assert.ok(!image(i).includes('Instant photo') && !image(i).includes(jpeg))

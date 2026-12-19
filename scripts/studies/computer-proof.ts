@@ -19,14 +19,14 @@ async function proof() {
   const pair = await Promise.all(
     (['Classic', 'Wear'] as const).map(async (mode, i) => ({
       input: await sharp('docs/' + mode + '.png')
-        .extract({ left: 123, top: 840, width: 960, height: 1070 })
+        .extract({ left: 123, top: 740, width: 960, height: 1170 })
         .png()
         .toBuffer(),
       left: i * 964,
       top: 0,
     })),
   )
-  await sharp({ create: { width: 1924, height: 1070, channels: 3, background: '#edeae3' } })
+  await sharp({ create: { width: 1924, height: 1170, channels: 3, background: '#edeae3' } })
     .composite(pair)
     .png()
     .toFile('docs/Sticky-notes.png')
@@ -41,7 +41,7 @@ async function proof() {
   const panels = await Promise.all(
     stages.map(async ([mode, d], i) => ({
       input: await wallpaper(date(d), mode)
-        .extract({ left: 63, top: 845, width: 1080, height: 1180 })
+        .extract({ left: 63, top: 740, width: 1080, height: 1180 })
         .resize(540)
         .png()
         .toBuffer(),
@@ -56,15 +56,15 @@ async function proof() {
   const aging = await Promise.all(
     ['02-03', '08-12', '12-30'].map(async (d, i) => ({
       input: await wallpaper(date(d), 'Wear')
-        .extract({ left: 108, top: 862, width: 930, height: 1080 })
-        .resize(496, 576)
+        .extract({ left: 108, top: 750, width: 930, height: 1140 })
+        .resize(496, 608)
         .png()
         .toBuffer(),
       left: i * 498,
       top: 0,
     })),
   )
-  await sharp({ create: { width: 1492, height: 576, channels: 3, background: '#edeae3' } })
+  await sharp({ create: { width: 1492, height: 608, channels: 3, background: '#edeae3' } })
     .composite(aging)
     .png()
     .toFile('docs/Wear-progress.png')
@@ -105,7 +105,7 @@ async function film() {
   for (let i = 1; i <= 366; i++) {
     const d = calendarDate(2027, 1, i)
     const frame = await wallpaper(d, 'Wear')
-      .extract({ left: 71, top: 796, width: 1064, height: 1216 })
+      .extract({ left: 71, top: 728, width: 1064, height: 1216 })
       .resize(840, 960)
       .removeAlpha()
       .raw()
