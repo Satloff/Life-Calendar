@@ -8,6 +8,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { themes } from '../../lib/themes'
 import { dialGlyph } from '../../lib/font'
 import { studies } from './art'
+import { mix } from './mix'
 import { objects } from './objects'
 import { collection } from './collection'
 
@@ -34,6 +35,7 @@ async function generate() {
       'scripts/studies/orbit.ts',
       'scripts/studies/four.ts',
       'scripts/studies/eight.ts',
+      'scripts/studies/compare.ts',
     ],
     outdir: 'dist',
     bundle: true,
@@ -66,6 +68,7 @@ async function generate() {
   for (const [entry, title, designs] of [
     ['four', 'Four studies', collection],
     ['eight', 'Eight new studies', objects],
+    ['compare', 'Eight studies and four favorites', mix],
   ] as const) {
     const newScreens = designs
       .map(

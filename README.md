@@ -12,11 +12,13 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 **Orbit is done for now.** The design is frozen at `fd7a871`. Physical iPhone testing and deployment are separate release steps.
 
-[Explore eight new studies](docs/eight.html). See [Cassette, Portico, Cairn and Matches](docs/eight-1.png) or [Flight, Signal, Grove and Meter](docs/eight-2.png).
+[Compare eight new studies with four favorites](docs/compare.html). Preview [Vinyl, Labyrinth, Gondola and Library](docs/compare-1.png), [Radio, Arcade, Candle and Zipper](docs/compare-2.png) and [Switchback, Portico, Cassette and Matches](docs/favorites.png).
+
+[Explore the earlier eight studies](docs/eight.html). See [Cassette, Portico, Cairn and Matches](docs/eight-1.png) or [Flight, Signal, Grove and Meter](docs/eight-2.png).
 
 [Compare the previous four studies](docs/four.html) or see [Switchback, Ridgeline, Folio and Phase](docs/four.png).
 
-Both galleries work offline. Drag the slider through 2027, change the palette or toggle daily notes. Select a phone to enlarge it and save a 1206 × 2622 PNG for that date. These studies have no Shortcut endpoints.
+All three galleries work offline. Drag the slider through 2027, change the palette or toggle daily notes. Select a phone to enlarge it and save a 1206 × 2622 PNG for that date. These studies have no Shortcut endpoints.
 
 ## iPhone setup
 

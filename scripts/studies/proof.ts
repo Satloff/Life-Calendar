@@ -9,6 +9,7 @@ import { parse } from '@shuding/opentype.js'
 import { themes } from '../../lib/themes'
 import { illustration, studies } from './art'
 import { collection } from './collection'
+import { mix } from './mix'
 import { objects } from './objects'
 import { render, studyPalette, type Study } from './study'
 import { calendarDate } from '../../lib/calendar'
@@ -56,6 +57,9 @@ function sample(i: number, column: number, recent?: Study[]) {
 }
 async function proof() {
   const boards: [string, number[], Study[]?][] = [
+    ['compare-1', [0, 1, 2, 3], mix],
+    ['compare-2', [4, 5, 6, 7], mix],
+    ['favorites', [8, 9, 10, 11], mix],
     ['eight-1', [0, 1, 2, 3], objects],
     ['eight-2', [4, 5, 6, 7], objects],
     ['four', collection.map((_, i) => i), collection],
