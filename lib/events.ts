@@ -212,7 +212,7 @@ export function holiday(date: Date, key: string) {
   if (m === 7 && nth(0, 3))
     return celebration(
       'iceCream',
-      'Sugar keeps some water from freezing.',
+      'The U.S. Navy ran an ice cream barge.',
       'icePop',
       'National Ice Cream Day',
     )

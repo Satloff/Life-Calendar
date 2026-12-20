@@ -42,7 +42,7 @@ const dates: Record<string, Note> = {
   },
   '1-19': {
     title: 'National Popcorn Day',
-    text: 'A popcorn kernel is a pressure cooker. Trapped steam expands the starch as it bursts.',
+    text: 'Popcorn jumps with a tiny leg of starch that springs out and kicks off the pan.',
     icon: 'sun',
   },
   '1-20': {
@@ -57,7 +57,7 @@ const dates: Record<string, Note> = {
   },
   '1-23': {
     title: 'National Pie Day',
-    text: 'Cold butter leaves pockets in pie dough. Steam inflates them into flaky layers.',
+    text: 'A 1598 cookbook explains how to hide live birds in a pie so they fly out at dinner.',
     icon: 'cake',
   },
   '1-24': {
@@ -108,7 +108,7 @@ const dates: Record<string, Note> = {
   },
   '2-23': {
     title: 'National Banana Bread Day',
-    text: 'Speckled bananas make sweeter bread because ripening turns their starch into sugar.',
+    text: 'Under UV light, the brown spots on ripe bananas glow blue around the edges.',
     icon: 'leaf',
   },
   '2-27': {
@@ -123,7 +123,7 @@ const dates: Record<string, Note> = {
   },
   '3-7': {
     title: 'National Cereal Day',
-    text: 'Cheerios hit shelves in 1941 as Cheerioats.',
+    text: 'Cheerios bend the surface of the milk. Nearby rings slide down the slope together.',
     icon: 'sun',
   },
   '3-10': { title: 'MAR10 Day', text: 'Mario went by Jumpman in his first arcade game.', icon: 'cube' },
@@ -165,7 +165,7 @@ const dates: Record<string, Note> = {
   '4-11': { title: 'Submarine Day', text: 'A hand crank propelled a sub called Turtle.', icon: 'wave' },
   '4-12': {
     title: 'National Grilled Cheese Day',
-    text: 'Lower heat gives the cheese time to melt before the bread burns. Toast both sides.',
+    text: 'Cheese melts especially well at a pH of 5.3 to 5.5. Gouda hits that sweet spot.',
     icon: 'sun',
   },
   '4-13': {
@@ -271,7 +271,7 @@ const dates: Record<string, Note> = {
   },
   '6-10': {
     title: 'National Iced Tea Day',
-    text: 'Hotter water extracts more caffeine and tannins. They can cloud the tea as it cools.',
+    text: 'A 2003 joke bill in Georgia would have made serving only unsweetened iced tea a crime.',
     icon: 'mug',
   },
   '6-23': {
@@ -311,12 +311,12 @@ const dates: Record<string, Note> = {
   },
   '8-3': {
     title: 'National Watermelon Day',
-    text: "A yellow patch underneath signals ripeness. A watermelon won't ripen after picking.",
+    text: 'To grow seedless watermelons, farmers plant seeded ones nearby for their pollen.',
     icon: 'wave',
   },
   '8-4': {
     title: 'National Chocolate Chip Cookie Day',
-    text: 'Ruth Wakefield chilled her dough. Cold butter melts later, so cookies spread less.',
+    text: 'Third graders got Massachusetts to adopt chocolate chip as its official state cookie.',
     icon: 'cookie',
   },
   '8-8': {
@@ -351,7 +351,7 @@ const dates: Record<string, Note> = {
   },
   '8-24': {
     title: 'National Waffle Day',
-    text: 'Steam is a better guide than the clock. When it stops, check the waffle for crispness.',
+    text: 'Nike cofounder Bill Bowerman ruined a waffle iron molding rubber soles for running shoes.',
     icon: 'cube',
   },
   '8-26': {
@@ -361,7 +361,7 @@ const dates: Record<string, Note> = {
   },
   '8-30': {
     title: 'National Slinky Day',
-    text: 'The first 400 Slinkys sold out in minutes.',
+    text: 'Drop a stretched Slinky. The bottom hangs in midair until the top catches up.',
     icon: 'wave',
   },
   '9-9': {
@@ -376,7 +376,7 @@ const dates: Record<string, Note> = {
   },
   '9-16': {
     title: 'National Guacamole Day',
-    text: 'Press wrap directly onto guacamole. Keeping oxygen off the surface slows browning.',
+    text: 'Every Hass avocado traces back to one tree grown by a California mail carrier.',
     icon: 'leaf',
   },
   '9-23': {
@@ -401,7 +401,7 @@ const dates: Record<string, Note> = {
   },
   '10-17': {
     title: 'National Pasta Day',
-    text: 'Save a splash of pasta water. Its starch helps oil and water form a sauce that clings.',
+    text: "Dry spaghetti rarely snaps cleanly in two. MIT's trick is to twist it almost a full turn.",
     icon: 'wave',
   },
   '10-20': {
@@ -456,7 +456,7 @@ const dates: Record<string, Note> = {
   },
   '12-8': {
     title: 'National Brownie Day',
-    text: 'For a thin, shiny brownie crust, dissolve the sugar in warm butter before baking.',
+    text: "Chicago's Palmer House still makes its 1893 World's Fair brownies with apricot glaze.",
     icon: 'cake',
   },
   '12-13': {

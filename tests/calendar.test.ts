@@ -230,11 +230,12 @@ test('Fun days pair a real detail with the right date and yield to personal gree
   for (const year of [2026, 2027, 2028, 2100]) {
     const cookie = year + '-08-04'
     assert.equal(dailyNote(date(cookie), null).title, 'National Chocolate Chip Cookie Day')
-    assert.match(note(cookie), /Ruth Wakefield/)
+    assert.match(note(cookie), /Third graders/)
     assert.match(note(cookie, '1990-08-04'), /birthday/)
     assert.match(note(year + '-05-15'), /National Chocolate Chip Day/)
     assert.match(note(year + '-12-04'), /National Cookie Day/)
     assert.match(note(year + '-09-29'), /coffee/)
+    assert.match(note(year + '-10-17'), /National Pasta Day.*spaghetti.*twist/)
   }
   assert.match(note('2027-02-06'), /Lunar New Year/)
   assert.match(note('2026-02-07'), /Ice Cream for Breakfast Day/)
