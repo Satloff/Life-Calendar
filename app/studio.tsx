@@ -8,9 +8,14 @@ import { collectionPath, type Design, type Settings } from '@/lib/designs/link'
 import { themes, type ThemeName } from '@/lib/themes'
 import { phones } from '@/lib/shortcut'
 import { Credit, Setup } from './setup'
-import { Previews, iso } from './previews'
+import { Previews } from './previews'
+import { Choice } from './picker'
+import { ColorPicker } from './color-picker'
+import { DatePicker, iso } from './date-picker'
 
 const palette = Object.keys(themes) as ThemeName[]
+const phoneOptions = phones.map(({ name }) => ({ id: name, name }))
+const notes = (Object.keys(stationery) as Stationery[]).map((id) => ({ id, name: stationery[id] }))
 
 function useLocalDay(initialDate: string) {
   const [local, setLocal] = useState({ today: initialDate, origin: '', tz: '' })
@@ -26,7 +31,13 @@ function useLocalDay(initialDate: string) {
   return local
 }
 
-function DeskOptions({ settings, change }: { settings: Settings; change: (s: Partial<Settings>) => void }) {
+function DeskOptions({
+  settings,
+  change,
+}: {
+  settings: Settings & { theme: ThemeName }
+  change: (s: Partial<Settings>) => void
+}) {
   const { wear, note, details, polaroid, color } = settings
   return (
     <div className="desk">
@@ -42,25 +53,16 @@ function DeskOptions({ settings, change }: { settings: Settings; change: (s: Par
         ))}
       </div>
       <div className="pair">
-        <label>
-          Sticky note
-          <select value={note ?? 'rotate'} onChange={(e) => change({ note: e.target.value as Stationery })}>
-            {Object.entries(stationery).map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Choice
+          label="Sticky note"
+          options={notes}
+          value={note ?? 'rotate'}
+          onChange={(note) => change({ note })}
+        />
         <div>
-          <label htmlFor="color">Background</label>
+          <span className="field-label">Background</span>
           <div className="paint">
-            <input
-              id="color"
-              type="color"
-              value={color || themes[settings.theme === 'random' ? 'amber' : settings.theme].bg}
-              onChange={(e) => change({ color: e.target.value })}
-            />
+            <ColorPicker color={color || themes[settings.theme].bg} onChange={(color) => change({ color })} />
             <button onClick={() => change({ color: color ? '' : desktopBlue })}>
               {color ? 'Use theme' : 'Mac blue'}
             </button>
@@ -103,12 +105,17 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
   const date = parseDate(preview || local.today)!
   const theme = settings.theme === 'random' ? random : settings.theme
   const paletteStyle = themes[theme]
+  const example = { ...settings, theme }
   const style = {
     '--paper': paletteStyle.bg,
-    '--ink': paletteStyle.done,
+    '--ink': theme === 'duck' ? '#082848' : theme === 'sage' ? '#4a2010' : paletteStyle.done,
     '--accent': paletteStyle.now,
     colorScheme: ['amber', 'midnight', 'rose'].includes(theme) ? 'dark' : 'light',
   } as CSSProperties
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = paletteStyle.bg
+    document.documentElement.style.colorScheme = style.colorScheme ?? 'normal'
+  }, [paletteStyle.bg, style.colorScheme])
   const url = local.origin ? local.origin + collectionPath(design, phone, settings, local.tz) : ''
   function change(patch: Partial<Settings>) {
     setSettings((prev) => ({ ...prev, ...patch }))
@@ -123,7 +130,7 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
     setIndex(i)
   }
   return (
-    <main style={style}>
+    <main style={style} data-theme={theme}>
       <div className="container">
         <header>
           <h1>[ LIFE CALENDAR ]</h1>
@@ -136,30 +143,19 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
               <span>1</span>Define your Wallpaper
             </h3>
             <div className="fields">
-              <label>
-                Layout Style
-                <select value={design.id} onChange={(e) => select(e.target.value)}>
-                  {designs.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Choice label="Layout Style" options={designs} value={design.id} onChange={select} />
               <small>
                 {design.id === 'life' && settings.birth
                   ? 'One week per square over 90 years.'
                   : design.description}
               </small>
-              {desk && <DeskOptions settings={settings} change={change} />}
-              <label>
-                iPhone Model
-                <select value={phone.name} onChange={(e) => setPhone(phones[e.target.selectedIndex])}>
-                  {phones.map((p) => (
-                    <option key={p.name}>{p.name}</option>
-                  ))}
-                </select>
-              </label>
+              {desk && <DeskOptions settings={example} change={change} />}
+              <Choice
+                label="iPhone Model"
+                options={phoneOptions}
+                value={phone.name}
+                onChange={(name) => setPhone(phones.find((p) => p.name === name)!)}
+              />
               <fieldset>
                 <legend>
                   Theme <b>{settings.theme}</b>
@@ -192,15 +188,17 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
                 </label>
               </div>
               <div className="pair">
-                <label>
-                  Birthdate <span>(optional)</span>
-                  <input
-                    type="date"
-                    max={local.today}
+                <div>
+                  <span className="field-label">
+                    Birthdate <span>(optional)</span>
+                  </span>
+                  <DatePicker
                     value={settings.birth ?? ''}
-                    onChange={(e) => change({ birth: e.target.value })}
+                    today={local.today}
+                    onChange={(birth) => change({ birth })}
+                    birth
                   />
-                </label>
+                </div>
                 {(!desk || settings.polaroid !== false) && (
                   <label>
                     {desk ? 'Polaroid URL' : 'Photo URL'} <span>(optional)</span>
@@ -222,9 +220,10 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
             designs={designs}
             selection={design}
             select={select}
-            settings={{ ...settings, theme }}
+            settings={example}
             phone={phone}
             date={date}
+            today={local.today}
             changeDate={setPreview}
           />
           <section className="setup">

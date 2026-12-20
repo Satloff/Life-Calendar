@@ -8,11 +8,12 @@
 }
 body {
   margin: 0;
-  background: #1a1612;
+  background: transparent;
 }
 main {
   --line: color-mix(in srgb, var(--ink) 28%, var(--paper));
-  --secondary: color-mix(in srgb, var(--ink) 83%, var(--paper));
+  --secondary: color-mix(in srgb, var(--ink) 94%, var(--paper));
+  --edge: color-mix(in srgb, var(--ink) 68%, var(--paper));
   --control: color-mix(in srgb, var(--ink) 6%, var(--paper));
   min-height: 100vh;
   background: var(--paper);
@@ -106,6 +107,7 @@ h3 span {
   grid-template-columns: minmax(0, 1fr);
 }
 label,
+.field-label,
 legend,
 small {
   display: block;
@@ -119,11 +121,11 @@ small {
 .fields > small {
   margin-top: -11px;
 }
-label span {
+label span,
+.field-label span {
   font-size: 11px;
 }
 button,
-select,
 input,
 .dialog-actions a {
   font: inherit;
@@ -137,50 +139,26 @@ input,
   min-height: 42px;
 }
 button,
-select,
-input:not([type='url']),
+input:is([type='checkbox'], [type='range'], [readonly]),
 a {
   cursor: pointer;
 }
-select,
 input {
   display: block;
   margin-top: 6px;
   width: 100%;
   accent-color: var(--ink);
 }
-select {
-  appearance: none;
-  padding-right: 30px;
-  text-overflow: ellipsis;
-}
-label:has(> select) {
-  position: relative;
-}
-label:has(> select):after {
-  content: '';
-  position: absolute;
-  right: 16px;
-  bottom: 19px;
-  width: 7px;
-  height: 7px;
-  border-bottom: 2px solid var(--ink);
-  border-right: 2px solid var(--ink);
-  transform: rotate(45deg);
-  pointer-events: none;
-}
 input::placeholder {
   color: var(--secondary);
-  opacity: 0.77;
+  opacity: 1;
 }
 button:hover,
-select:hover,
 input:hover,
 .dialog-actions a:hover {
   border-color: var(--ink);
 }
 button:focus-visible,
-select:focus-visible,
 input:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--ink);
@@ -284,7 +262,7 @@ input[type='checkbox']:checked {
 .modes [aria-pressed='true'],
 .copy button,
 .dialog-actions a,
-.timeline button:hover {
+.timeline > button:hover {
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
@@ -293,16 +271,10 @@ input[type='checkbox']:checked {
   gap: 5px;
   margin-top: 6px;
 }
-.paint button {
+.paint > button {
   flex: auto;
   padding: 6px;
   font-size: 12px;
-}
-.paint input {
-  margin: 0;
-  padding: 2px;
-  width: 42px;
-  height: 42px;
 }
 .instructions {
   padding: 16px;
@@ -350,39 +322,37 @@ input[type='checkbox']:checked {
   max-width: 450px;
   gap: 12px;
 }
-.timeline button,
-.timeline input {
+.timeline > button,
+.timeline .trigger,
+.timeline > input {
   min-height: 34px;
   padding: 4px 10px;
   margin: 0;
   font-size: 13px;
 }
-.timeline input[type='date'] {
-  width: auto;
-}
-.timeline input[type='range'] {
+input[type='range'] {
   appearance: none;
   background: none;
   padding: 0;
   border: none;
   flex: 1;
 }
-.timeline input[type='range']::-webkit-slider-runnable-track {
+input[type='range']::-webkit-slider-runnable-track {
   height: 5px;
   border-block: 1px solid var(--line);
 }
-.timeline input[type='range']::-webkit-slider-thumb {
+input[type='range']::-webkit-slider-thumb {
   appearance: none;
   margin-top: -6px;
   width: 10px;
   height: 15px;
   background: var(--ink);
 }
-.timeline input[type='range']::-moz-range-track {
+input[type='range']::-moz-range-track {
   height: 5px;
   border-block: 1px solid var(--line);
 }
-.timeline input[type='range']::-moz-range-thumb {
+input[type='range']::-moz-range-thumb {
   border: none;
   border-radius: 0;
   background: var(--ink);
@@ -435,7 +405,8 @@ footer button {
 }
 .enlarge:hover,
 footer a:hover {
-  color: var(--accent);
+  color: var(--ink);
+  text-decoration: underline;
 }
 .screen {
   display: block;
@@ -495,7 +466,7 @@ dialog {
   width: min(94vw, calc(40dvh + 10px));
 }
 dialog::backdrop {
-  background: #080603d9;
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
 }
 .dialog-actions {
   margin-top: 14px;
@@ -520,14 +491,38 @@ footer button {
   position: relative;
   color: var(--accent);
   display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -11px;
+  touch-action: manipulation;
+  user-select: none;
 }
 footer svg {
   animation: beat 0.32s;
 }
 footer output {
   position: absolute;
-  bottom: 20px;
-  color: var(--ink);
+  pointer-events: none;
+  bottom: 39px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2px 7px;
+  font-size: 12px;
+}
+footer output:empty {
+  display: none;
+}
+footer output:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: var(--ink);
 }
 @keyframes beat {
   50% {
@@ -635,17 +630,8 @@ footer output {
   .swatches button {
     width: 8.4%;
   }
-  input,
-  select {
+  input {
     font-size: 16px;
-  }
-}
-@media (max-width: 435px) {
-  .preview-grid {
-    --columns: 4;
-  }
-  .tile {
-    max-width: max(74px, calc(15svh - 48px));
   }
 }
 @media (max-width: 400px) {
@@ -657,9 +643,6 @@ footer output {
   .swatches {
     gap: 4px;
   }
-  .timeline input[type='date'] {
-    max-width: 46%;
-  }
 }
 @media (max-width: 360px) {
   .preview-grid {
@@ -670,4 +653,12 @@ footer output {
   footer svg {
     animation: none;
   }
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+button:disabled {
+  cursor: default;
 }

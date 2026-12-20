@@ -1,6 +1,7 @@
 import { designs } from '@/lib/designs'
 import { Studio } from './studio'
 import './page.css'
+import './pickers.css'
 
 export const revalidate = 3600
 

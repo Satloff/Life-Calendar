@@ -1,9 +1,14 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export function Setup({ url, tz }: { url: string; tz: string }) {
   const link = useRef<HTMLInputElement>(null)
   const [copied, setCopied] = useState('')
   const [manual, setManual] = useState(false)
+  useEffect(() => {
+    setCopied('')
+    setManual(false)
+  }, [url])
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)
@@ -68,9 +73,11 @@ export function Credit() {
             d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"
           />
         </svg>
-        {count > 0 && <output>{count}</output>}
+        <output aria-live="polite" aria-label="Heart count">
+          {count || null}
+        </output>
       </button>{' '}
-      by <a href="https://www.linkedin.com/in/theo-satloff/">theo-satloff</a>
+      by <a href="https://www.linkedin.com/in/theo-satloff/">Theo</a>
     </footer>
   )
 }

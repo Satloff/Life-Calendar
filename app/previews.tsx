@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { calendarDate, parseDate, yearProgress } from '@/lib/calendar'
+import { calendarDate, yearProgress } from '@/lib/calendar'
 import { paint } from '@/lib/computer/palette'
 import { collectionPath, type Design, type Settings } from '@/lib/designs/link'
 import { LockControls } from '@/lib/lock-controls'
 import { themes, type ThemeName } from '@/lib/themes'
 
-export const iso = (date: Date) => date.toISOString().slice(0, 10)
+import { DatePicker, iso } from './date-picker'
 type Example = Settings & { theme: ThemeName }
 type Size = { width: number; height: number }
 const stamp = new Intl.DateTimeFormat('en-US', {
@@ -82,10 +82,20 @@ interface PreviewProps {
   date: Date
   phone: Size
   settings: Example
+  today: string
   changeDate: (date: string) => void
 }
 
-export function Previews({ designs, selection, select, date, phone, settings, changeDate }: PreviewProps) {
+export function Previews({
+  designs,
+  selection,
+  select,
+  date,
+  phone,
+  settings,
+  today,
+  changeDate,
+}: PreviewProps) {
   const modal = useRef<HTMLDialogElement>(null)
   const [large, setLarge] = useState<Design | null>(null)
   const { year, day, total } = yearProgress(date)
@@ -103,16 +113,7 @@ export function Previews({ designs, selection, select, date, phone, settings, ch
           <button onClick={() => enlarge(selection)}>Enlarge {selection.name}</button>
         </div>
         <div className="timeline">
-          <input
-            type="date"
-            aria-label="Preview date"
-            min="0001-01-01"
-            max="9999-12-31"
-            value={value}
-            onChange={(e) => {
-              if (parseDate(e.target.value)) changeDate(e.target.value)
-            }}
-          />
+          <DatePicker value={value} today={today} onChange={changeDate} />
           <input
             type="range"
             aria-label="Day of the year"

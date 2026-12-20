@@ -1,0 +1,223 @@
+.picker {
+  min-width: 0;
+}
+.trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.fields .trigger {
+  margin-top: 6px;
+}
+.trigger span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.trigger svg {
+  flex: none;
+}
+.trigger[aria-expanded='true'],
+.trigger:hover {
+  border-color: var(--ink);
+}
+.choices .trigger:after,
+.month-name:after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  margin-right: 3px;
+}
+.trigger[aria-expanded='true']:after,
+.month-name[aria-expanded='true']:after {
+  transform: translateY(2px) rotate(225deg);
+}
+.picker-panel {
+  position: fixed;
+  z-index: 5;
+  width: 316px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    4px 4px 0 var(--line),
+    0 10px 30px color-mix(in srgb, var(--paper) 70%, transparent);
+  scrollbar-color: var(--edge) var(--paper);
+}
+.picker-panel button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0;
+  min-height: 36px;
+}
+.picker-panel button:not(:disabled):hover,
+.choices [role='option']:focus {
+  background: var(--control);
+  border-color: var(--edge);
+}
+.picker-panel button:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: -2px;
+}
+.picker-panel button:disabled {
+  color: color-mix(in srgb, var(--ink) 35%, var(--paper));
+}
+.picker-panel button[aria-pressed='true'],
+.picker-panel button[aria-pressed='true']:hover,
+.picker-panel [role='option'][aria-selected='true'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.picker-panel [aria-pressed='true']:focus-visible,
+.picker-panel [aria-selected='true']:focus-visible {
+  outline-color: var(--paper);
+}
+.choices .picker-panel {
+  padding: 4px;
+}
+.choices [role='option'] {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 9px;
+  min-height: 40px;
+  line-height: 1.4;
+}
+.month-header {
+  display: grid;
+  grid-template-columns: 36px 1fr 60px 36px;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.month-header button:not(.month-name) {
+  font:
+    22px/1 Departure,
+    monospace;
+  border-color: var(--line);
+}
+.month-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.month-header input {
+  margin: 0;
+  min-height: 34px;
+  text-align: center;
+  padding: 4px;
+  font-size: 16px;
+}
+.date-grid,
+.month-grid {
+  display: grid;
+  text-align: center;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  align-items: center;
+}
+.date-grid span {
+  font-size: 12px;
+  line-height: 34px;
+  color: var(--secondary);
+}
+.date-grid button {
+  position: relative;
+}
+.date-grid button[aria-current='date']:after {
+  position: absolute;
+  content: '';
+  height: 2px;
+  bottom: 3px;
+  left: 36%;
+  width: 28%;
+  background: currentColor;
+}
+.month-grid {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+}
+.month-grid button {
+  min-height: 44px;
+}
+.picker-actions {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 8px;
+}
+.picker-actions button {
+  padding: 0 9px;
+  font-size: 13px;
+}
+.color .trigger {
+  padding: 4px;
+  width: 42px;
+  margin-top: 0;
+}
+.color .trigger span {
+  display: block;
+  width: 100%;
+  height: 32px;
+  border: 1px solid var(--line);
+}
+.color label,
+.hex {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.color .picker-panel > label {
+  display: grid;
+  grid-template-columns: 48px 1fr 30px;
+  min-height: 40px;
+}
+.color input[type='range'] {
+  margin: 0;
+}
+.color label span {
+  font-size: 12px;
+  text-align: right;
+}
+.hex {
+  margin-bottom: 12px;
+}
+.hex > span {
+  flex: 1;
+  height: 42px;
+  border: 1px solid var(--line);
+}
+.hex input {
+  width: 10ch;
+  margin: 0;
+  font-size: 16px;
+}
+@media (max-width: 790px) {
+  .calendar .picker-panel {
+    width: 338px;
+  }
+  .date-grid button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 350px) {
+  .month-header {
+    gap: 2px;
+  }
+  .month-name {
+    font-size: 13px;
+  }
+}
