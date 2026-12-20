@@ -4,7 +4,9 @@ Eleven iPhone wallpapers track the year or a lifetime. Pick a design in **Layout
 
 [Compare all 11 offline](docs/compare.html) · [Theo's Desk](docs/computers.html) · [Try Orbit](docs/orbit.html) · [2027 daily calendar](docs/2027.md)
 
-The collection includes [Days, Months, Life, Orbit and Quarters](docs/calendars.png), [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png), and Theo's Desk. The preview clock, flashlight and camera stay out of the saved image. The [countdown](docs/footer.png) sits between the two controls. Life tracks weeks and lifetime progress. Orbit keeps its countdown inside the dial.
+Every date has a [sourced fact](docs/discoveries.md) tied to an anniversary or observance. Birthdays and holidays take priority.
+
+The collection includes [Days, Months, Life, Orbit and Quarters](docs/calendars.png), [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png), and Theo's Desk. The preview clock, flashlight and camera stay out of the saved image. The [countdown](docs/footer.png) sits between the two controls. If you use the iOS notification count, it can cover the countdown. Life tracks weeks and lifetime progress. Orbit keeps its countdown inside the dial.
 
 In Matches, the active match becomes a [striped birthday candle](docs/matches-birthday.png) even when daily facts are off. See [Orbit on special days](docs/orbit-treats.png) and [birthday and holiday examples](docs/orbit-holidays.png). Enter a birthdate to preview birthday artwork and include it in your Shortcut.
 

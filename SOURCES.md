@@ -12,7 +12,7 @@ This is a curated calendar. Official observances and informal celebrations appea
 
 ## Daily entries
 
-See [sources by caption](docs/discoveries.md) for the rotating facts and dated entries. Informal US celebrations use [US Foods](https://www.usfoods.com/tools-tips-and-ideas/articles-and-publications/articles/let-food-holidays-work-for-you.html), [Time and Date](https://www.timeanddate.com/holidays/fun/) and the [food calendar](https://nationalwhatever.day/food/). May 15 celebrates the chocolate chip itself. August 4 celebrates the chocolate chip cookie. December 4 covers all cookies.
+See [sources by caption](docs/discoveries.md) for the 366 calendar entries and moving observances. Informal US celebrations use [US Foods](https://www.usfoods.com/tools-tips-and-ideas/articles-and-publications/articles/let-food-holidays-work-for-you.html), [Time and Date](https://www.timeanddate.com/holidays/fun/) and the [food calendar](https://nationalwhatever.day/food/). May 15 celebrates the chocolate chip itself. August 4 celebrates the chocolate chip cookie. December 4 covers all cookies.
 
 The last Monday of January celebrates Bubble Wrap. Ice Cream for Breakfast Day falls on the first Saturday of February. Piano Day follows the 88th day of the year, March 28 in leap years and March 29 otherwise. September's first and third Saturdays celebrate hummingbirds and red pandas. Birthdays and major holidays take priority.
 

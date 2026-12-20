@@ -164,7 +164,7 @@ const fixed: Record<string, Note> = {
   '2-14': celebration('valentine', "Happy Valentine's Day", 'heart'),
   '2-29': celebration('frog', 'Happy Leap Day!', 'egg'),
   '3-8': event("International Women's Day", 'flower'),
-  '3-14': celebration('pi', '3.141592653589793', 'pi', 'Pi Day'),
+  '3-14': celebration('pi', "NASA uses 15 decimal places of pi.", 'pi', 'Pi Day'),
   '3-17': event("Happy St. Patrick's Day", 'leaf'),
   '4-1': celebration('disguise', 'April Fools!', 'duck'),
   '4-22': event('Earth Day', 'leaf'),
@@ -172,13 +172,13 @@ const fixed: Record<string, Note> = {
   '6-19': event('Juneteenth', 'star'),
   '6-21': event('France started the street festival in 1982.', 'note', 'Make Music Day'),
   '7-4': event('Independence Day', 'flag'),
-  '7-22': event('July 22 reads as 22/7, just a little over pi.', 'pi', 'Pi Approximation Day'),
-  '8-13': event('Left-Handers Day', 'heart'),
+  '7-22': event('For a circle a meter across, 22/7 overstates the circumference by about 1.3 mm.', 'pi', 'Pi Approximation Day'),
+  '8-13': event('Left-handed scissors reverse the blades so your grip pulls them together.', 'heart', 'Left-Handers Day'),
   '9-11': event('We remember', 'candle', 'September 11'),
   '9-19': event('Talk Like a Pirate Day. Arrr!', 'flag'),
   '10-31': celebration('pumpkin', 'Happy Halloween', 'ghost'),
   '11-11': event('Veterans Day', 'flag'),
-  '11-23': event('11/23 starts the sequence 1, 1, 2, 3, 5, 8.', 'star', 'Fibonacci Day'),
+  '11-23': event('Count the spirals on a pine cone in both directions. Often you get 8 and 13.', 'star', 'Fibonacci Day'),
   '12-11': celebration('mountain', 'International Mountain Day', 'mountain'),
   '12-24': event('Christmas Eve', 'snow'),
   '12-25': celebration('christmas', 'Merry Christmas', 'tree'),
@@ -212,7 +212,7 @@ export function holiday(date: Date, key: string) {
   if (m === 7 && nth(0, 3))
     return celebration(
       'iceCream',
-      'Jefferson wrote down a vanilla recipe.',
+      'Sugar keeps some water from freezing.',
       'icePop',
       'National Ice Cream Day',
     )
@@ -239,6 +239,6 @@ export function dailyNote(date: Date, birth: Date | null): Note {
     if (age % 3500 === 0) return event((age / 7).toLocaleString('en-US') + ' weeks on Earth', 'moon')
   }
   if (day === Math.ceil(total / 2)) return celebration('halfway', 'Halfway through ' + year, 'sun')
-  if (day === 256) return event('A single byte can hold 256 different values.', 'alien', "Programmers' Day")
+  if (day === 256) return event('Today is day 256. That is how many patterns eight on-off switches make.', 'alien', "Programmers' Day")
   return almanac(date, day)
 }

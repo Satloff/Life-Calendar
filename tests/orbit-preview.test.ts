@@ -50,7 +50,7 @@ test('Orbit slider, arrows and wallpaper toggle share one daily note', () => {
   date.onchange()
   const july = svg()
   assert.equal(heading.textContent, 'July 20, 1969')
-  assert.equal(note.textContent, 'Apollo 11 landed on the Moon.')
+  assert.match(note.textContent, /Apollo 11.*pen/)
   next.onclick()
   assert.equal(date.value, '2027-07-21')
   previous.onclick()

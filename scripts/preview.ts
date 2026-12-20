@@ -60,7 +60,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'sh
 const lines = [
   '# ' + year + ' daily calendar',
   '',
-  'These are the daily calendar entries. Classic and Wear can show a separate fact beneath a greeting. A personal birthday or milestone can change the message for that date. The last column lists the Orbit center illustration on celebration days and the small icon on other dates. Unmarked dates rotate through seven small illustrations.',
+  'These are the daily calendar entries. Classic and Wear can show a separate fact beneath a greeting. A personal birthday or milestone can change the message for that date. The last column lists the Orbit center illustration on celebration days and the small icon on other dates.',
   '',
 ]
 for (let d = calendarDate(year, 1, 1); d.getUTCFullYear() === year; d.setUTCDate(d.getUTCDate() + 1)) {

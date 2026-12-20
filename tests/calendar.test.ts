@@ -14,7 +14,8 @@ import { getParams } from '../lib/params'
 import { dailyNote } from '../lib/events'
 import { caption, captionLayout } from '../lib/caption'
 import { labelWidth } from '../lib/label'
-import { discoveries } from '../lib/discoveries'
+import { readFileSync } from 'node:fs'
+import { history } from '../lib/discoveries'
 import { almanac } from '../lib/almanac'
 import { themes } from '../lib/themes'
 import { paint } from '../lib/computer/palette'
@@ -127,21 +128,37 @@ test('holidays follow the relevant calendar, including years with five Thursdays
   assert.doesNotMatch(note('2027-11-27'), /Thanksgiving/)
 })
 
-test('Everyday facts stand alone and historical dates include the original year', () => {
-  for (const fact of discoveries) {
-    assert.ok(!('title' in fact))
-    assert.match(fact.text, /[.!?]'?$/)
+test('The almanac follows the calendar and gives every date a reading reference', () => {
+  const reading = readFileSync('docs/discoveries.md', 'utf8')
+  const sources = new Set(
+    reading.split('\n').filter((line) => line.includes('](http')).map((line) => line.split(' | ')[0].slice(2)),
+  )
+  for (const [key, [year]] of Object.entries(history)) {
+    const when = date(year + '-' + key)
+    assert.equal(when.getUTCDate(), Number(key.split('-')[1]))
+    const prior = calendarDate(year - 1, when.getUTCMonth() + 1, when.getUTCDate())
+    assert.doesNotMatch(almanac(prior, yearProgress(prior).day).title ?? '', new RegExp(String(year)))
   }
-  assert.match(note('2027-01-17'), /1965.*two skis.*snowboard.*daughters/)
-  assert.equal(dailyNote(date('2027-07-20'), null).title, 'July 20, 1969')
-  assert.equal(dailyNote(date('2028-07-20'), null).title, 'July 20, 1969')
+  for (const y of [2026, 2027, 2028, 2100]) {
+    for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
+      const note = almanac(d, yearProgress(d).day)
+      assert.ok(sources.has(note.title ?? note.text), note.title ?? note.text)
+      if (note.title && /, [0-9]{4}$/.test(note.title)) {
+        const stamp = new Date(note.title + ' UTC')
+        assert.equal(stamp.getUTCMonth(), d.getUTCMonth())
+        assert.equal(stamp.getUTCDate(), d.getUTCDate())
+      }
+    }
+    assert.equal(dailyNote(date(y + '-07-20'), null).title, 'July 20, 1969')
+    assert.match(note(y + '-12-20'), /200-watt/)
+  }
 })
 
 test('Named days, historical dates and Orbit celebrations use each theme’s heading color', () => {
   const historical = date('2027-07-20')
   const occasion = date('2027-08-04')
   const holiday = date('2027-12-25')
-  const daily = date('2027-01-17')
+  const daily = date('2027-01-27')
   for (const theme of Object.values(themes)) {
     assert.notEqual(theme.heading, theme.done)
     const heading = 'fill="' + theme.heading + '"'
@@ -151,7 +168,7 @@ test('Named days, historical dates and Orbit celebrations use each theme’s hea
       assert.ok(svg.includes('fill="' + theme.done + '"'))
     }
     assert.ok(orbit(holiday, theme, null, true).includes(heading))
-    assert.ok(!caption(17, theme, dailyNote(daily, null)).includes(heading))
+    assert.ok(!caption(27, theme, dailyNote(daily, null)).includes(heading))
   }
   assert.equal(params('theme=mac-blue').theme, 'mac-blue')
   assert.equal(paint('#809EB2'), themes['mac-blue'])
@@ -217,7 +234,7 @@ test('Fun days pair a real detail with the right date and yield to personal gree
     assert.match(note(cookie, '1990-08-04'), /birthday/)
     assert.match(note(year + '-05-15'), /National Chocolate Chip Day/)
     assert.match(note(year + '-12-04'), /National Cookie Day/)
-    assert.match(note(year + '-12-20'), /Jingle Bells/)
+    assert.match(note(year + '-09-29'), /coffee/)
   }
   assert.match(note('2027-02-06'), /Lunar New Year/)
   assert.match(note('2026-02-07'), /Ice Cream for Breakfast Day/)

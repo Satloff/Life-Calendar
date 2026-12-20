@@ -74,10 +74,10 @@ function checkControlArea(pixels: Buffer, width: number, height: number, top: nu
   assert.ok(maxX >= 0, 'Missing progress line')
   const cx = ((maxX + minX + 1) * 201) / width
   const cy = ((maxY + minY + 1) * 437) / height
-  assert.ok(Math.abs(cx - 201) < 2 && Math.abs(cy - 788) < 3, 'Progress line is off center')
+  assert.ok(Math.abs(cx - 201) < 2 && Math.abs(cy - 795) < 3, 'Progress line is off center')
   const zoom = 1.1
-  assert.ok(((minX * 402) / width - 201) * zoom + 201 >= 92 + 16)
-  assert.ok((((maxX + 1) * 402) / width - 201) * zoom + 201 <= 310 - 16)
+  assert.ok(((minX * 402) / width - 201) * zoom + 201 >= 104 + 16)
+  assert.ok((((maxX + 1) * 402) / width - 201) * zoom + 201 <= 298 - 16)
   assert.ok((minY * 874) / height >= 778)
   assert.ok((((maxY + 1) * 874) / height - 437) * zoom + 437 <= 859 - 20)
 }
@@ -125,9 +125,9 @@ test('all historical phone dimensions, all layouts and all theme options', async
 })
 
 test('two-line notes clear both lock screen controls with 10% centered zoom', async () => {
-  // Both buttons begin at y=762 in the 874 point preview. Require 12 points of space.
+  // Both buttons begin at y=766 in the 874 point preview. Require 12 points of space.
   const zoom = 1.1
-  const limit = 0.5 + ((762 - 12) / 874 - 0.5) / zoom
+  const limit = 0.5 + ((766 - 12) / 874 - 0.5) / zoom
   for (const layout of layouts) {
     for (const { width, height } of phones) {
       const path = `/api/${layout}?width=${width}&height=${height}&date=2027-05-29&notes=1`

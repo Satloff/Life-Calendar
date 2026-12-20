@@ -1,53 +1,38 @@
-import { discoveries } from './discoveries'
-import type { Icon, Note } from './events'
-import { calendarDate, daysBetween } from './calendar'
+import { history } from './discoveries'
+import type { Note } from './events'
+import { calendarDate } from './calendar'
 
-// Historical anniversaries use the local date of the event (UTC for spacecraft).
 const dateStamp = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
   year: 'numeric',
   timeZone: 'UTC',
 })
-const history: Record<string, [number, string, Icon]> = {
-  '1-15': [1885, 'Wilson Bentley photographed a single snowflake.', 'snow'],
-  '1-26': [1915, 'Rocky Mountain became a national park.', 'mountain'],
-  '1-31': [1958, 'Explorer 1 launched from Florida.', 'rocket'],
-  '2-18': [2021, 'The Perseverance rover landed on Mars.', 'rocket'],
-  '2-26': [1919, 'The Grand Canyon became a national park.', 'mountain'],
-  '3-1': [1872, 'Yellowstone became a national park.', 'mountain'],
-  '5-11': [1910, 'Glacier National Park was established.', 'mountain'],
-  '5-29': [1953, 'Tenzing Norgay and Edmund Hillary reached the summit of Everest.', 'mountain'],
-  '6-18': [1983, 'Sally Ride became the first American woman in space.', 'rocket'],
-  '6-26': [1974, 'A pack of gum became the first retail item scanned with a UPC.', 'cube'],
-  '7-20': [1969, 'Apollo 11 landed on the Moon.', 'moon'],
-  '8-1': [1916, 'Hawaii National Park was established.', 'mountain'],
-  '8-25': [1989, 'Voyager 2 flew past Neptune.', 'rocket'],
-  '9-5': [1977, 'Voyager 1 launched from Earth.', 'rocket'],
-  '10-1': [1890, 'Yosemite became a national park.', 'mountain'],
-  '10-4': [1957, 'Sputnik 1 entered orbit.', 'star'],
-  '11-19': [1919, 'Zion became a national park.', 'mountain'],
-  '11-22': [1995, 'Toy Story opened as the first fully computer-animated feature film.', 'star'],
-  '12-3': [1992, "The first text message read 'Merry Christmas'.", 'heart'],
-  '12-21': [1891, 'The first basketball game used two peach baskets as hoops.', 'sun'],
-}
 
 const dates: Record<string, Note> = {
   '1-2': {
     title: 'Science Fiction Day',
-    text: 'Star Trek fans helped name the shuttle Enterprise.',
+    text: 'Star Trek fans helped rename a space shuttle from Constitution to Enterprise.',
     icon: 'rocket',
   },
-  '1-3': { title: 'Festival of Sleep', text: 'Ducks can sleep with one eye open.', icon: 'duck' },
-  '1-4': { title: 'World Braille Day', text: 'Louis Braille developed his code at 15.', icon: 'star' },
+  '1-3': {
+    title: 'Festival of Sleep',
+    text: 'Ducks on the ends of a sleeping row keep one eye open, facing out.',
+    icon: 'duck',
+  },
+  '1-4': {
+    title: 'World Braille Day',
+    text: 'A six-dot Braille cell has 64 possible patterns. One of them is a blank space.',
+    icon: 'star',
+  },
   '1-5': {
     title: 'National Bird Day',
-    text: 'Owls turn their heads because their eyes are fixed.',
+    text: 'A bird called a killdeer fakes a broken wing to lead predators away from its nest.',
     icon: 'leaf',
   },
   '1-9': {
     title: 'Static Electricity Day',
-    text: 'Charged hairs stand up by pushing each other away.',
+    text: 'The tiny electric charge on a bee can make a flower release more perfume.',
     icon: 'star',
   },
   '1-13': {
@@ -55,10 +40,14 @@ const dates: Record<string, Note> = {
     text: 'Early rubber ducks sank because they were solid chew toys.',
     icon: 'duck',
   },
-  '1-19': { title: 'National Popcorn Day', text: 'A popping kernel can jump three feet.', icon: 'sun' },
+  '1-19': {
+    title: 'National Popcorn Day',
+    text: 'A popcorn kernel is a pressure cooker. Trapped steam expands the starch as it bursts.',
+    icon: 'sun',
+  },
   '1-20': {
     title: 'Penguin Awareness Day',
-    text: 'Adelie penguins build nests out of pebbles.',
+    text: "Adelie penguins steal pebbles from their neighbors' nests to build their own.",
     icon: 'snow',
   },
   '1-21': {
@@ -68,12 +57,12 @@ const dates: Record<string, Note> = {
   },
   '1-23': {
     title: 'National Pie Day',
-    text: 'A 1381 apple pie recipe includes figs and pears.',
+    text: 'Cold butter leaves pockets in pie dough. Steam inflates them into flaky layers.',
     icon: 'cake',
   },
   '1-24': {
     title: 'National Peanut Butter Day',
-    text: 'It takes about 540 peanuts to fill a 12-ounce jar of peanut butter.',
+    text: "The man behind Kellogg's cereal also patented an early form of peanut butter.",
     icon: 'leaf',
   },
   '1-27': { text: 'Holocaust Remembrance Day', icon: 'candle' },
@@ -84,7 +73,7 @@ const dates: Record<string, Note> = {
   },
   '1-29': {
     title: 'National Puzzle Day',
-    text: 'An early jigsaw was a map cut along borders.',
+    text: 'Early jigsaws were geography lessons. Children rebuilt maps cut along borders.',
     icon: 'cube',
   },
   '2-3': {
@@ -97,36 +86,52 @@ const dates: Record<string, Note> = {
     text: 'One fungus in Oregon spans over 2,300 acres.',
     icon: 'tree',
   },
-  '2-9': { title: 'National Pizza Day', text: 'In 2001, a salami pizza went up to the ISS.', icon: 'pizza' },
+  '2-9': {
+    title: 'National Pizza Day',
+    text: 'In 2001, a space station commander filmed a pizza ad in orbit.',
+    icon: 'pizza',
+  },
   '2-11': {
     title: 'Women and Girls in Science Day',
-    text: "Katherine Johnson checked John Glenn's orbital calculations by hand.",
+    text: 'John Glenn wanted Katherine Johnson to double-check the computer before he flew.',
     icon: 'rocket',
   },
-  '2-13': { title: 'World Radio Day', text: 'Radio saved the Eiffel Tower from demolition.', icon: 'note' },
+  '2-13': {
+    title: 'World Radio Day',
+    text: 'AM stations reach farther at night because less radio energy gets absorbed overhead.',
+    icon: 'note',
+  },
   '2-19': {
     title: 'National Chocolate Mint Day',
-    text: 'Menthol sets off the same sensors as cold.',
+    text: "Mint tricks the same nerves that tell you when you're cold.",
     icon: 'leaf',
   },
-  '2-21': {
-    text: "In February, sunset can make Yosemite's Horsetail Fall glow orange.",
-    icon: 'mountain',
+  '2-23': {
+    title: 'National Banana Bread Day',
+    text: 'Speckled bananas make sweeter bread because ripening turns their starch into sugar.',
+    icon: 'leaf',
   },
-  '2-23': { title: 'National Banana Bread Day', text: 'Botanically, bananas are berries.', icon: 'leaf' },
   '2-27': {
     title: 'International Polar Bear Day',
-    text: 'Polar bears have black skin under their transparent fur.',
+    text: 'A polar bear can ask another bear for food by touching noses.',
     icon: 'paw',
   },
-  '3-3': { title: 'World Wildlife Day', text: 'Every zebra wears a different stripe pattern.', icon: 'leaf' },
-  '3-7': { title: 'National Cereal Day', text: 'Cheerios hit shelves in 1941 as Cheerioats.', icon: 'sun' },
-  '3-9': {
-    text: 'Barbie made her debut in 1959 wearing a black and white striped swimsuit.',
-    icon: 'wave',
+  '3-3': {
+    title: 'World Wildlife Day',
+    text: 'Every zebra wears a different stripe pattern.',
+    icon: 'leaf',
+  },
+  '3-7': {
+    title: 'National Cereal Day',
+    text: 'Cheerios hit shelves in 1941 as Cheerioats.',
+    icon: 'sun',
   },
   '3-10': { title: 'MAR10 Day', text: 'Mario went by Jumpman in his first arcade game.', icon: 'cube' },
-  '3-15': { title: 'Ides of March', text: 'Every Roman month had Ides, on the 13th or 15th.', icon: 'clock' },
+  '3-15': {
+    title: 'Ides of March',
+    text: "The Ides fall on the 15th in March, May, July and October. Otherwise it's the 13th.",
+    icon: 'clock',
+  },
   '3-22': {
     title: 'International Day of the Seal',
     text: 'Weddell seals keep air holes open with their teeth.',
@@ -144,12 +149,12 @@ const dates: Record<string, Note> = {
   },
   '3-30': {
     title: 'National Pencil Day',
-    text: 'In 1858, the pencil and eraser shared a patent.',
+    text: 'The U.S. Supreme Court weighed in on whether you could patent a pencil with an eraser.',
     icon: 'mirror',
   },
   '3-31': {
     title: 'National Crayon Day',
-    text: 'The first Crayola box held just eight colors.',
+    text: 'On this day in 2017, Crayola announced that the color Dandelion was retiring.',
     icon: 'cube',
   },
   '4-7': {
@@ -160,12 +165,12 @@ const dates: Record<string, Note> = {
   '4-11': { title: 'Submarine Day', text: 'A hand crank propelled a sub called Turtle.', icon: 'wave' },
   '4-12': {
     title: 'National Grilled Cheese Day',
-    text: 'Early grilled cheese was served open-faced.',
+    text: 'Lower heat gives the cheese time to melt before the bread burns. Toast both sides.',
     icon: 'sun',
   },
   '4-13': {
     title: 'National Scrabble Day',
-    text: 'Two of the 100 tiles in an English Scrabble set are blank.',
+    text: 'A carpenter scored 365 points in one turn by playing QUIXOTRY.',
     icon: 'cube',
   },
   '4-18': {
@@ -180,7 +185,7 @@ const dates: Record<string, Note> = {
   },
   '4-26': {
     title: 'National Pretzel Day',
-    text: 'An alkaline dip gives pretzels their brown crust.',
+    text: 'An alkaline bath speeds up browning, giving a pretzel its dark crust and distinct flavor.',
     icon: 'heart',
   },
   '4-27': {
@@ -188,9 +193,21 @@ const dates: Record<string, Note> = {
     text: "Haribo's 1922 original was a dancing bear.",
     icon: 'paw',
   },
-  '4-30': { title: 'National Bubble Tea Day', text: 'Tapioca pearls come from cassava roots.', icon: 'mug' },
-  '5-2': { title: 'World Tuna Day', text: 'Bluefin can keep warmer than the sea around them.', icon: 'wave' },
-  '5-5': { title: 'Cinco de Mayo', text: 'Mexico defeated French forces at Puebla in 1862.', icon: 'flag' },
+  '4-30': {
+    title: 'National Bubble Tea Day',
+    text: 'The chewy pearls at the bottom of the cup start out as a root called cassava.',
+    icon: 'mug',
+  },
+  '5-2': {
+    title: 'World Tuna Day',
+    text: 'A single bluefin tuna sold at auction in Tokyo for over $3 million.',
+    icon: 'wave',
+  },
+  '5-5': {
+    title: 'Cinco de Mayo',
+    text: 'Mexico defeated French forces at Puebla in 1862.',
+    icon: 'flag',
+  },
   '5-9': {
     title: 'Lost Sock Memorial Day',
     text: 'Ancient Egyptian socks had split toes for sandals.',
@@ -198,23 +215,27 @@ const dates: Record<string, Note> = {
   },
   '5-10': {
     title: 'National Shrimp Day',
-    text: "A snapping shrimp's claw makes a bubble that pops.",
+    text: 'A snapping shrimp can close its claw so fast it produces a flash of light.',
     icon: 'wave',
   },
   '5-15': {
     title: 'National Chocolate Chip Day',
-    text: 'Nestle started selling bags of morsels in 1939.',
+    text: 'Nestle once sold chocolate bars with a tiny chopper so you could make your own chips.',
     icon: 'cookie',
   },
   '5-16': {
     title: 'International Day of Light',
-    text: 'Sunlight takes about eight minutes to reach you.',
+    text: 'Light can spend 170,000 years inside the Sun, then reach Earth in eight minutes.',
     icon: 'sun',
   },
-  '5-20': { title: 'World Bee Day', text: 'Honeybees dance to give directions to food.', icon: 'flower' },
+  '5-20': {
+    title: 'World Bee Day',
+    text: 'A bee dancing straight up the honeycomb is telling other bees to fly toward the Sun.',
+    icon: 'flower',
+  },
   '5-21': {
     title: 'International Tea Day',
-    text: 'Black and green tea come from the same plant.',
+    text: 'British tanks come with a built-in way to boil water for tea.',
     icon: 'mug',
   },
   '5-23': { title: 'World Turtle Day', text: 'Sea turtles cry to get rid of extra salt.', icon: 'wave' },
@@ -230,17 +251,29 @@ const dates: Record<string, Note> = {
   },
   '5-27': {
     title: 'National Grape Popsicle Day',
-    text: 'The Popsicle was first called the Epsicle.',
+    text: 'An 11-year-old left soda and a stir stick out overnight and woke up to a Popsicle.',
     icon: 'icePop',
   },
-  '5-28': { title: 'National Hamburger Day', text: "Hamburger means 'from Hamburg' in German.", icon: 'sun' },
+  '5-28': {
+    title: 'National Hamburger Day',
+    text: 'A Dutch chef put a burger topped with gold and caviar on the menu for 5,000 euros.',
+    icon: 'sun',
+  },
   '6-6': {
     title: 'World Tetris Day',
-    text: 'Tetris gets its name from the Greek word for four and the sport of tennis.',
+    text: 'Even players with amnesia who forgot playing Tetris saw falling blocks as they dozed off.',
     icon: 'cube',
   },
-  '6-8': { title: 'World Oceans Day', text: "Earth's tallest waterfall is underwater.", icon: 'wave' },
-  '6-10': { title: 'National Iced Tea Day', text: 'Americans drink most of their tea cold.', icon: 'mug' },
+  '6-8': {
+    title: 'World Oceans Day',
+    text: "Earth's tallest waterfall is underwater. Cold, dense water sinks below warmer water.",
+    icon: 'wave',
+  },
+  '6-10': {
+    title: 'National Iced Tea Day',
+    text: 'Hotter water extracts more caffeine and tannins. They can cloud the tea as it cools.',
+    icon: 'mug',
+  },
   '6-23': {
     title: 'National Typewriter Day',
     text: 'On a QWERTY keyboard, TYPEWRITER fits on one row.',
@@ -248,22 +281,22 @@ const dates: Record<string, Note> = {
   },
   '6-29': {
     title: 'National Camera Day',
-    text: 'The original Kodak camera came loaded with film for 100 round photos.',
+    text: 'To get your prints from the first Kodak, you mailed back the whole camera.',
     icon: 'sun',
   },
   '6-30': {
     title: 'International Asteroid Day',
-    text: 'One asteroid has a moon made of two touching rocks.',
+    text: 'The Tunguska blast flattened a Siberian forest without leaving an impact crater.',
     icon: 'moon',
   },
   '7-17': {
     title: 'World Emoji Day',
-    text: "Apple's calendar emoji is always set to July 17.",
+    text: "Apple's calendar emoji shows July 17 because that's when it announced iCal.",
     icon: 'clock',
   },
   '7-23': {
     title: 'National Vanilla Ice Cream Day',
-    text: 'Vanilla beans grow on an orchid.',
+    text: "Thomas Jefferson's handwritten vanilla ice cream recipe calls for six egg yolks.",
     icon: 'icePop',
   },
   '7-29': {
@@ -276,18 +309,21 @@ const dates: Record<string, Note> = {
     text: 'Medieval English cheesecake featured elderflowers.',
     icon: 'cake',
   },
-  '8-2': { text: 'Signing of the Declaration of Independence began on August 2, 1776.', icon: 'flag' },
   '8-3': {
     title: 'National Watermelon Day',
-    text: 'Water makes up 92 percent of a watermelon.',
+    text: "A yellow patch underneath signals ripeness. A watermelon won't ripen after picking.",
     icon: 'wave',
   },
   '8-4': {
     title: 'National Chocolate Chip Cookie Day',
-    text: 'Ruth Wakefield made the first batch with a chopped-up chocolate bar.',
+    text: 'Ruth Wakefield chilled her dough. Cold butter melts later, so cookies spread less.',
     icon: 'cookie',
   },
-  '8-8': { title: 'International Cat Day', text: "Cats can't taste sweetness.", icon: 'paw' },
+  '8-8': {
+    title: 'International Cat Day',
+    text: 'Hungry cats can slip a high-pitched cry into their purr to get your attention.',
+    icon: 'paw',
+  },
   '8-9': {
     title: 'National Book Lovers Day',
     text: 'One edition of Old King Cole is only 1 mm tall.',
@@ -308,16 +344,24 @@ const dates: Record<string, Note> = {
     text: 'In 1995, potatoes grew aboard a space shuttle.',
     icon: 'rocket',
   },
-  '8-20': { title: 'World Mosquito Day', text: 'Male mosquitoes never bite you.', icon: 'leaf' },
+  '8-20': {
+    title: 'World Mosquito Day',
+    text: 'Mosquitoes follow the carbon dioxide in your breath, then home in on body heat.',
+    icon: 'leaf',
+  },
   '8-24': {
     title: 'National Waffle Day',
-    text: 'Nike made a running shoe sole in a waffle iron.',
+    text: 'Steam is a better guide than the clock. When it stops, check the waffle for crispness.',
     icon: 'cube',
   },
-  '8-26': { title: 'National Dog Day', text: 'Dogs sweat through the pads of their paws.', icon: 'paw' },
+  '8-26': {
+    title: 'National Dog Day',
+    text: 'Dogs exhale through side slits in their noses, drawing fresh scents toward the front.',
+    icon: 'paw',
+  },
   '8-30': {
     title: 'National Slinky Day',
-    text: 'The Slinky grew out of an experiment with springs for ships.',
+    text: 'The first 400 Slinkys sold out in minutes.',
     icon: 'wave',
   },
   '9-9': {
@@ -327,12 +371,12 @@ const dates: Record<string, Note> = {
   },
   '9-12': {
     title: 'National Video Games Day',
-    text: 'A pizza with a missing slice inspired Pac-Man.',
-    icon: 'pizza',
+    text: 'An early Pong machine broke down because its coin box was too full of quarters.',
+    icon: 'cube',
   },
   '9-16': {
     title: 'National Guacamole Day',
-    text: 'Guacamole comes from Nahuatl for avocado sauce.',
+    text: 'Press wrap directly onto guacamole. Keeping oxygen off the surface slows browning.',
     icon: 'leaf',
   },
   '9-23': {
@@ -340,14 +384,9 @@ const dates: Record<string, Note> = {
     text: 'People use over 300 different sign languages.',
     icon: 'heart',
   },
-  '9-25': {
-    title: 'National Lobster Day',
-    text: 'Lobsters use one claw to crush shells and the other to tear food.',
-    icon: 'wave',
-  },
   '9-29': {
     title: 'National Coffee Day',
-    text: 'Coffee beans are the seeds of a fruit called a coffee cherry.',
+    text: 'A car drove from London to Manchester on coffee. Heating the grounds produced fuel gas.',
     icon: 'mug',
   },
   '10-6': {
@@ -357,30 +396,29 @@ const dates: Record<string, Note> = {
   },
   '10-8': {
     title: 'World Octopus Day',
-    text: "Two of an octopus's three hearts pump blood to its gills.",
+    text: 'Inky escaped a New Zealand aquarium through a drainpipe that led to the sea.',
     icon: 'heart',
   },
-  '10-15': {
-    text: 'In 1582, people in Rome went to bed on October 4 and woke up on October 15.',
-    icon: 'clock',
+  '10-17': {
+    title: 'National Pasta Day',
+    text: 'Save a splash of pasta water. Its starch helps oil and water form a sauce that clings.',
+    icon: 'wave',
   },
-  '10-17': { title: 'National Pasta Day', text: 'Spaghetti means little cords in Italian.', icon: 'wave' },
   '10-20': {
     title: 'International Sloth Day',
-    text: 'Algae growing in sloth fur can turn it green.',
+    text: "A sloth's fur parts at the belly so rain runs off when it hangs upside down.",
     icon: 'tree',
-  },
-  '10-23': {
-    title: 'National Boston Cream Pie Day',
-    text: 'Boston cream pie is actually a cake.',
-    icon: 'cake',
   },
   '10-26': {
     title: 'National Pumpkin Day',
-    text: 'A pumpkin is a type of berry called a pepo.',
+    text: 'Gary Kristensen paddled 58 miles down the Columbia River in a hollow pumpkin.',
     icon: 'leaf',
   },
-  '10-29': { title: 'World Coding Day', text: 'Punch cards once programmed weaving looms.', icon: 'cube' },
+  '10-29': {
+    title: 'World Coding Day',
+    text: 'Punch cards once programmed weaving looms.',
+    icon: 'cube',
+  },
   '10-30': {
     title: 'National Candy Corn Day',
     text: "Candy corn was once sold as 'Chicken Feed.'",
@@ -388,50 +426,48 @@ const dates: Record<string, Note> = {
   },
   '11-3': {
     title: 'National Sandwich Day',
-    text: 'Captain Cook called Hawaii the Sandwich Islands.',
+    text: 'A team in Lebanon made a sandwich nearly half a mile long.',
     icon: 'wave',
   },
-  '11-6': { title: 'National Nachos Day', text: "Nacho was inventor Ignacio Anaya's nickname.", icon: 'sun' },
+  '11-6': {
+    title: 'National Nachos Day',
+    text: "Nacho was inventor Ignacio Anaya's nickname.",
+    icon: 'sun',
+  },
   '11-14': {
     title: 'National Pickle Day',
-    text: 'Pickleball got its name from a rowing term.',
+    text: 'The Philadelphia Eagles drank pickle juice to play in the Dallas heat in 2000.',
     icon: 'wave',
   },
   '11-21': {
     title: 'World Television Day',
-    text: 'Early TV tests starred a wooden Felix the Cat.',
+    text: "People kept tripping over the cord on Zenith's first TV remote.",
     icon: 'cube',
-  },
-  '12-1': {
-    title: 'National Christmas Lights Day',
-    text: 'An 1882 tree glowed with 80 hand-wired bulbs.',
-    icon: 'tree',
   },
   '12-4': {
     title: 'National Cookie Day',
-    text: 'Cookie comes from the Dutch for little cake.',
+    text: 'One chocolate chip cookie took over two hours to bake on the space station.',
     icon: 'cookie',
-  },
-  '12-5': {
-    title: 'World Soil Day',
-    text: "Soil sets the bounce on Wimbledon's grass courts.",
-    icon: 'leaf',
   },
   '12-7': {
     title: 'National Cotton Candy Day',
-    text: 'A dentist helped invent the cotton candy machine.',
+    text: "At the 1904 World's Fair, a dentist sold cotton candy for half the price of admission.",
     icon: 'cube',
   },
   '12-8': {
     title: 'National Brownie Day',
-    text: "Chicago's Palmer House tops its brownies with an apricot glaze.",
+    text: 'For a thin, shiny brownie crust, dissolve the sugar in warm butter before baking.',
     icon: 'cake',
   },
-  '12-13': { title: 'National Cocoa Day', text: 'The Maya used cacao beans as money.', icon: 'mug' },
+  '12-13': {
+    title: 'National Cocoa Day',
+    text: 'Tap your mug after stirring cocoa. The pitch climbs as bubbles escape.',
+    icon: 'mug',
+  },
   '12-14': { title: 'Monkey Day', text: 'Snow monkeys in Japan take hot spring baths.', icon: 'snow' },
   '12-17': {
     title: 'National Maple Syrup Day',
-    text: 'A gallon of syrup takes about 40 gallons of sap.',
+    text: 'Maple syrup is ready about 7 degrees Fahrenheit above the local boiling point of water.',
     icon: 'leaf',
   },
   '12-18': {
@@ -439,21 +475,16 @@ const dates: Record<string, Note> = {
     text: 'Algebra takes its name from the Arabic al-jabr.',
     icon: 'mirror',
   },
-  '12-20': {
-    title: 'Go Caroling Day',
-    text: "Astronauts played 'Jingle Bells' in space on a harmonica and sleigh bells.",
-    icon: 'note',
-  },
   '12-23': { title: 'Festivus', text: 'On Seinfeld, an aluminum pole replaces the tree.', icon: 'star' },
-  '12-26': { title: 'National Candy Cane Day', text: 'Early candy canes were plain white.', icon: 'snow' },
+  '12-26': {
+    title: 'National Candy Cane Day',
+    text: 'A priest named Gregory Keller invented a machine to bend the hooks on candy canes.',
+    icon: 'snow',
+  },
   '12-28': {
     title: 'Card Playing Day',
-    text: 'Nintendo started out making playing cards in 1889.',
+    text: 'Nintendo was already making playing cards in 1889, long before Mario.',
     icon: 'cube',
-  },
-  '12-29': {
-    text: "The first Times Square ball lit up New Year's Eve in 1907 with 100 bulbs.",
-    icon: 'star',
   },
   '12-30': {
     title: 'National Bacon Day',
@@ -499,32 +530,16 @@ function movingDay(date: Date, day: number): Note | undefined {
     }
 }
 
-// Keep fixed events in their own slots so birthdays and moving holidays
-// never change what someone else sees on subsequent dates.
-let cachedYear = 0
-let slots: Note[] = []
+// Every month and day has its own entry, including the facts behind Desk greetings.
 export function almanac(date: Date, day: number): Note {
-  const year = date.getUTCFullYear()
-  if (cachedYear !== year) {
-    const start = calendarDate(year, 1, 1)
-    const count = daysBetween(start, calendarDate(year + 1, 1, 1))
-    // Rotate the starting point each January without using the system clock.
-    let next = ((((year - 2027) * 79) % discoveries.length) + discoveries.length) % discoveries.length
-    slots = Array.from({ length: count }, (_, i) => {
-      const d = calendarDate(year, 1, i + 1)
-      const key = d.getUTCMonth() + 1 + '-' + d.getUTCDate()
-      const moving = movingDay(d, i + 1)
-      // A solemn observance takes priority over an informal celebration.
-      if (moving && key !== '1-27') return moving
-      const anniversary = history[key]
-      if (anniversary && year >= anniversary[0]) {
-        const [eventYear, text, icon] = anniversary
-        const occurred = calendarDate(eventYear, d.getUTCMonth() + 1, d.getUTCDate())
-        return { title: dateStamp.format(occurred), text, icon }
-      }
-      return dates[key] ?? discoveries[next++ % discoveries.length]
-    })
-    cachedYear = year
-  }
-  return slots[day - 1]
+  const month = date.getUTCMonth() + 1
+  const key = month + '-' + date.getUTCDate()
+  const moving = movingDay(date, day)
+  if (moving && key !== '1-27') return moving
+  if (dates[key]) return dates[key]
+  const [year, text, icon] = history[key]
+  // A preview before an event should never announce it as history.
+  if (date.getUTCFullYear() < year) return { text: 'Day ' + day + ' of ' + date.getUTCFullYear(), icon: 'clock' }
+  const occurred = calendarDate(year, month, date.getUTCDate())
+  return { title: dateStamp.format(occurred), text, icon }
 }

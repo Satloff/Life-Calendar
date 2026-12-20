@@ -1,5 +1,8 @@
 export type Artwork = string | { body: string; footer: string }
 
+// Center of the iOS shortcut buttons in the 402 × 874 reference frame.
+export const controlRow = 795
+
 // Main artwork lives between the clock and the controls. A separate footer is
 // centered on the control row in the 402 × 874 lock screen reference frame.
 export function place(width: number, height: number, content: Artwork) {
@@ -12,7 +15,7 @@ export function place(width: number, height: number, content: Artwork) {
   const footerScale = Math.min(width / 402, height / 874)
   return (
     main +
-    `<g transform="translate(${width / 2} ${(height * 788) / 874}) scale(${footerScale})">${content.footer}</g>`
+    `<g transform="translate(${width / 2} ${(height * controlRow) / 874}) scale(${footerScale})">${content.footer}</g>`
   )
 }
 
