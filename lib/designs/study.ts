@@ -1,9 +1,9 @@
-import type { ComputerOptions } from '../../lib/computer/macintosh'
-import { yearProgress } from '../../lib/calendar'
-import type { Artwork } from '../../lib/composition'
-import { yearView } from '../../lib/year-view'
-import { grid } from '../../lib/grid'
-import { orbitAccent, themes, type Theme } from '../../lib/themes'
+import type { ComputerOptions } from '../computer/macintosh'
+import { yearProgress } from '../calendar'
+import type { Artwork } from '../composition'
+import { yearView } from '../year-view'
+import { grid } from '../grid'
+import { orbitAccent, themes, type Theme } from '../themes'
 
 export interface Position {
   date: Date
@@ -18,7 +18,7 @@ export interface Position {
   accent: string
 }
 
-export { repeat } from '../../lib/repeat'
+export { repeat } from '../repeat'
 export const dot = (x: number, y: number, r: number, ink: string) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/>`
 

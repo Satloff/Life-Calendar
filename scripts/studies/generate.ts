@@ -1,4 +1,4 @@
-import { stationery } from '../../lib/computer/desk'
+import { stationery } from '../../lib/computer/stationery'
 import { material } from '../../lib/computer/wear-map'
 import { editions } from '../../lib/computer/macintosh'
 import { phones } from '../../lib/shortcut'
@@ -12,7 +12,7 @@ import { LockControls } from '../../lib/lock-controls'
 import { themes } from '../../lib/themes'
 import { dialGlyph } from '../../lib/font'
 import { studies } from './art'
-import { catalog, core, groups } from './catalog'
+import { catalog, groups } from '../../lib/designs/catalog'
 import { objects } from './objects'
 import { collection } from './collection'
 
@@ -96,10 +96,13 @@ async function generate() {
       .join('')
     const all = designs === catalog
     const groupsFilter = all
-      ? `<select id="group" aria-label="Filter designs"><option value="Core" selected>Core (${core.length})</option><option value="">All ${catalog.length} designs</option>${Object.entries(
+      ? `<select id="group" aria-label="Filter designs"><option value="" selected>All ${catalog.length} designs</option>${Object.entries(
           groups,
         )
-          .map(([name, list]) => `<option value="${name}">${name} (${list.length})</option>`)
+          .map(
+            ([name, list]) =>
+              `<option value="${name}">${name === 'Computers' ? "Theo's Desk" : name} (${list.length})</option>`,
+          )
           .join('')}</select>`
       : ''
     const birthdayControls = designs.some(({ name }) => name === 'Matches')
@@ -111,7 +114,7 @@ async function generate() {
       .replace(
         'DESK_CONTROLS\n',
         all
-          ? '<details id="desk"><summary>Customize Classic and Wear</summary><div class="settings">' +
+          ? '<details id="desk"><summary>Customize Theo&#39;s Desk</summary><div class="settings">' +
               deskControls +
               '</div></details>\n'
           : '',

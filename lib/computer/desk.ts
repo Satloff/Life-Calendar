@@ -1,3 +1,4 @@
+import { stationery, type Stationery } from './stationery'
 import { birthday, calendarDate, daysBetween, yearProgress } from '../calendar'
 import { repeat } from '../repeat'
 
@@ -85,15 +86,6 @@ const lettering = {
   C55 69 50 84 59 78L66 68Q60 86 75 70
   M80 62Q66 86 81 74M70 69l15 -3M92 56l-6 14M84 76l-.4 1"/>`,
 }
-export const stationery = {
-  rotate: 'Changing messages',
-  love: 'I love you',
-  great: 'You’re doing great!',
-  doodles: 'Monthly doodles',
-  off: 'No note',
-}
-export type Stationery = keyof typeof stationery
-
 // Neighboring dates draw from different pools. A continuous day index keeps
 // that true across New Year, even when the previous year had a leap day.
 const epoch = calendarDate(1, 1, 1)

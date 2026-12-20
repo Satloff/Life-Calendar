@@ -1,7 +1,6 @@
+import { gondola } from '../../lib/designs/objects'
 import { label } from '../../lib/label'
-import { collection } from './collection'
-import { objects } from './objects'
-import { dot, repeat, type Position, type Study } from './study'
+import { dot, repeat, type Position, type Study } from '../../lib/designs/study'
 
 function vinyl({ month, fraction, year, color: c, accent }: Position) {
   // The stylus sits at the intersection of a groove and the tonearm's fixed swing radius.
@@ -81,36 +80,6 @@ function labyrinth({ month, fraction, color: c, accent }: Position) {
     stops.join('') +
     dot(px, py, 37, c.bg) +
     dot(px, py, 27, accent)
-  )
-}
-
-function lift({ month, fraction, color: c, accent }: Position) {
-  const x = -336 + 56 * (month + fraction)
-  const cable = (x: number) => 217 - 0.43 * x
-  const peak = (x: number, y: number, w: number, ink: string) => {
-    const h = 704 - y
-    return `<g transform="translate(${x} ${y})">
-      <path d="M${-w} ${h}L0 0L${w} ${h}Z" fill="${ink}"/>
-      <path d="M${-w * 0.35 + 11} ${h * 0.35}L0 19L${w * 0.35 - 11} ${h * 0.35}L${w * 0.12} ${h * 0.28}L0 ${h * 0.42}L${-w * 0.12} ${h * 0.29}Z" fill="${c.bg}"/>
-    </g>`
-  }
-  return (
-    peak(196, 382, 218, c.future) +
-    peak(-38, 482, 219, c.done) +
-    peak(-263, 597, 148, c.done) +
-    `<path d="M-407 ${cable(-407)}L407 ${cable(407)}" stroke="${c.future}" stroke-width="7"/>
-    <path d="M-407 ${cable(-407)}L${x} ${cable(x)}" stroke="${c.done}" stroke-width="7"/>
-    ${repeat(13, (i) => {
-      const p = -336 + i * 56
-      return dot(p, cable(p), 10, p <= x ? c.done : c.future)
-    })}
-    <g transform="translate(${x} ${cable(x)})">
-      <path d="M-25 10.75L25 -10.75M0 0V70" stroke="${c.done}" stroke-linecap="round" stroke-width="15"/>
-      <rect x="-79" y="53" width="158" height="134" rx="41" fill="${accent}" stroke="${c.bg}" stroke-width="9"/>
-      <path d="M-57 127V97Q-57 74 -34 74H34Q57 74 57 97V127Z" fill="${c.bg}"/>
-      <path d="M0 68V131" stroke="${accent}" stroke-width="9"/>
-      <rect x="-17" y="150" width="34" height="8" rx="4" fill="${c.bg}"/>
-    </g>`
   )
 }
 
@@ -225,12 +194,6 @@ function zipper({ day, total, color: c, accent }: Position) {
   )
 }
 
-export const favorites = ['Switchback', 'Portico', 'Cassette', 'Matches'].map((name) => {
-  const study = [...collection, ...objects].find((item) => item.name === name)
-  if (!study) throw new Error('Missing calendar study ' + name)
-  return study
-})
-
 export const latest: Study[] = [
   { name: 'Vinyl', description: 'The needle moves inward, playing one groove each month.', draw: vinyl },
   {
@@ -238,11 +201,7 @@ export const latest: Study[] = [
     description: 'Follow one side of the spiral each month. December ends at the center.',
     draw: labyrinth,
   },
-  {
-    name: 'Gondola',
-    description: 'The car climbs toward December. Each bead on the cable marks a month boundary.',
-    draw: lift,
-  },
+  gondola,
   {
     name: 'Library',
     description: 'Twelve volumes in a year. The ribbon slips farther down the current spine each day.',

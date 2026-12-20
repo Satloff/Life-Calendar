@@ -1,33 +1,6 @@
+import { switchback } from '../../lib/designs/objects'
 import { label } from '../../lib/label'
-import { dot, repeat, type Position, type Study } from './study'
-
-function switchback({ month, fraction, lengths, color: c, accent }: Position) {
-  // Twelve straight runs, with the turn between months.
-  const step = 56,
-    half = 325
-  const direction = (i: number) => (i % 2 ? -1 : 1)
-  const x = (i: number, at: number) => direction(i) * half * (2 * at - 1)
-  const y = (i: number) => 96 + step * i
-  const route = (stop: number, until: number) =>
-    `M${-half} ${y(0)}` +
-    repeat(stop + 1, (i) =>
-      i === stop ? 'H' + x(i, until) : `H${x(i, 1)}a28 28 0 0 ${i % 2 ? 0 : 1} 0 ${step}`,
-    )
-  const background = route(11, 1)
-  const track = (d: string, ink: string) =>
-    `<path fill="none" stroke="${ink}" stroke-width="28" stroke-linecap="round" d="${d}"/>`
-  const days = repeat(12, (i) =>
-    repeat(lengths[i], (j) => dot(x(i, (j + 0.5) / lengths[i]), y(i), 3.4, c.bg)),
-  )
-  const today = x(month, fraction - 0.5 / lengths[month])
-  return (
-    track(background, c.future) +
-    track(route(month, fraction), c.done) +
-    days +
-    dot(today, y(month), 26, c.bg) +
-    dot(today, y(month), 21, accent)
-  )
-}
+import { dot, repeat, type Position, type Study } from '../../lib/designs/study'
 
 function ridgeline({ month, fraction, color: c, accent }: Position) {
   const ridge = (i: number, x: number) => {
@@ -95,11 +68,7 @@ function phase({ month, fraction, color: c, accent }: Position) {
 }
 
 export const collection: Study[] = [
-  {
-    name: 'Switchback',
-    description: 'Each row is a month. Follow the dot around the bends.',
-    draw: switchback,
-  },
+  switchback,
   {
     name: 'Ridgeline',
     description: 'One ridge per month. The sun travels across the current ridge from left to right.',

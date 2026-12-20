@@ -1,5 +1,5 @@
 import { mountDesk } from './computer-controls'
-import { catalog, core, groups } from './catalog'
+import { catalog, groups } from '../../lib/designs/catalog'
 import { mount } from './viewer'
 
-mount(catalog, { Core: core, ...groups }, mountDesk)
+mount(catalog, groups, mountDesk)

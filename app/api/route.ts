@@ -1,3 +1,4 @@
+import { designs } from '@/lib/designs'
 import { NextResponse } from 'next/server'
 
 import { themes } from '@/lib/themes'
@@ -6,6 +7,18 @@ const DOCS = {
   name: 'Life Calendar API',
   description: 'Generate dynamic wallpapers to track your year and life progress',
   baseUrl: 'https://life-cal-theo.vercel.app',
+  collection: {
+    path: '/api/collection/{design}',
+    designs: designs.map((item) => item.id),
+    description: 'Daily PNGs with optional facts. Use notes=0 to hide facts.',
+    desk: {
+      path: '/api/collection/theos-desk',
+      wear: '1 to age the computer. Defaults to Classic.',
+      sticky: ['rotate', 'love', 'great', 'doodles', 'off'],
+      desk: '0 to hide the tea and desk details in Wear',
+      print: '0 to hide the Polaroid',
+    },
+  },
   endpoints: {
     '/api/days': {
       description: 'Year progress as a grid of 365 or 366 days',
@@ -47,11 +60,13 @@ const DOCS = {
     },
     notes: {
       type: 'string',
-      description: 'Orbit accepts notes=1 to show daily facts. Classic and Wear show them unless notes=0.',
+      description:
+        'The collection, Classic and Wear show daily facts unless notes=0. Use notes=1 to enable facts on /api/orbit.',
     },
     color: {
       type: 'string',
-      description: 'Classic and Wear only. Override the background with six hexadecimal digits, e.g. 809eb2.',
+      description:
+        'Theo’s Desk, including /api/classic and /api/wear. Override the background with six hexadecimal digits, e.g. 809eb2.',
     },
     tz: {
       type: 'string',
@@ -68,7 +83,7 @@ const DOCS = {
       type: 'string',
       default: 'null',
       description:
-        'Public image URL. Classic and Wear put the photo in the Polaroid. Other layouts use it as the background.',
+        'Public image URL. Both modes of Theo’s Desk put the photo in the Polaroid. Other layouts use it as the background.',
     },
   },
   usage: {

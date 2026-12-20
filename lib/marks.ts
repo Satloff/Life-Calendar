@@ -62,26 +62,6 @@ export function monthGrid(year: number, current: number, special: number, colors
   return labels + dots.render()
 }
 
-export function quarterBands(year: number, current: number, special: number, colors: Ink, text = lettering) {
-  const dots = field(current, special, colors)
-  let labels = ''
-  grid('quarters', year).panels.forEach(({ first, count, label, offset }, q) => {
-    const y = 150 + q * 231
-    const active = current >= first && current < first + count
-    const ink = active ? colors.now : colors.done
-    labels += text(label, -374, y + 78, 76, ink, 'left')
-    const completed = Math.min(count, Math.max(0, current - first + 1))
-    labels += text(Math.floor((completed * 100) / count) + '%', -370, y + 130, 37, ink, 'left')
-    for (let i = 0; i < count; i++) {
-      const slot = offset + i
-      const x = -215 + Math.floor(slot / 7) * 44
-      const cy = y + (slot % 7) * 27
-      dots.mark(first + i, x, cy, 16, false, 1.7)
-    }
-  })
-  return labels + dots.render()
-}
-
 export function weekGrid(birth: Date, current: number, colors: Ink, text = lettering) {
   const dots = field(current, -1, colors)
   let labels = ''

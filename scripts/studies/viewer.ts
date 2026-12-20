@@ -2,7 +2,7 @@ import type { mountDesk } from './computer-controls'
 import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
 import { compose } from '../../lib/composition'
 import { themes, type ThemeName } from '../../lib/themes'
-import { render, studyPalette, type Study } from './study'
+import { render, studyPalette, type Study } from '../../lib/designs/study'
 
 export function mount(collection: Study[], groups: Record<string, Study[]> = {}, setup?: typeof mountDesk) {
   const filter = document.querySelector<HTMLSelectElement>('#group')
@@ -101,8 +101,8 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {},
     focused = index
     section.classList.toggle('focused', index !== null)
     const group = filter?.value ? groups[filter.value] : collection
-    section.classList.toggle('pair', index === null && group === groups.Computers)
-    section.classList.toggle('core', index === null && group === groups.Core)
+    section.classList.toggle('solo', index === null && group === groups.Computers)
+    section.classList.toggle('core', index === null && group === collection)
     figures.forEach(
       (figure, i) => (figure.hidden = index !== null ? index !== i : !group.includes(collection[i])),
     )

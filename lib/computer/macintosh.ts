@@ -1,5 +1,6 @@
 import { instantPrint, type Print } from './instant-print'
-import { desk, type Stationery } from './desk'
+import { desk } from './desk'
+import type { Stationery } from './stationery'
 import { material } from './wear-map'
 import { progressLine, yearSummary } from '../year-view'
 import { type Theme } from '../themes'
@@ -259,6 +260,7 @@ function computer(date: Date, event: Message | null, t: number, props: string) {
 }
 
 export type ComputerOptions = {
+  wear?: boolean
   count?: boolean
   details?: boolean
   choice?: Stationery

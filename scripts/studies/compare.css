@@ -5,5 +5,5 @@
 .settings select{max-width:60vw}
 dialog small{text-align:left}
 @media(min-width:1080px){main:has(#group) section.core:not(.focused){grid-template-columns:repeat(4,minmax(0,1fr));max-width:max(106vh,950px)}}
-main:has(#group) section.pair:not(.focused){grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+main:has(#group) section.solo:not(.focused){grid-template-columns:1fr;max-width:320px}
 @media(max-width:590px){.settings{display:grid;gap:10px}.settings .row,.settings label{justify-content:space-between}}

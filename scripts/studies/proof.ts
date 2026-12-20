@@ -10,10 +10,10 @@ import { compose, place } from '../../lib/composition'
 import { themes } from '../../lib/themes'
 import { illustration, studies } from './art'
 import { collection } from './collection'
-import { groups } from './catalog'
+import { groups } from '../../lib/designs/catalog'
 import { latest } from './mix'
 import { objects } from './objects'
-import { render, studyPalette, type Study } from './study'
+import { render, studyPalette, type Study } from '../../lib/designs/study'
 import { calendarDate } from '../../lib/calendar'
 
 const clockFont = parse(
@@ -85,7 +85,6 @@ async function proof() {
     ['footer', [0, 1, 2], [quarter, groups.Favorites[1], groups.Favorites[4]]],
     ['quarters', [0, 1, 2], examples, [calendarDate(2027, 1, 1), defaultDate, calendarDate(2027, 11, 25)]],
     ['calendars', [0, 1, 2, 3, 4], groups.Calendars],
-    ['originals', [0, 1, 2, 3, 4], groups.Originals],
     ['compare-1', [0, 1, 2, 3], latest],
     ['compare-2', [4, 5, 6, 7], latest],
     ['favorites', [0, 1, 2, 3, 4], groups.Favorites],

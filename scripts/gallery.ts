@@ -62,15 +62,18 @@ const switches = Object.keys(themes)
   .map((key) => `<option value="${key}">${key[0].toUpperCase() + key.slice(1)}</option>`)
   .join('')
 const screens = layouts
+  .filter((l) => l !== 'wear')
   .map((layout) => {
     const theme = defaultThemes[layout]
+    const desk = layout === 'classic'
     return `<figure data-theme="${theme}" style="${palette(theme)}">
     <div class="screen">
       ${renderToStaticMarkup(createElement(LockControls))}
       <div class="clock"><span>${captions[0]}</span><b>9:41</b></div>
-      ${dates.map((d, i) => `<div class="view" ${i ? 'hidden' : ''}>${example(d, layout)}</div>`).join('')}
+      ${dates.map((d, i) => `<div class="view" ${i ? 'hidden' : ''}>${example(d, layout)}${desk ? '<div hidden class="wear">' + example(d, 'wear') + '</div>' : ''}</div>`).join('')}
     </div>
-    <figcaption>${layout}</figcaption>
+    <figcaption>${desk ? "Theo's Desk" : layout}</figcaption>
+    ${desk ? '<select aria-label="Desk mode" id="mode"><option>Classic</option><option>Wear</option></select>' : ''}
   </figure>`
   })
   .join('')
@@ -80,4 +83,4 @@ const page = readFileSync('scripts/gallery.html', 'utf8')
   .replace('<!-- themes -->', switches)
   .replace('<!-- screens -->', screens)
   .replace('/* data */', 'const palettes=' + JSON.stringify(styles) + ', dates=' + JSON.stringify(captions))
-writeFileSync('docs/gallery.html', page)
+writeFileSync('docs/gallery.html', page.replace(/[ \t]+$/gm, ''))

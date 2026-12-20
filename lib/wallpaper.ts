@@ -65,12 +65,16 @@ export async function wallpaper(req: Request, layout: Layout) {
   const p = getParams(req.url)
   const color = palette(layout, p).bg
   const print = isComputer(layout) ? await instantPhoto(p.bg) : undefined
-  const base = isComputer(layout) ? undefined : await background(p.bg, p.width, p.height, color)
+  return pngResponse(p, color, artwork(layout, p, print), isComputer(layout))
+}
+
+export async function pngResponse(p: WallpaperParams, color: string, svg: Buffer, computer: boolean) {
+  const base = computer ? undefined : await background(p.bg, p.width, p.height, color)
   const canvas = base
     ? sharp(base)
     : sharp({ create: { width: p.width, height: p.height, channels: 3, background: color } })
   const image = await canvas
-    .composite([{ input: artwork(layout, p, print) }])
+    .composite([{ input: svg }])
     .png()
     .toBuffer()
   return new Response(new Uint8Array(image), {

@@ -55,6 +55,7 @@ function draw() {
   status.textContent = hint
   const settings = desk.options(themes[palette.value as ThemeName] ?? desktop)
   figures.forEach((figure, i) => {
+    figure.hidden = (editions[i] === 'Wear') !== settings.wear
     const screen = figure.querySelector<HTMLElement>('.phone')!
     screen.style.color = settings.colors.done
     screen.style.aspectRatio = phone.width + '/' + phone.height
@@ -151,7 +152,7 @@ figures.forEach((figure, i) => {
     const image = new Image()
     image.src = figure.querySelector('img')!.src
     const { width, height } = phones[size.selectedIndex]
-    const filename = editions[i] + '-' + calendar.value + '.png'
+    const filename = 'Theos-Desk-' + editions[i] + '-' + calendar.value + '.png'
     try {
       await image.decode()
       const canvas = document.createElement('canvas')

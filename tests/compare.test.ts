@@ -6,17 +6,17 @@ import { calendarDate, parseDate } from '../lib/calendar'
 import { compose, type Artwork } from '../lib/composition'
 import { orbit } from '../lib/orbit'
 import { themes } from '../lib/themes'
-import { catalog, core, groups } from '../scripts/studies/catalog'
-import { render } from '../scripts/studies/study'
+import { catalog, groups } from '../lib/designs/catalog'
+import { render } from '../lib/designs/study'
 
 const page = readFileSync('docs/compare.html', 'utf8')
 
 test('Every layout has one phone and belongs to one filter', () => {
-  assert.match(page, /<option value="Core" selected>Core \(12\)<\/option>/)
-  assert.deepEqual(core, catalog.slice(0, 12))
+  assert.match(page, /<option value="" selected>All 11 designs<\/option>/)
+  assert.equal(catalog.length, 11)
   assert.deepEqual(
     groups.Computers.map((item) => item.name),
-    ['Classic', 'Wear'],
+    ["Theo's Desk"],
   )
   const names = catalog.map((item) => item.name)
   assert.deepEqual(names.slice(0, 4), ['Days', 'Months', 'Life', 'Orbit'])
@@ -55,6 +55,7 @@ test('The offline comparison follows the selected day, birthday and filter, incl
     }
     return { hidden: false, button, img, querySelector: (name: string) => (name === 'button' ? button : {}) }
   })
+  const mode = { value: 'classic', onchange() {} }
   const desk = { hidden: false, open: false }
   const color = { value: '', oninput() {} }
   const reset = { disabled: true, onclick() {} }
@@ -66,6 +67,7 @@ test('The offline comparison follows the selected day, birthday and filter, incl
     '#birthday': showBirthday,
     '#theme': theme,
     '#desk': desk,
+    '#mode': mode,
     '#count': { checked: true },
     '#details': { checked: true },
     '#note': { value: 'rotate' },
@@ -105,32 +107,34 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   group.onchange()
   assert.deepEqual(visible(), groups.Computers)
   assert.ok(desk.open)
-  const classic = catalog.indexOf(groups.Computers[0])
-  const wear = classic + 1
+  const deskIndex = catalog.indexOf(groups.Computers[0])
   color.value = '#142638'
   color.oninput()
-  for (const i of [classic, wear]) {
-    assert.ok(svg(i).includes('fill="#142638"'))
-    assert.ok(svg(i).includes('Happy 27th Birthday!'))
-    assert.ok(svg(i).includes('data-caption="daily"'))
-    assert.ok(svg(i).includes('data-footer="progress"'))
+  for (const value of ['classic', 'wear']) {
+    mode.value = value
+    mode.onchange()
+    assert.equal(svg(deskIndex).includes('id="patina"'), value === 'wear')
+    assert.ok(svg(deskIndex).includes('fill="#142638"'))
+    assert.ok(svg(deskIndex).includes('Happy 27th Birthday!'))
+    assert.ok(svg(deskIndex).includes('data-caption="daily"'))
+    assert.ok(svg(deskIndex).includes('data-footer="progress"'))
   }
-  figures[wear].button.onclick()
+  figures[deskIndex].button.onclick()
   notes.checked = false
   notes.onchange()
-  assert.ok(!svg(wear).includes('data-caption'))
-  assert.ok(svg(wear).includes('Happy 27th Birthday!'))
+  assert.ok(!svg(deskIndex).includes('data-caption'))
+  assert.ok(svg(deskIndex).includes('Happy 27th Birthday!'))
   notes.checked = true
   theme.value = 'sage'
   theme.onchange()
-  assert.ok(svg(wear).includes('fill="' + themes.sage.bg + '"'))
+  assert.ok(svg(deskIndex).includes('fill="' + themes.sage.bg + '"'))
   assert.ok(reset.disabled)
   back.onclick()
   theme.value = 'paper'
   theme.onchange()
-  group.value = 'Core'
+  group.value = ''
   group.onchange()
-  assert.deepEqual(visible(), core)
+  assert.deepEqual(visible(), catalog)
   group.value = 'Favorites'
   group.onchange()
   assert.deepEqual(visible(), groups.Favorites)
@@ -153,7 +157,7 @@ test('The offline comparison follows the selected day, birthday and filter, incl
 })
 
 test('Matches replaces just the active month on the birthday, including leap birthdays', () => {
-  const matches = core.find((item) => item.name === 'Matches')!
+  const matches = catalog.find((item) => item.name === 'Matches')!
   const birth = parseDate('2000-02-29')
   for (const year of [2027, 2028]) {
     const total = year === 2027 ? 365 : 366
@@ -176,7 +180,7 @@ test('Matches replaces just the active month on the birthday, including leap bir
 })
 
 test('The shared countdown handles singular, leap and final days', () => {
-  const gondola = core.find((item) => item.name === 'Gondola')!
+  const gondola = catalog.find((item) => item.name === 'Gondola')!
   for (const [date, expected] of [
     ['2027-07-20', '164 days left in 2027'],
     ['2027-12-30', '1 day left in 2027'],
@@ -189,8 +193,8 @@ test('The shared countdown handles singular, leap and final days', () => {
 })
 
 test('Quarters puts each date in a distinct Sunday-aligned cell of the right quadrant', () => {
-  const quarters = core.find((item) => item.name === 'Quarters')!
-  assert.ok(catalog.some((item) => item.name === 'Bands'))
+  const quarters = catalog.find((item) => item.name === 'Quarters')!
+  assert.ok(!catalog.some((item) => item.name === 'Bands'))
   for (const year of [2027, 2028]) {
     const cells = new Set<string>()
     const sizes = [0, 0, 0, 0]
