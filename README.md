@@ -20,7 +20,7 @@ Open the Orbit preview in a browser. Drag the slider or use the arrows to read d
 
 The Polaroid sits behind the top left corner of each case, opposite a pink rubber duck. Under **Polaroid**, click **Choose photo**, drag and zoom to frame it, then click **Use photo**. Both previews and saved PNGs include the crop. Your photo stays on your device and clears when you reload the gallery.
 
-The handwritten sticky note alternates every two weeks and reads “I love you” on birthdays and Valentine’s Day. Choose **Sticky note** to keep one message, switch to monthly doodles or remove it. **Desk details on Wear** adds a mug of tea that refills on Mondays and a pencil that gets shorter over the year. On birthdays a cupcake takes the mug’s place.
+**Changing messages** mixes two handwritten messages with nine doodles. [The sticky note changes daily](docs/Changing-notes.png) and stays the same whenever you revisit a date. Birthdays and Valentine’s Day show “I love you.” If a birthday falls on February 13 or 15, Valentine’s Day gets the heart doodle instead. Choose **Sticky note** to keep one message, switch to monthly doodles or remove it. **Desk details on Wear** adds a mug of tea that refills on Mondays and a pencil that gets shorter over the year. On birthdays a cupcake takes the mug’s place.
 
 [Open the core gallery](docs/compare.html). The core collection has twelve designs. It combines [Days, Months, Life, Orbit and Quarters](docs/calendars.png) with [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png), plus Classic and Wear. Choose **All 33 designs** to revisit the other studies, including the [originals](docs/originals.png) and the horizontal quarter layout under **Bands**.
 

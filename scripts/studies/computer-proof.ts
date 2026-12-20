@@ -30,6 +30,21 @@ async function proof() {
     .composite(pair)
     .png()
     .toFile('docs/Sticky-notes.png')
+  const days = await Promise.all(
+    [13, 14, 15, 16].map(async (day, i) => ({
+      input: await wallpaper(calendarDate(2027, 7, day), 'Classic')
+        .extract({ left: 150, top: 760, width: 840, height: 960 })
+        .resize(420)
+        .png()
+        .toBuffer(),
+      left: i * 423,
+      top: 0,
+    })),
+  )
+  await sharp({ create: { width: 1689, height: 480, channels: 3, background: '#edeae3' } })
+    .composite(days)
+    .png()
+    .toFile('docs/Changing-notes.png')
   const stages: [Edition, string][] = [
     ['Classic', '07-20'],
     ['Classic', '04-13'],

@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { calendarDate, parseDate } from '../lib/calendar'
 import { compose } from '../lib/composition'
 import { phones } from '../lib/shortcut'
+import { changingNote } from '../lib/computer/desk'
 import { screenEvent } from '../lib/computer/crt'
 import { desktopBlue, editions, macintosh } from '../lib/computer/macintosh'
 import { cropSquare } from '../scripts/studies/photo'
@@ -69,14 +70,40 @@ test('Wear keeps a fixed surface as the drive fractures and the lower panel swin
   )
 })
 
+test('Changing messages keeps a stable daily mix through leap days, birthdays and New Year', () => {
+  for (const birth of [
+    null,
+    ...['01-01', '02-13', '02-14', '02-15', '02-29', '12-31'].map((md) => parseDate('2000-' + md)),
+  ]) {
+    const start = calendarDate(2026, 12, 31)
+    let previous = changingNote(start, birth)
+    const seen = new Set<string>()
+    for (let i = 1; i <= 732; i++) {
+      const date = calendarDate(2027, 1, i)
+      const current = changingNote(date, birth)
+      assert.notEqual(current, previous, date.toISOString())
+      seen.add(current)
+      previous = current
+    }
+    assert.equal(seen.size, 11)
+  }
+  for (const day of [13, 15]) {
+    const birth = calendarDate(2000, 2, day)
+    assert.equal(changingNote(calendarDate(2027, 2, day), birth), 'love')
+    assert.equal(changingNote(calendarDate(2027, 2, 14), birth), 'heart')
+  }
+})
+
 test('Handwritten notes rotate together, with personal greetings and separate desk props', () => {
   for (const worn of [false, true]) {
     const noteOn = (iso: string, birth: Date | null = null) =>
       svg(parseDate(iso)!, worn, birth).match(/data-note="([^"]+)"/)?.[1]
-    assert.equal(noteOn('2027-01-14'), 'love')
-    assert.equal(noteOn('2027-01-15'), 'great')
+    assert.deepEqual(
+      [13, 14, 15, 16].map((day) => noteOn('2027-07-' + day)),
+      ['boat', 'great', 'love', 'star'],
+    )
     assert.equal(noteOn('2027-02-14'), 'love')
-    assert.equal(noteOn('2027-12-30'), 'great')
+    assert.equal(noteOn('2027-12-30'), 'cat')
     assert.equal(noteOn('2027-12-30', parseDate('1990-12-30')), 'love')
   }
   const christmas = parseDate('2027-12-25')!

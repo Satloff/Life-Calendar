@@ -1,4 +1,4 @@
-import { birthday, yearProgress } from '../calendar'
+import { birthday, calendarDate, daysBetween, yearProgress } from '../calendar'
 import { repeat } from '../repeat'
 
 // All objects live in the same 300-unit front elevation as the case. The
@@ -94,23 +94,59 @@ export const stationery = {
 }
 export type Stationery = keyof typeof stationery
 
-function sticky(date: Date, day: number, party: boolean, choice: Stationery, weathered: boolean) {
+// Neighboring dates draw from different pools. A continuous day index keeps
+// that true across New Year, even when the previous year had a leap day.
+const epoch = calendarDate(1, 1, 1)
+const doodles: Drawing[][] = [
+  ['cat', 'boat', 'smile', 'ghost', 'heart'],
+  ['peaks', 'call', 'backup', 'star'],
+]
+
+// A date always gives the same result, even when previewed out of order.
+function shuffle(seed: number) {
+  const x = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b)
+  return (x ^ (x >>> 16)) >>> 0
+}
+
+export function changingNote(date: Date, birth: Date | null): Drawing | keyof typeof lettering {
+  const year = date.getUTCFullYear()
+  const day = daysBetween(epoch, date)
+  const side = day % 2
+  const valentine = date.getUTCMonth() === 1 && date.getUTCDate() === 14
+  const isBirthday = (d: Date) => birthday(birth, d.getUTCFullYear())?.getTime() === d.getTime()
+  if (isBirthday(date)) return 'love'
+  const neighbor = (offset: number) => calendarDate(year, date.getUTCMonth() + 1, date.getUTCDate() + offset)
+  const nextToBirthday = birth && (isBirthday(neighbor(-1)) || isBirthday(neighbor(1)))
+  if (valentine) return nextToBirthday ? 'heart' : 'love'
+
+  // Mix in one drawing per three days. An extra drawing protects a greeting
+  // when an adjacent day would otherwise repeat “I love you”.
+  const nearValentine = date.getUTCMonth() === 1 && Math.abs(date.getUTCDate() - 14) === 1
+  const message = side === 0 ? 'love' : 'great'
+  const wouldRepeat = message === 'love' && (nearValentine || nextToBirthday)
+  const doodleDay = shuffle(Math.floor(day / 3)) % 3 === day % 3
+  if (!doodleDay && !wouldRepeat) return message
+  const pool = doodles[side]
+  const options = nearValentine ? pool.filter((item) => item !== 'heart') : pool
+  return options[shuffle(day) % options.length]
+}
+
+function sticky(date: Date, birth: Date | null, choice: Stationery, weathered: boolean) {
   if (choice === 'off') return ''
-  const month = date.getUTCMonth()
-  const message =
+  const drawing =
     choice === 'rotate'
-      ? party || (month === 1 && date.getUTCDate() === 14) || Math.floor((day - 1) / 14) % 2 === 0
-        ? 'love'
-        : 'great'
-      : choice
-  const drawing = message === 'doodles' ? notes[month] : message
+      ? changingNote(date, birth)
+      : choice === 'doodles'
+        ? notes[date.getUTCMonth()]
+        : choice
+  const isText = drawing === 'love' || drawing === 'great'
+  const message = isText ? drawing : 'doodles'
   const base = drawing === 'heart' ? '#ffa394' : drawing === 'cat' ? '#a9dcca' : '#f9e578'
   const shape = 'M0 0H100L99 72Q98 86 80 91Q45 97 -2 94Q1 51 0 0Z'
   const tilt = message === 'great' ? 4.5 : -5.5
-  const text =
-    message === 'doodles'
-      ? `<path transform="translate(1 -1) scale(1.29)" d="${ink[notes[month]]}"/>`
-      : lettering[message]
+  const text = !isText
+    ? `<path transform="translate(1 -1) scale(1.29)" d="${ink[drawing]}"/>`
+    : lettering[drawing]
   return `<g data-note="${drawing}" aria-label="${stationery[message]}" transform="translate(-54 280) rotate(${tilt}) scale(.96) translate(-50 -48)">
     <path d="M1 1H101L106 94L85 102L0 99Z" fill="#2c2113" opacity=".14"/>
     <path d="M1 1H101L102 89L85 97L0 98Z" fill="#2c2113" opacity=".25"/>
@@ -246,7 +282,7 @@ export function desk(date: Date, birth: Date | null, t: number, details: boolean
   const { day, year } = yearProgress(date)
   const party = birthday(birth, year)?.getTime() === date.getTime()
   const winter = date.getUTCMonth() === 11 && date.getUTCDate() >= 20 && date.getUTCDate() <= 25
-  const note = sticky(date, day, party, choice, t > 0)
+  const note = sticky(date, birth, choice, t > 0)
   const objects = details && (party || day >= 4)
   if (!note && !objects) return ''
   return `<g>${materials}${note}
