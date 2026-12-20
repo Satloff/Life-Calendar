@@ -20,7 +20,7 @@ In the [offline preview](docs/computers.html), select Wear and press **Play** to
 
 ## iPhone setup
 
-1. Choose a layout, phone and theme in the configurator. Add a birthday or public photo URL if desired. Select **Copy URL** under **Create Shortcut**. The preview date never goes into this link.
+1. Choose a layout, phone and theme in the configurator. Add a birthday or public photo URL if desired. For **Theo's Desk**, turn on **Polaroid** and paste a public link into **Polaroid image URL**. The same `bg` parameter works across all layouts, including the original Classic and Wear links. Select **Copy URL** under **Create Shortcut**. The preview date never goes into this link.
 2. In Shortcuts, create a daily Time of Day automation. Choose Run Immediately.
 3. Add **Get Contents of URL** with your copied link, then **Set Wallpaper Photo** for the lock screen. Disable Crop to Subject and Show Preview if offered.
 4. Run it once to check permissions and placement.

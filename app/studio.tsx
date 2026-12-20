@@ -26,9 +26,49 @@ function useLocalDay(initialDate: string) {
     }
     refresh()
     const timer = setInterval(refresh, 60000)
-    return () => clearInterval(timer)
+    window.addEventListener('pageshow', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('pageshow', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [])
   return local
+}
+
+function PhotoField({
+  value,
+  onChange,
+  polaroid,
+}: {
+  value?: string
+  onChange: (url: string) => void
+  polaroid?: boolean
+}) {
+  const disabled = polaroid === false
+  return (
+    <label className="photo-field">
+      {polaroid === undefined ? 'Photo URL' : 'Polaroid image URL'} <span>(optional)</span>
+      <input
+        type="url"
+        inputMode="url"
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder={polaroid === undefined ? 'https://' : 'https://example.org/me.jpg'}
+        value={value ?? ''}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {polaroid !== undefined && (
+        <small>
+          {disabled
+            ? 'Turn on Polaroid to use a photo.'
+            : 'Use a public image link. The photo is cropped to a square.'}
+        </small>
+      )}
+    </label>
+  )
 }
 
 function DeskOptions({
@@ -89,6 +129,11 @@ function DeskOptions({
           </label>
         )}
       </div>
+      <PhotoField
+        polaroid={polaroid !== false}
+        value={settings.photo}
+        onChange={(photo) => change({ photo })}
+      />
     </div>
   )
 }
@@ -187,7 +232,7 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
                   Daily facts and events
                 </label>
               </div>
-              <div className="pair">
+              <div className={desk ? undefined : 'pair'}>
                 <div>
                   <span className="field-label">
                     Birthdate <span>(optional)</span>
@@ -199,19 +244,9 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
                     birth
                   />
                 </div>
-                {(!desk || settings.polaroid !== false) && (
-                  <label>
-                    {desk ? 'Polaroid URL' : 'Photo URL'} <span>(optional)</span>
-                    <input
-                      type="url"
-                      placeholder="https://example.com/photo.jpg"
-                      value={settings.photo ?? ''}
-                      onChange={(e) => change({ photo: e.target.value })}
-                    />
-                  </label>
-                )}
+                {!desk && <PhotoField value={settings.photo} onChange={(photo) => change({ photo })} />}
               </div>
-              {(settings.birth || settings.photo) && (
+              {(settings.birth || (settings.photo && (!desk || settings.polaroid !== false))) && (
                 <small>Your link includes the details you enter. Keep it private.</small>
               )}
             </div>

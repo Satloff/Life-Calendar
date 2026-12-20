@@ -40,6 +40,8 @@ test('Every layout has one phone and belongs to one filter', () => {
 
 test('The offline comparison follows the selected day, birthday and filter, including after zoom', () => {
   const slider = { value: '201', max: '365', setAttribute() {}, oninput() {} }
+  const preview = { value: '2027-07-20', onchange() {} }
+  const next = { onclick() {} }
   const group = { value: '', onchange() {} }
   const notes = { checked: true, onchange() {} }
   const birth = { value: '', onchange() {} }
@@ -61,6 +63,8 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   const reset = { disabled: true, onclick() {} }
   const theme = { value: 'paper', onchange() {} }
   const fields: Record<string, unknown> = {
+    '#preview-date': preview,
+    '#next': next,
     '#day': slider,
     '#group': group,
     '#birth': birth,
@@ -154,6 +158,20 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   group.onchange()
   assert.equal(visible().length, catalog.length)
   assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), false)))
+  for (const year of [2026, 2028, 2100]) {
+    preview.value = year + '-01-01'
+    preview.onchange()
+    assert.equal(slider.max, year === 2028 ? '366' : '365')
+    showBirthday.onclick()
+    assert.equal(preview.value, year + (year === 2028 ? '-02-29' : '-02-28'))
+    assert.match(svg(matches), /data-celebration="birthday"/)
+    slider.value = slider.max
+    slider.oninput()
+    assert.equal(preview.value, year + '-12-31')
+    next.onclick()
+    assert.equal(preview.value, year + 1 + '-01-01')
+    assert.equal(slider.value, '1')
+  }
 })
 
 test('Matches replaces just the active month on the birthday, including leap birthdays', () => {

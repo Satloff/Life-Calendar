@@ -10,7 +10,9 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {},
   const slider = document.querySelector<HTMLInputElement>('#day')!
   const picker = document.querySelector<HTMLSelectElement>('#theme')!
   const notes = document.querySelector<HTMLInputElement>('#notes')!
-  const output = document.querySelector('output')!
+  const preview = document.querySelector<HTMLInputElement>('#preview-date')!
+  const now = new Date()
+  let date = parseDate(preview.value) ?? calendarDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
   const previous = document.querySelector<HTMLButtonElement>('#previous')!
   const next = document.querySelector<HTMLButtonElement>('#next')!
   const section = document.querySelector('section')!
@@ -56,15 +58,17 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {},
         )
   figures.forEach((figure) => observer?.observe(figure))
   function draw() {
+    const { year, day, total } = yearProgress(date)
     const dob = parseDate(birth?.value ?? null)
-    const birthdate = dob && dob.getUTCFullYear() <= 2027 ? dob : null
-    const day = Number(slider.value)
-    const date = calendarDate(2027, 1, day)
+    const birthdate = dob && dob.getUTCFullYear() <= year ? dob : null
     const when = clock.format(date)
-    previous.disabled = day === 1
-    next.disabled = day === Number(slider.max)
-    output.textContent = when.split(', ')[1] + ', 2027'
-    slider.setAttribute('aria-valuetext', when)
+    preview.value = date.toISOString().slice(0, 10)
+    if (birth) birth.max = preview.value.slice(0, 4) + '-12-31'
+    previous.disabled = preview.value === preview.min
+    next.disabled = preview.value === preview.max
+    slider.max = String(total)
+    slider.value = String(day)
+    slider.setAttribute('aria-valuetext', when + ', ' + year)
     status.textContent =
       focused === null ? hint : 'The PNG includes only the wallpaper, without the clock and controls.'
     figures.forEach((figure, i) => {
@@ -130,12 +134,13 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {},
     showBirthday.onclick = () => {
       const sample = !birth.value
       if (sample) birth.value = '1992-08-12'
-      const date = birthday(parseDate(birth.value), 2027)
-      if (!date) {
-        status.textContent = 'Enter a birthdate in 2027 or earlier.'
+      const year = date.getUTCFullYear()
+      const occasion = birthday(parseDate(birth.value), year)
+      if (!occasion) {
+        status.textContent = 'Enter a birthdate in ' + year + ' or earlier.'
         return
       }
-      slider.value = String(yearProgress(date).day)
+      date = occasion
       draw()
       if (sample) status.textContent = 'Using August 12, 1992 as a sample birthday. Enter yours to change it.'
     }
@@ -145,19 +150,26 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {},
     if (event.key === 'Escape' && !frame?.open && focused !== null) focusOn(null)
   })
   function step(amount: number) {
-    slider.value = String(Math.max(1, Math.min(Number(slider.max), Number(slider.value) + amount)))
+    date = calendarDate(date.getUTCFullYear(), 1, Number(slider.value) + amount)
     draw()
   }
   previous.onclick = () => step(-1)
   next.onclick = () => step(1)
-  slider.oninput = notes.onchange = draw
+  preview.onchange = () => {
+    date = parseDate(preview.value) ?? date
+    draw()
+  }
+  slider.oninput = () => {
+    date = calendarDate(date.getUTCFullYear(), 1, Number(slider.value))
+    draw()
+  }
+  notes.onchange = draw
   picker.onchange = desk?.resetColor ?? draw
   save.onclick = async () => {
     if (focused === null) return
     const image = new Image()
     image.src = figures[focused].querySelector('img')!.src
-    const date = calendarDate(2027, 1, Number(slider.value)).toISOString().slice(0, 10)
-    const filename = collection[focused].name + '-' + date + '.png'
+    const filename = collection[focused].name + '-' + preview.value + '.png'
     try {
       await image.decode()
       const canvas = document.createElement('canvas')

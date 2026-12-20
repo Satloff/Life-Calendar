@@ -178,7 +178,6 @@ legend b {
 }
 .swatches,
 .checks,
-.copy,
 .preview-heading,
 .timeline,
 .paint,
@@ -239,7 +238,7 @@ input[type='checkbox']:checked {
 }
 .pair {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: minmax(148px, 1fr) 1.2fr;
   gap: 12px;
 }
 .desk {
@@ -288,8 +287,16 @@ input[type='checkbox']:checked {
   color: var(--ink);
   font-weight: 600;
 }
+.photo-field small {
+  margin-top: 6px;
+}
+.photo-field input:disabled {
+  opacity: 0.55;
+}
 .copy {
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 8px;
   margin: 12px 0 8px;
 }
 .copy input {
@@ -298,6 +305,8 @@ input[type='checkbox']:checked {
   font-size: 12px;
 }
 .copy button {
+  padding-inline: 16px;
+  min-width: calc(8ch + 34px);
   white-space: nowrap;
 }
 .instructions p {
@@ -632,6 +641,11 @@ footer output:after {
   }
   input {
     font-size: 16px;
+  }
+}
+@media (max-width: 440px) {
+  .copy {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 400px) {

@@ -23,7 +23,7 @@ input[type=range]{margin:0;min-width:80px;width:100%;height:36px}
 .stepper button{width:38px;height:36px;font-size:24px;border-radius:6px}
 .stepper button:hover{background:#0001}
 .stepper button:disabled{opacity:.3;cursor:default}
-output{width:142px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+#preview-date{text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3vw;margin:clamp(25px,4vh,60px) auto 0;max-width:max(104vh,950px)}
 @media(min-width:1080px){main:has(#group) section:not(.focused){grid-template-columns:repeat(5,minmax(0,1fr));gap:3vw 2.4vw;max-width:max(132vh,1100px)}}
 figure{margin:0;text-align:center}
@@ -54,14 +54,14 @@ DESK_STYLE
 </header>
 <aside>
 <div class="stepper">
-<button id="previous" aria-label="Previous day">‹</button><output for="day"></output><button id="next" aria-label="Next day">›</button>
+<button id="previous" aria-label="Previous day">‹</button><input id="preview-date" type="date" min="0001-01-01" max="9999-12-31" aria-label="Preview date"><button id="next" aria-label="Next day">›</button>
 </div>
-<input id="day" type="range" min="1" max="365" value="201" aria-label="Day of the year">
+<input id="day" type="range" min="1" aria-label="Day of the year">
 </aside>
 DESK_CONTROLS
 <section>SCREENS</section>
 <footer hidden><button id="all">Back to gallery</button><button id="save">Save wallpaper</button></footer>
-<small role="status">Select a phone to enlarge it and save the wallpaper. Drag the slider to move through 2027.</small>
+<small role="status">Select a phone to enlarge it and save the wallpaper. Pick a date or drag the slider through the year.</small>
 </main>
 PHOTO_DIALOG
 <script>LOGIC</script>

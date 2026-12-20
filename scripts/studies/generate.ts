@@ -106,7 +106,7 @@ async function generate() {
           .join('')}</select>`
       : ''
     const birthdayControls = designs.some(({ name }) => name === 'Matches')
-      ? `<label>Birthdate<input id="birth" type="date" min="0001-01-01" max="2027-12-31"></label>
+      ? `<label>Birthdate<input id="birth" type="date" min="0001-01-01"></label>
          <button id="birthday" type="button" style="text-decoration:underline;text-underline-offset:4px">Show birthday</button>`
       : ''
     const viewer = template

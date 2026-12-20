@@ -109,14 +109,20 @@ test('holidays follow the relevant calendar, including years with five Thursdays
     '2027-09-11': 'remember',
     '2027-12-25': 'Christmas',
     '2027-12-31': '2028',
+    '2026-02-17': 'Lunar New Year',
     '2027-02-06': 'Lunar New Year',
+    '2028-01-26': 'Lunar New Year',
+    '2028-11-23': 'Thanksgiving',
+    '2050-01-23': 'Lunar New Year',
+    '2071-01-31': 'Lunar New Year',
+    '2100-02-09': 'Lunar New Year',
   }))
     assert.match(note(s), new RegExp(expected, 'i'), s)
   assert.doesNotMatch(note('2027-11-27'), /Thanksgiving/)
 })
 
 test('every day has a short, renderable note', () => {
-  for (let y = 2026; y <= 2036; y++) {
+  for (let y = 2026; y <= 2100; y++) {
     for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
       const entry = dailyNote(d, null)
       const heading = noteTitle(entry)

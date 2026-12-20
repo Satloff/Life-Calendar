@@ -12,10 +12,11 @@
 .fields .trigger {
   margin-top: 6px;
 }
-.trigger span {
-  overflow: hidden;
+.calendar .trigger span {
   white-space: nowrap;
-  text-overflow: ellipsis;
+}
+.choices .trigger span {
+  overflow-wrap: anywhere;
 }
 .trigger svg {
   flex: none;
