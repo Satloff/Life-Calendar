@@ -1,13 +1,17 @@
 import { instantPrint, type Print } from './instant-print'
 import { desk, type Stationery } from './desk'
 import { material } from './wear-map'
-import { progressLine, yearSummary } from '../../lib/year-view'
-import { themes } from '../../lib/themes'
-import { yearProgress } from '../../lib/calendar'
-import { screen } from './crt'
-import { repeat } from './study'
+import { progressLine, yearSummary } from '../year-view'
+import { type Theme } from '../themes'
+import { caption } from '../caption'
+import { dailyNote } from '../events'
+import { almanac } from '../almanac'
+import { desktop } from './palette'
+import { yearProgress } from '../calendar'
+import { screen, screenEvent, type Message } from './crt'
+import { repeat } from '../repeat'
 
-export const desktopBlue = '#809eb2'
+export { desktopBlue } from './palette'
 export const editions = ['Classic', 'Wear'] as const
 export type Edition = (typeof editions)[number]
 const display =
@@ -200,8 +204,8 @@ const panelShadow = `<g fill="url(#contact)">
   <ellipse cx="1" cy="382" rx="162" ry="4"/>
 </g>`
 
-function computer(date: Date, birth: Date | null, t: number, props: string) {
-  const displayContents = screen(date, birth, t) + `<path fill="url(#scan)" d="${display}"/>`
+function computer(date: Date, event: Message | null, t: number, props: string) {
+  const displayContents = screen(date, event, t) + `<path fill="url(#scan)" d="${display}"/>`
   if (!t)
     return (
       caseShadow +
@@ -219,7 +223,7 @@ function computer(date: Date, birth: Date | null, t: number, props: string) {
   const drop = `rotate(${sag} -141 348)`
   return `<g xmlns:xlink="http://www.w3.org/1999/xlink">
     <defs>
-      <image id="patina" x="-150" y="0" width="300" height="542" xlink:href="${material}"/>
+      <image id="patina" x="-150" y="0" width="300" height="542" xlink:href="${material()}"/>
       <g id="molding">${shell}${panel}<use xlink:href="#patina" opacity="${aging}"/>
         <g opacity="${t * 0.86}" transform="translate(74 355)">${port}</g>
         <g opacity="${1 - t * 0.34}" transform="translate(-120 313)">${badge}</g>
@@ -254,18 +258,50 @@ function computer(date: Date, birth: Date | null, t: number, props: string) {
   </g>`
 }
 
+export type ComputerOptions = {
+  count?: boolean
+  details?: boolean
+  choice?: Stationery
+  photo?: Print
+  facts?: boolean
+  colors?: Theme
+}
+
 export function macintosh(
   date: Date,
   birth: Date | null,
   edition: Edition,
-  count = false,
-  details = true,
-  choice: Stationery = 'rotate',
-  photo: Print = 'sample',
+  {
+    count = false,
+    details = true,
+    choice = 'rotate',
+    photo = 'sample',
+    facts = false,
+    colors = desktop,
+  }: ComputerOptions = {},
 ) {
   const { day, total, year, left } = yearProgress(date)
   const t = edition === 'Wear' ? (day - 1) / (total - 1) : 0
+  const note = dailyNote(date, birth)
+  const event = screenEvent(date, birth, note)
   const props = desk(date, birth, t, details && edition === 'Wear', choice)
-  const body = `<g transform="translate(0 489) scale(1.48) translate(0 -191)">${definitions}${computer(date, birth, t, props)}${duck}${instantPrint(photo)}</g>`
-  return count ? { body, footer: progressLine(yearSummary(year, left), themes.midnight) } : body
+  // Leave room for the pencil and the fully detached front on December 31.
+  const position = facts ? 'translate(0 435) scale(1.38)' : 'translate(0 489) scale(1.48)'
+  // The print sits behind the entire case, including its outer bevel.
+  let body = `<g transform="${position} translate(0 -191)">${definitions}${instantPrint(photo)}${computer(date, event, t, props)}${duck}</g>`
+  if (facts) {
+    // When the CRT already delivers the greeting, use the underlying day's fact.
+    const birthday = note.celebration?.kind === 'birthday' ? note.celebration : null
+    const fact = birthday?.days
+      ? {
+          icon: 'sun' as const,
+          title: 'Since the day you were born',
+          text: birthday.days.toLocaleString('en-US') + ' days on Earth.',
+        }
+      : note.title || !event
+        ? note
+        : almanac(date, day)
+    body += `<g transform="translate(0 -42)">${caption(day, colors, fact, true)}</g>`
+  }
+  return count ? { body, footer: progressLine(yearSummary(year, left), colors) } : body
 }

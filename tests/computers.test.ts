@@ -6,8 +6,8 @@ import sharp from 'sharp'
 import { calendarDate, parseDate } from '../lib/calendar'
 import { compose } from '../lib/composition'
 import { phones } from '../lib/shortcut'
-import { screenEvent } from '../scripts/studies/crt'
-import { desktopBlue, editions, macintosh } from '../scripts/studies/macintosh'
+import { screenEvent } from '../lib/computer/crt'
+import { desktopBlue, editions, macintosh } from '../lib/computer/macintosh'
 import { cropSquare } from '../scripts/studies/photo'
 import { occasions } from '../scripts/studies/occasions'
 
@@ -45,7 +45,7 @@ test('Both CRTs advance across common and leap years and start pristine each Jan
 test('Wear keeps a fixed surface as the drive fractures and the lower panel swings down', async () => {
   const dates = ['2027-03-10', '2027-07-10', '2027-10-10', '2027-12-30']
   const frames = dates.map((iso) => svg(parseDate(iso)!, true))
-  const map = readFileSync('scripts/studies/patina.jpg', 'base64')
+  const map = readFileSync('lib/computer/patina.jpg', 'base64')
   for (const frame of frames) {
     assert.ok(frame.includes('data:image/jpeg;base64,' + map))
     assert.equal(frame.match(/<image /g)?.length, 1)
@@ -83,7 +83,7 @@ test('Handwritten notes rotate together, with personal greetings and separate de
   assert.doesNotMatch(svg(christmas, false), /data-desk=/)
   assert.match(svg(christmas, true), /data-desk="peppermint"/)
   assert.match(svg(christmas, true, parseDate('1990-12-25')), /data-desk="cupcake"/)
-  assert.doesNotMatch(svg(christmas, true, parseDate('1990-12-25')), /data-desk="coffee"/)
+  assert.doesNotMatch(svg(christmas, true, parseDate('1990-12-25')), /data-desk="tea"/)
 })
 
 test('Special dates stay legible inside the computer and birthdays take priority', async () => {
@@ -130,10 +130,18 @@ function openGallery(controls: Record<string, unknown> = {}, globals: Record<str
   const play = { onclick() {}, textContent: '' }
   const count = { checked: false, onchange() {} }
   const details = { checked: true, onchange() {} }
+  const facts = { checked: false, onchange() {} }
+  const theme = { value: 'desktop', onchange() {} }
+  const color = { value: '', oninput() {} }
+  const reset = { onclick() {} }
   const note = { value: 'rotate', onchange() {} }
   const fields: Record<string, unknown> = {
     ...controls,
     '#day': day,
+    '#notes': facts,
+    '#theme': theme,
+    '#color': color,
+    '#reset': reset,
     '#occasion': jump,
     '#birth': birth,
     '#date': calendar,
@@ -160,7 +168,21 @@ function openGallery(controls: Record<string, unknown> = {}, globals: Record<str
     },
   })
   const image = (index: number) => decodeURIComponent(images[index].src.split(',')[1])
-  return { day, jump, calendar, play, count, details, note, image, tick: () => tick() }
+  return {
+    day,
+    jump,
+    calendar,
+    play,
+    count,
+    details,
+    note,
+    image,
+    facts,
+    color,
+    theme,
+    reset,
+    tick: () => tick(),
+  }
 }
 
 test('Standalone computer preview plays, scrubs and jumps to birthdays and holidays', () => {
@@ -175,7 +197,7 @@ test('Standalone computer preview plays, scrubs and jumps to birthdays and holid
       else assert.ok(image(i).includes('data-note="' + (selection === 'doodles' ? 'boat' : selection) + '"'))
     }
   }
-  assert.match(image(1), /data-desk="coffee"/)
+  assert.ok(image(1).includes('data-desk="tea"') && image(1).includes('aria-label="Tea bag"'))
   details.checked = false
   details.onchange()
   assert.doesNotMatch(image(1), /data-desk=/)
@@ -331,7 +353,7 @@ test('Both wallpapers keep the cropped photo through date changes until removed'
 test('The contact shadow follows the lower edge even when desk accessories are hidden', async () => {
   const date = parseDate('2027-12-30')!
   for (const edition of editions) {
-    const art = macintosh(date, null, edition, false, false, 'off', 'off')
+    const art = macintosh(date, null, edition, { details: false, choice: 'off', photo: 'off' })
     const wallpaper = compose(1206, 2622, art, desktopBlue)
     // Sample a vertical strip below the base or the fallen panel, away from the corners.
     const strip = edition === 'Classic' ? { left: 603, top: 1650 } : { left: 645, top: 1760 }
@@ -344,4 +366,41 @@ test('The contact shadow follows the lower edge even when desk accessories are h
     assert.ok(blue(0) < blue(9) && blue(9) < blue(39), edition)
     assert.equal('#' + pixels.subarray(-3).toString('hex'), desktopBlue)
   }
+})
+
+test('The entire top left rim remains intact in front of the Polaroid', async () => {
+  for (const edition of editions) {
+    const corner = (photo: 'off' | 'sample') => {
+      const art = macintosh(parseDate('2027-12-30')!, null, edition, { photo })
+      return sharp(Buffer.from(compose(1206, 2622, art, desktopBlue)))
+        .extract({ left: 344, top: 995, width: 30, height: 60 })
+        .raw()
+        .toBuffer()
+    }
+    assert.ok((await corner('off')).equals(await corner('sample')))
+  }
+})
+
+test('Computer gallery switches palettes, custom colors and daily facts independently', () => {
+  const { facts, color, theme, reset, image, day } = openGallery()
+  facts.checked = true
+  facts.onchange()
+  theme.value = 'midnight'
+  theme.onchange()
+  assert.ok(image(0).includes('fill="#1a1a1a"'))
+  color.value = '#f8f4dd'
+  color.oninput()
+  for (const i of [0, 1]) {
+    assert.ok(image(i).includes('data-caption="daily"'))
+    assert.ok(image(i).includes('fill="#f8f4dd"'))
+    assert.ok(image(i).includes('fill="#10151a"'))
+  }
+  day.value = '13'
+  day.oninput()
+  assert.ok(image(1).includes('aria-label="Tea bag"'))
+  reset.onclick()
+  assert.ok(image(1).includes('fill="#1a1a1a"'))
+  facts.checked = false
+  facts.onchange()
+  assert.ok(!image(1).includes('data-caption'))
 })

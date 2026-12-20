@@ -34,35 +34,16 @@ const mountains = `<defs>
 export function instantPrint(photo: Print) {
   if (photo === 'off') return ''
   const picture = photo === 'sample' ? mountains : `<image width="88" height="88" xlink:href="${photo}"/>`
-  // The top and left edges of the molding pinch the print just inside the rim.
-  const seam = 'M-144 74V16Q-144 6 -134 6H-82'
-  return `<g xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Instant photo">
-    <linearGradient id="pinch" x1="0" y1="1" x2="1" y2="0">
-      <stop stop-color="#302411" stop-opacity="0"/>
-      <stop offset=".29" stop-color="#302411"/>
-      <stop offset=".72" stop-color="#302411"/>
-      <stop offset="1" stop-color="#302411" stop-opacity="0"/>
+  return `<g xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="Instant photo" transform="translate(-226 -53) rotate(-18)">
+    <linearGradient id="stock" x2=".23" y2="1">
+      <stop stop-color="#fbf7ed"/><stop offset=".88" stop-color="#eae2d2"/><stop offset="1" stop-color="#fffaef"/>
     </linearGradient>
-    <clipPath id="rim"><path d="${seam}V-96H-246V74Z"/></clipPath>
-    <path d="${seam}" stroke="url(#pinch)" stroke-width="1.3" opacity=".52" fill="none"/>
-    <g clip-path="url(#rim)">
-      <g transform="translate(-226 -53) rotate(-18)">
-        <linearGradient id="stock" x2=".23" y2="1">
-          <stop stop-color="#fbf7ed"/><stop offset=".88" stop-color="#eae2d2"/><stop offset="1" stop-color="#fffaef"/>
-        </linearGradient>
-        <path d="M2 1H103L105 124H3Z" fill="#17202b" opacity=".16"/>
-        <rect x="1" y="2" width="101" height="119" rx="1" fill="#332312" opacity=".29"/>
-        <rect width="100" height="119" rx=".85" fill="url(#stock)"/>
-        <g transform="translate(6 6)">
-          ${picture}
-          <rect x=".5" y=".5" width="87" height="87" fill="none" stroke="#231f18" opacity=".24"/>
-        </g>
-      </g>
-      <g fill="none" stroke="url(#pinch)">
-        <path d="${seam}" stroke-width="12" opacity=".09"/>
-        <path d="${seam}" stroke-width="6" opacity=".17"/>
-        <path d="${seam}" stroke-width="3" opacity=".33"/>
-      </g>
+    <path d="M2 1H103L105 124H3Z" fill="#17202b" opacity=".16"/>
+    <rect x="1" y="2" width="101" height="119" rx="1" fill="#332312" opacity=".29"/>
+    <rect width="100" height="119" rx=".85" fill="url(#stock)"/>
+    <g transform="translate(6 6)">
+      ${picture}
+      <rect x=".5" y=".5" width="87" height="87" fill="none" stroke="#231f18" opacity=".24"/>
     </g>
   </g>`
 }

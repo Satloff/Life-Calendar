@@ -55,7 +55,7 @@ async function download(url: URL, signal: AbortSignal, redirects = 0): Promise<B
   return Buffer.concat(chunks)
 }
 
-export async function background(source: string | null, width: number, height: number, color: string) {
+async function photo(source: string | null, width: number, height: number, color: string, print: boolean) {
   if (!source) return undefined
   try {
     const signal = AbortSignal.timeout(3500)
@@ -68,11 +68,13 @@ export async function background(source: string | null, width: number, height: n
           ),
         ])
     if (bytes.length > maxBytes) return undefined
-    return await sharp(bytes, { limitInputPixels: 64_000_000 })
+    const image = sharp(bytes, { limitInputPixels: 64_000_000 })
       .timeout({ seconds: 2 })
       .rotate()
       .resize(width, height, { fit: 'cover' })
       .flatten({ background: color })
+    if (print) return await image.jpeg({ quality: 94 }).toBuffer()
+    return await image
       .composite([{ input: { create: { width, height, channels: 4, background: color + 'd9' } } }])
       .png()
       .toBuffer()
@@ -80,4 +82,13 @@ export async function background(source: string | null, width: number, height: n
     // A dead, private or corrupt image must never break an automation.
     return undefined
   }
+}
+
+export function background(source: string | null, width: number, height: number, color: string) {
+  return photo(source, width, height, color, false)
+}
+
+export async function instantPhoto(source: string | null) {
+  const bytes = await photo(source, 448, 448, '#fffdf6', true)
+  return bytes ? (`data:image/jpeg;base64,${bytes.toString('base64')}` as const) : 'sample'
 }

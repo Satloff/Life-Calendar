@@ -1,26 +1,25 @@
-import { mountPhoto } from './photo'
-import type { Print } from './instant-print'
-import type { Stationery } from './desk'
+import { mountDesk } from './computer-controls'
+import { desktop } from '../../lib/computer/palette'
+import { themes, type ThemeName } from '../../lib/themes'
 import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
 import { phones } from '../../lib/shortcut'
 import { compose } from '../../lib/composition'
-import { macintosh, desktopBlue, editions } from './macintosh'
+import { macintosh, editions } from '../../lib/computer/macintosh'
 import { jumpDate, occasions } from './occasions'
-import { screenEvent } from './crt'
+import { screenEvent } from '../../lib/computer/crt'
 
 const input = (id: string) => document.querySelector<HTMLInputElement>('#' + id)!
 const button = (id: string) => document.querySelector<HTMLButtonElement>('#' + id)!
 const birth = input('birth'),
   calendar = input('date'),
   day = input('day'),
-  count = input('count'),
-  details = input('details'),
+  facts = input('notes'),
   overlay = input('overlay')
 const play = button('play'),
   previous = button('previous'),
   next = button('next')
 const jump = document.querySelector<HTMLSelectElement>('#occasion')!
-const note = document.querySelector<HTMLSelectElement>('#note')!
+const palette = document.querySelector<HTMLSelectElement>('#theme')!
 const size = document.querySelector<HTMLSelectElement>('#size')!
 const status = document.querySelector('aside')!
 const hint = status.textContent
@@ -31,7 +30,9 @@ const stamp = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
 })
-let photo: Print = 'sample'
+const desk = mountDesk(draw, stop, (message) => {
+  status.textContent = message
+})
 let date = parseDate(calendar.value)!
 let timer: number | undefined
 let paused = false
@@ -52,24 +53,21 @@ function draw() {
   previous.disabled = ordinal === 1
   next.disabled = ordinal === total
   status.textContent = hint
+  const settings = desk.options(themes[palette.value as ThemeName] ?? desktop)
   figures.forEach((figure, i) => {
     const screen = figure.querySelector<HTMLElement>('.phone')!
+    screen.style.color = settings.colors.done
     screen.style.aspectRatio = phone.width + '/' + phone.height
     figure.querySelector<HTMLElement>('.overlay')!.hidden = !overlay.checked
     figure.querySelector('span')!.textContent = text
-    const content = macintosh(
-      date,
-      parseDate(birth.value),
-      editions[i],
-      count.checked,
-      details.checked,
-      note.value as Stationery,
-      photo,
-    )
+    const content = macintosh(date, parseDate(birth.value), editions[i], {
+      ...settings,
+      facts: facts.checked,
+    })
     const img = figure.querySelector('img')!
     img.src =
       'data:image/svg+xml;charset=utf-8,' +
-      encodeURIComponent(compose(phone.width, phone.height, content, desktopBlue))
+      encodeURIComponent(compose(phone.width, phone.height, content, settings.colors.bg))
     img.alt = editions[i] + ' on ' + text
   })
 }
@@ -94,7 +92,8 @@ next.onclick = () => {
   stop()
   select(Number(day.value) + 1)
 }
-note.onchange = details.onchange = count.onchange = overlay.onchange = size.onchange = draw
+palette.onchange = desk.resetColor
+facts.onchange = overlay.onchange = size.onchange = draw
 function advance() {
   // Hold greetings long enough to read them, then finish on the restored machine.
   const delay = screenEvent(date, parseDate(birth.value)) ? 900 : 60
@@ -169,13 +168,3 @@ figures.forEach((figure, i) => {
   }
 })
 draw()
-mountPhoto(
-  stop,
-  (value) => {
-    photo = value
-    draw()
-  },
-  (message) => {
-    status.textContent = message
-  },
-)

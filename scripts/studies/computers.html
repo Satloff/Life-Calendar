@@ -31,18 +31,7 @@ img,.lock-controls,.overlay{position:absolute;inset:0;width:100%;height:100%}
 .overlay b{top:12%;font-size:27cqw;letter-spacing:-.065em}
 figcaption{display:flex;align-items:center;justify-content:space-between;margin:20px 0 0;font-size:19px;font-weight:550;letter-spacing:-.04em}
 figcaption button{font-size:14px;font-weight:450;letter-spacing:0}
-.photo-actions{display:flex;gap:6px}
-.photo-actions button{font-size:14px;padding:9px}
-dialog{box-sizing:border-box;width:min(368px,94vw,72svh);max-height:94svh;border:0;border-radius:15px;color:inherit;background:#f6f3eb;padding:20px}
-dialog::backdrop{background:#111d25aa}
-dialog h2{font-size:21px;letter-spacing:-.04em;margin:0 0 12px}
-#crop{display:block;width:100%;height:auto;touch-action:none;cursor:grab;background:#d8d3ca}
-.mat{padding:9px 9px 32px;background:#fffdf6;box-shadow:0 3px 9px #24241622}
-#crop:active{cursor:grabbing}
-dialog small{display:block;margin-top:14px;color:#52554e;line-height:1.4}
-#zoom{flex:1;min-width:0}
-#use{background:#292b27;color:white}
-dialog .row{margin:15px 0 0}
+DESK_STYLE
 @media(max-width:870px){main{display:flex;flex-direction:column-reverse;justify-content:center;gap:22px;padding:22px 5%}section,article{width:min(100%,520px)}section{max-width:52vh}article h1,article p{display:none}nav{padding-top:0;margin-bottom:10px;border-top:0}figcaption{font-size:15px;margin-top:13px}figcaption button{font-size:12px;padding:6px}.phone{box-shadow:0 0 0 3px #191a18,0 0 0 4px #888881}}
 </style>
 <main>
@@ -59,25 +48,15 @@ dialog .row{margin:15px 0 0}
 </nav>
 <label>Jump to<select id="occasion"><option value="">Choose an event</option>EVENTS</select></label>
 <label>Birthdate<input id="birth" type="date" min="0001-01-01" max="9999-12-31"></label>
-<label>Sticky note<select id="note">STATIONERY</select></label>
-<div class="row"><span>Polaroid</span><div class="photo-actions">
-<input hidden type="file" id="photo" accept="image/*" aria-label="Choose a photo">
-<button id="choose">Choose photo</button><button id="recrop" hidden>Crop</button><button id="remove">Hide</button>
-</div></div>
+<label>Palette<select id="theme"><option value="desktop" selected>Mac blue</option>PALETTES</select></label>
+DESK_CONTROLS
 <label>PNG size<select id="size">SIZES</select></label>
-<label>Desk details on Wear<input type="checkbox" checked id="details"></label>
+<label>Daily facts<input type="checkbox" checked id="notes"></label>
 <label>Show lock screen<input type="checkbox" checked id="overlay"></label>
-<label>Days left<input type="checkbox" id="count"></label>
 <aside role="status">The clock and controls only appear in this preview.</aside>
 </article>
 <section>PHONES</section>
 </main>
-<dialog id="frame" aria-labelledby="crop-title">
-<h2 id="crop-title">Frame your photo</h2>
-<div class="mat"><canvas id="crop" width="448" height="448" tabindex="0" aria-label="Drag or use arrow keys to move your photo"></canvas></div>
-<small>Drag or use the arrow keys to reposition. Your photo stays on this device.</small>
-<label>Zoom<input id="zoom" type="range" min="1" max="4" step=".01" value="1"></label>
-<div class="row"><button id="cancel">Cancel</button><button id="use">Use photo</button></div>
-</dialog>
+PHOTO_DIALOG
 <script>LOGIC</script>
 </html>

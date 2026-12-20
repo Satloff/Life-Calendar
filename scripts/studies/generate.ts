@@ -1,6 +1,6 @@
-import { stationery } from './desk'
-import { material } from './wear-map'
-import { editions } from './macintosh'
+import { stationery } from '../../lib/computer/desk'
+import { material } from '../../lib/computer/wear-map'
+import { editions } from '../../lib/computer/macintosh'
 import { phones } from '../../lib/shortcut'
 import { occasions } from './occasions'
 // Run locally with node --import tsx scripts/studies/generate.ts
@@ -52,7 +52,7 @@ async function generate() {
         name: 'embedded-font',
         setup(b) {
           b.onLoad({ filter: /wear-map\.ts$/ }, () => ({
-            contents: `export const material=${JSON.stringify(material)}`,
+            contents: `export const material=()=>${JSON.stringify(material())}`,
           }))
           b.onLoad({ filter: /\/lib\/font\.ts$/ }, () => ({
             contents: `
@@ -72,6 +72,15 @@ async function generate() {
     ],
   })
   const script = (name: string) => bundle.outputFiles.find((f) => f.path.endsWith('/' + name + '.js'))!.text
+  const read = (file: string) => readFileSync('scripts/studies/' + file, 'utf8').trim()
+  const deskControls = read('desk-controls.html').replace(
+    'STATIONERY',
+    Object.entries(stationery)
+      .map(([key, label]) => `<option value="${key}">${label}</option>`)
+      .join(''),
+  )
+  const deskStyle = read('desk-controls.css')
+  const dialog = read('photo-dialog.html')
   const template = readFileSync('scripts/studies/viewer.html', 'utf8')
   for (const [entry, title, designs] of [
     ['four', 'Four studies', collection],
@@ -98,6 +107,17 @@ async function generate() {
          <button id="birthday" type="button" style="text-decoration:underline;text-underline-offset:4px">Show birthday</button>`
       : ''
     const viewer = template
+      .replace('DESK_STYLE\n', all ? deskStyle + '\n' + read('compare.css') + '\n' : '')
+      .replace(
+        'DESK_CONTROLS\n',
+        all
+          ? '<details id="desk"><summary>Customize Classic and Wear</summary><div class="settings">' +
+              deskControls +
+              '</div></details>\n'
+          : '',
+      )
+      .replace('PHOTO_DIALOG\n', all ? dialog + '\n' : '')
+      .replace('Daily notes', all ? 'Daily facts' : 'Daily notes')
       .replace('FILTERS', groupsFilter + birthdayControls)
       .replace(
         'PALETTES',
@@ -114,12 +134,10 @@ async function generate() {
     .join('')
   const computers = readFileSync('scripts/studies/computers.html', 'utf8')
     .replace('EVENTS', jumps)
-    .replace(
-      'STATIONERY',
-      Object.entries(stationery)
-        .map(([key, label]) => `<option value="${key}">${label}</option>`)
-        .join(''),
-    )
+    .replace('DESK_STYLE', deskStyle)
+    .replace('PHOTO_DIALOG', dialog)
+    .replace('DESK_CONTROLS', deskControls)
+    .replace('PALETTES', options.replace(' selected', ''))
     .replace('SIZES', phones.map(({ width, height }) => `<option>${width} × ${height}</option>`).join(''))
     .replace(
       'PHONES',

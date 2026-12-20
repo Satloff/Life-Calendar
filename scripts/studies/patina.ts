@@ -120,4 +120,4 @@ for (let y = 0; y < height; y++) {
 }
 void sharp(Buffer.from(pixels.buffer), { raw: { width, height, channels: 3 } })
   .jpeg({ quality: 91, mozjpeg: true })
-  .toFile('scripts/studies/patina.jpg')
+  .toFile('lib/computer/patina.jpg')

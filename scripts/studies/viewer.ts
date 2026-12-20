@@ -1,9 +1,10 @@
+import type { mountDesk } from './computer-controls'
 import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
 import { compose } from '../../lib/composition'
 import { themes, type ThemeName } from '../../lib/themes'
 import { render, studyPalette, type Study } from './study'
 
-export function mount(collection: Study[], groups: Record<string, Study[]> = {}) {
+export function mount(collection: Study[], groups: Record<string, Study[]> = {}, setup?: typeof mountDesk) {
   const filter = document.querySelector<HTMLSelectElement>('#group')
   const birth = document.querySelector<HTMLInputElement>('#birth')
   const slider = document.querySelector<HTMLInputElement>('#day')!
@@ -27,6 +28,15 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {})
   })
   const width = 1206,
     height = 2622
+  const panel = document.querySelector<HTMLDetailsElement>('#desk')
+  const frame = document.querySelector<HTMLDialogElement>('#frame')
+  const desk = setup?.(
+    draw,
+    () => {},
+    (message) => {
+      status.textContent = message
+    },
+  )
   let focused: number | null = null
 
   // Only redraw nearby phones when the slider moves. Life alone has over 4,600 cells.
@@ -58,12 +68,15 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {})
     status.textContent =
       focused === null ? hint : 'The PNG includes only the wallpaper, without the clock and controls.'
     figures.forEach((figure, i) => {
-      if (figure.hidden || (observer && focused === null && !visible.has(figure))) return
-      const theme = picker.value === 'mix' ? studyPalette(i) : themes[picker.value as ThemeName]
+      if (figure.hidden) return
+      const palette = picker.value === 'mix' ? studyPalette(i) : themes[picker.value as ThemeName]
+      const settings = groups.Computers?.includes(collection[i]) ? desk?.options(palette) : undefined
+      if (observer && focused === null && !visible.has(figure)) return
+      const theme = settings?.colors ?? palette
       const svg = compose(
         width,
         height,
-        render(collection[i], date, theme, notes.checked, birthdate),
+        render(collection[i], date, theme, notes.checked, birthdate, settings),
         theme.bg,
       )
       const screen = figure.querySelector('button')!
@@ -88,9 +101,17 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {})
     focused = index
     section.classList.toggle('focused', index !== null)
     const group = filter?.value ? groups[filter.value] : collection
+    section.classList.toggle('pair', index === null && group === groups.Computers)
+    section.classList.toggle('core', index === null && group === groups.Core)
     figures.forEach(
       (figure, i) => (figure.hidden = index !== null ? index !== i : !group.includes(collection[i])),
     )
+    if (desk && panel) {
+      panel.hidden = !groups.Computers.some((item) =>
+        index === null ? group.includes(item) : collection[index] === item,
+      )
+      panel.open = !panel.hidden && (index !== null || group === groups.Computers)
+    }
     footer.hidden = index === null
     draw()
     window.scrollTo(0, index === null ? overviewY : 0)
@@ -121,7 +142,7 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {})
   }
   back.onclick = () => focusOn(null)
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && focused !== null) focusOn(null)
+    if (event.key === 'Escape' && !frame?.open && focused !== null) focusOn(null)
   })
   function step(amount: number) {
     slider.value = String(Math.max(1, Math.min(Number(slider.max), Number(slider.value) + amount)))
@@ -129,7 +150,8 @@ export function mount(collection: Study[], groups: Record<string, Study[]> = {})
   }
   previous.onclick = () => step(-1)
   next.onclick = () => step(1)
-  slider.oninput = picker.onchange = notes.onchange = draw
+  slider.oninput = notes.onchange = draw
+  picker.onchange = desk?.resetColor ?? draw
   save.onclick = async () => {
     if (focused === null) return
     const image = new Image()

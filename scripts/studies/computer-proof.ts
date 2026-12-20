@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { calendarDate, parseDate } from '../../lib/calendar'
 import { compose } from '../../lib/composition'
-import { desktopBlue, macintosh, type Edition } from './macintosh'
+import { desktopBlue, macintosh, type Edition } from '../../lib/computer/macintosh'
 
 const birthday = parseDate('1992-08-12')
 const date = (s: string) => parseDate('2027-' + s)!

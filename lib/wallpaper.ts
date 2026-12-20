@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { birthday, lifeProgress, parseDate, yearProgress } from './calendar'
-import { DEFAULTS, type Layout } from './constants'
+import { DEFAULTS, isComputer, type Layout } from './constants'
 import { dailyNote } from './events'
 import { lettering } from './font'
 import { dayGrid, monthGrid, weekGrid } from './marks'
@@ -10,10 +10,24 @@ import { orbit } from './orbit'
 import { caption } from './caption'
 import { getParams, type WallpaperParams } from './params'
 import { themes } from './themes'
-import { background } from './background'
+import { macintosh } from './computer/macintosh'
+import { paint } from './computer/palette'
+import type { Print } from './computer/instant-print'
+import { background, instantPhoto } from './background'
 
-function chart(layout: Layout, p: WallpaperParams) {
-  const colors = themes[p.theme]
+function palette(layout: Layout, p: WallpaperParams) {
+  return isComputer(layout) && p.color ? paint(p.color) : themes[p.theme]
+}
+
+function chart(layout: Layout, p: WallpaperParams, photo?: Print) {
+  const colors = palette(layout, p)
+  if (isComputer(layout))
+    return macintosh(p.date, p.birthdate, layout === 'wear' ? 'Wear' : 'Classic', {
+      count: true,
+      facts: !p.hideFacts,
+      colors,
+      photo,
+    })
   if (layout === 'orbit') return orbit(p.date, colors, p.birthdate, p.notes)
   if (layout === 'quarters') return quarters(p.date, colors, p.birthdate, true)
   const { year, day, total, left, percent } = yearProgress(p.date)
@@ -43,19 +57,20 @@ function chart(layout: Layout, p: WallpaperParams) {
   ].join('')
 }
 
-export function artwork(layout: Layout, p: WallpaperParams) {
-  return Buffer.from(compose(p.width, p.height, chart(layout, p)))
+export function artwork(layout: Layout, p: WallpaperParams, photo?: Print) {
+  return Buffer.from(compose(p.width, p.height, chart(layout, p, photo)))
 }
 
 export async function wallpaper(req: Request, layout: Layout) {
   const p = getParams(req.url)
-  const color = themes[p.theme].bg
-  const base = await background(p.bg, p.width, p.height, color)
+  const color = palette(layout, p).bg
+  const print = isComputer(layout) ? await instantPhoto(p.bg) : undefined
+  const base = isComputer(layout) ? undefined : await background(p.bg, p.width, p.height, color)
   const canvas = base
     ? sharp(base)
     : sharp({ create: { width: p.width, height: p.height, channels: 3, background: color } })
   const image = await canvas
-    .composite([{ input: artwork(layout, p) }])
+    .composite([{ input: artwork(layout, p, print) }])
     .png()
     .toBuffer()
   return new Response(new Uint8Array(image), {

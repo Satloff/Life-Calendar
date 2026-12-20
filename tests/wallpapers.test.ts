@@ -1,3 +1,5 @@
+import { GET as classic } from '../app/api/classic/route'
+import { GET as wear } from '../app/api/wear/route'
 import { dial, dialTicks } from '../lib/dial'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -11,12 +13,12 @@ import { GET as docs } from '../app/api/route'
 import { isPublic } from '../lib/background'
 import { grid, lifeRows } from '../lib/grid'
 import { themes } from '../lib/themes'
-import { layouts } from '../lib/constants'
+import { layouts, isComputer } from '../lib/constants'
 import { phones, shortcutPath } from '../lib/shortcut'
 import { birthday, daysBetween, lifeProgress, calendarDate, yearProgress } from '../lib/calendar'
 import { dailyNote } from '../lib/events'
 
-const handlers = { days, months, quarters, life, orbit }
+const handlers = { days, months, quarters, life, orbit, classic, wear }
 const origin = 'https://life-cal-theo.vercel.app'
 async function render(path: string, width: number, height: number) {
   const route = path.split('?')[0].split('/').pop() as keyof typeof handlers
@@ -80,7 +82,7 @@ function checkControlArea(pixels: Buffer, width: number, height: number, top: nu
   assert.ok((((maxY + 1) * 874) / height - 437) * zoom + 437 <= 859 - 20)
 }
 
-test('all historical phone dimensions, all five layouts and all theme options', async () => {
+test('all historical phone dimensions, all layouts and all theme options', async () => {
   const sizes = [
     [1320, 2868],
     [1206, 2622],
@@ -112,7 +114,7 @@ test('all historical phone dimensions, all five layouts and all theme options', 
         const start = Math.floor(h * 0.28) - 1
         const end = Math.ceil(h * 0.82)
         assert.ok(pixels.subarray(0, start * w * 3).equals(Buffer.alloc(start * w * 3, row)))
-        checkControlArea(pixels, w, h, end, layout === 'quarters')
+        checkControlArea(pixels, w, h, end, layout === 'quarters' || isComputer(layout))
         assert.ok(
           !pixels.subarray(start * w * 3, end * w * 3).equals(Buffer.alloc((end - start) * w * 3, row)),
         )
@@ -132,7 +134,7 @@ test('two-line notes clear both lock screen controls with 10% centered zoom', as
       const png = await render(path, width, height)
       const top = Math.floor(height * limit)
       const pixels = await sharp(png).removeAlpha().raw().toBuffer()
-      checkControlArea(pixels, width, height, top, layout === 'quarters')
+      checkControlArea(pixels, width, height, top, layout === 'quarters' || isComputer(layout))
     }
   }
 })
@@ -287,6 +289,11 @@ test('The illustrated note is an Orbit option and leaves legacy links unchanged'
   const phone = phones[0]
   for (const layout of layouts) {
     const path = (notes: boolean) => shortcutPath(layout, phone, 'paper', '', '', 'UTC', notes)
+    if (isComputer(layout)) {
+      assert.equal(new URL(path(false), origin).searchParams.get('notes'), '0')
+      assert.ok(!new URL(path(true), origin).searchParams.has('notes'))
+      continue
+    }
     if (layout !== 'orbit') {
       assert.equal(path(true), path(false))
       continue
@@ -305,4 +312,35 @@ test('The illustrated note is an Orbit option and leaves legacy links unchanged'
     assert.equal(await hasCaption(await sample(false)), false)
     assert.equal(await hasCaption(await sample(true)), true)
   }
+})
+
+test('Computer URLs keep custom paint, optional facts and photos confined to the print', async () => {
+  const phone = phones[0]
+  const source = await sharp({ create: { width: 28, height: 38, channels: 3, background: '#00fc22' } })
+    .png()
+    .toBuffer()
+  const photo = 'data:image/png;base64,' + source.toString('base64')
+  const query = (layout: (typeof layouts)[number], facts: boolean) =>
+    shortcutPath(layout, phone, 'paper', '', photo, 'America/Denver', facts, '#224477') + '&date=2027-07-20'
+  for (const layout of ['classic', 'wear'] as const) {
+    const read = async (facts: boolean) => {
+      const png = await render(query(layout, facts), phone.width, phone.height)
+      const pixels = await sharp(png).removeAlpha().raw().toBuffer()
+      assert.equal(pixels.subarray(0, 3).toString('hex'), '224477')
+      const point = ((facts ? 880 : 940) * phone.width + 330) * 3
+      assert.ok(pixels[point + 1] > 220 && pixels[point] < 30)
+      const band = pixels.subarray(2000 * phone.width * 3, 2145 * phone.width * 3)
+      assert.equal(!band.equals(Buffer.alloc(band.length, pixels.subarray(0, 3))), facts)
+    }
+    await read(true)
+    await read(false)
+  }
+  assert.ok(!new URL(query('orbit', true), origin).searchParams.has('color'))
+  const bad = await render('/api/classic?theme=paper&color=ffffff00&bg=broken', 1179, 2556)
+  const pixel = await sharp(bad)
+    .extract({ left: 0, top: 0, width: 1, height: 1 })
+    .removeAlpha()
+    .raw()
+    .toBuffer()
+  assert.equal('#' + pixel.toString('hex'), themes.paper.bg)
 })

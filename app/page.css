@@ -431,8 +431,10 @@ dialog button {
   background: #222b;
 }
 .tabs {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr 1.55fr 1fr 1fr;
+  flex-wrap: wrap;
+}
+.tabs button {
+  flex: 1 1 22%;
 }
 @media (max-width: 400px) {
   .tabs {
@@ -459,3 +461,13 @@ dialog button {
   padding: 0;
   accent-color: var(--orange);
 }
+
+.custom-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.custom-color label { margin: 0; }
+.custom-color input { width: 48px; padding: 2px; cursor: pointer; }
+.custom-color button { margin-left: auto; }

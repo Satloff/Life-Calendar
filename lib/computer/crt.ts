@@ -1,7 +1,7 @@
-import { ordinal, yearProgress } from '../../lib/calendar'
-import { dailyNote, holiday, type Icon } from '../../lib/events'
-import { stamp } from '../../lib/icons'
-import { months } from '../../lib/constants'
+import { ordinal, yearProgress } from '../calendar'
+import { dailyNote, holiday, type Icon } from '../events'
+import { stamp } from '../icons'
+import { months } from '../constants'
 
 // A tiny 5 × 7 display face. Each pair of hex digits encodes one row.
 const glyphs: Record<string, string> = {
@@ -69,9 +69,8 @@ export function pixels(text: string, y: number, size: number, fill = white, max 
   return `<path transform="translate(${(-w * scale) / 2} ${y - scale * 3.5}) scale(${scale})" fill="${fill}" d="${d}"/>`
 }
 
-type Message = { lines: string[]; icon: Icon }
-export function screenEvent(date: Date, birth: Date | null): Message | null {
-  const note = dailyNote(date, birth)
+export type Message = { lines: string[]; icon: Icon }
+export function screenEvent(date: Date, birth: Date | null, note = dailyNote(date, birth)): Message | null {
   const occasion = note.celebration
   const message = (icon: Icon, ...lines: string[]) => ({ icon, lines })
   switch (occasion?.kind) {
@@ -172,9 +171,8 @@ function greeting({ icon, lines }: Message) {
   )
 }
 
-export function screen(date: Date, birth: Date | null, wear: number) {
+export function screen(date: Date, event: Message | null, wear: number) {
   const { year, day, total } = yearProgress(date)
-  const event = screenEvent(date, birth)
   const normal = face(day, wear) + pixels(months[date.getUTCMonth()] + ' ' + date.getUTCDate(), 154, 3.6)
   // The phosphor bar advances one calendar day at a time, including leap day.
   const filled = (172 * day) / total

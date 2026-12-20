@@ -27,6 +27,14 @@ const DOCS = {
       description: 'A dial with one tick per day, divided into twelve months',
       example: '/api/orbit?width=1206&height=2622&theme=amber',
     },
+    '/api/classic': {
+      description: 'A vintage computer with a year progress bar, birthdays and daily facts',
+      example: '/api/classic?width=1206&height=2622&color=809eb2',
+    },
+    '/api/wear': {
+      description: 'A vintage computer that wears down over the year and resets on January 1',
+      example: '/api/wear?width=1206&height=2622&theme=paper',
+    },
   },
   parameters: {
     width: { type: 'number', default: 1179, description: 'Image width in pixels' },
@@ -39,8 +47,11 @@ const DOCS = {
     },
     notes: {
       type: 'string',
-      default: '0',
-      description: 'Set notes=1 on /api/orbit to include the daily illustration and caption.',
+      description: 'Orbit accepts notes=1 to show daily facts. Classic and Wear show them unless notes=0.',
+    },
+    color: {
+      type: 'string',
+      description: 'Classic and Wear only. Override the background with six hexadecimal digits, e.g. 809eb2.',
     },
     tz: {
       type: 'string',
@@ -56,7 +67,8 @@ const DOCS = {
     bg: {
       type: 'string',
       default: 'null',
-      description: 'Background image URL (must be publicly accessible)',
+      description:
+        'Public image URL. Classic and Wear put the photo in the Polaroid. Other layouts use it as the background.',
     },
   },
   usage: {

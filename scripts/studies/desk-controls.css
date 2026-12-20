@@ -1,0 +1,19 @@
+.photo-actions{display:flex;gap:6px}
+.photo-actions button{font-size:14px;padding:9px}
+dialog{box-sizing:border-box;width:min(368px,94vw,72svh);max-height:94svh;border:0;border-radius:15px;color:inherit;background:#f6f3eb;padding:20px}
+dialog::backdrop{background:#111d25aa}
+dialog h2{font-size:21px;letter-spacing:-.04em;margin:0 0 12px}
+#crop{display:block;width:100%;height:auto;touch-action:none;cursor:grab;background:#d8d3ca}
+.mat{padding:9px 9px 32px;background:#fffdf6;box-shadow:0 3px 9px #24241622}
+#crop:active{cursor:grabbing}
+dialog small{display:block;margin-top:14px;color:#52554e;line-height:1.4}
+#zoom{flex:1;min-width:0}
+#use{background:#292b27;color:white}
+dialog .row{margin:15px 0 0}
+.photo-actions{align-items:center}
+.photo-actions button,dialog button{border:1px solid #bcb9b1;border-radius:6px;padding:7px 9px}
+.photo-actions button:disabled{opacity:.4;cursor:default}
+#color{width:34px;height:32px;padding:0;cursor:pointer;border:0;background:none}
+#color::-webkit-color-swatch{border:1px solid #0002;border-radius:5px}
+dialog .row{display:flex;align-items:center;justify-content:space-between}
+dialog label{margin-top:12px}

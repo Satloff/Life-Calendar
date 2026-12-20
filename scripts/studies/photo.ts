@@ -1,4 +1,4 @@
-import type { Print } from './instant-print'
+import type { Print } from '../../lib/computer/instant-print'
 
 // The center stays in source pixels, independent of the display's pixel ratio.
 export function cropSquare(width: number, height: number, zoom: number, x = width / 2, y = height / 2) {

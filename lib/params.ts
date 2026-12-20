@@ -10,6 +10,7 @@ function dimension(value: string | null, fallback: number) {
 
 export function getParams(url: string, now = new Date()) {
   const q = new URL(url).searchParams
+  const color = q.get('color') ?? ''
   const key = q.get('theme') || DEFAULTS.THEME
   const theme =
     key === 'random'
@@ -28,6 +29,8 @@ export function getParams(url: string, now = new Date()) {
     birthdate: parseDate(q.get('birthdate')),
     bg: q.get('bg'),
     notes: q.get('notes') === '1',
+    hideFacts: q.get('notes') === '0',
+    color: /^[0-9a-f]{6}$/i.test(color) ? '#' + color : null,
   }
 }
 

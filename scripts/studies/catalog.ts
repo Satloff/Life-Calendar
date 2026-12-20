@@ -1,3 +1,4 @@
+import { macintosh, editions } from '../../lib/computer/macintosh'
 import { birthday, lifeProgress, parseDate, yearProgress } from '../../lib/calendar'
 import { DEFAULTS } from '../../lib/constants'
 import { label } from '../../lib/label'
@@ -90,10 +91,20 @@ const originals: Study[] = studies
     }
   })
 const favorites = [...earlierPicks, ...latest.filter((item) => item.name === 'Gondola')]
-export const core = [...calendars, ...favorites]
+const computers: Study[] = editions.map((edition) => ({
+  name: edition,
+  description:
+    edition === 'Classic'
+      ? 'The bar fills one day at a time. Look for birthday and holiday greetings on the screen.'
+      : 'The case wears down through the year and starts fresh on January 1.',
+  wallpaper: (date, colors, birth, facts, options) =>
+    macintosh(date, birth, edition, { count: true, ...options, colors, facts }),
+}))
+export const core = [...calendars, ...favorites, ...computers]
 export const groups: Record<string, Study[]> = {
   Calendars: calendars,
   Favorites: favorites,
+  Computers: computers,
   Originals: originals,
   'First studies': [...collection, ...objects].filter((item) => !favorites.includes(item)),
   'Latest studies': [

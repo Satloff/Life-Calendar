@@ -1,3 +1,4 @@
+import type { ComputerOptions } from '../../lib/computer/macintosh'
 import { yearProgress } from '../../lib/calendar'
 import type { Artwork } from '../../lib/composition'
 import { yearView } from '../../lib/year-view'
@@ -17,8 +18,7 @@ export interface Position {
   accent: string
 }
 
-export const repeat = (n: number, draw: (index: number) => string) =>
-  Array.from({ length: n }, (_, i) => draw(i)).join('')
+export { repeat } from '../../lib/repeat'
 export const dot = (x: number, y: number, r: number, ink: string) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/>`
 
@@ -31,14 +31,27 @@ export type Study = {
       summary?: (position: Position) => string
     }
   | {
-      wallpaper: (date: Date, colors: Theme, birth: Date | null, notes: boolean) => Artwork
+      wallpaper: (
+        date: Date,
+        colors: Theme,
+        birth: Date | null,
+        notes: boolean,
+        options?: ComputerOptions,
+      ) => Artwork
     }
 )
 
 export const studyPalette = (i: number) => (i % 2 ? themes.midnight : themes.paper)
 
-export function render(study: Study, date: Date, color: Theme, notes = true, birth: Date | null = null) {
-  if ('wallpaper' in study) return study.wallpaper(date, color, birth, notes)
+export function render(
+  study: Study,
+  date: Date,
+  color: Theme,
+  notes = true,
+  birth: Date | null = null,
+  options?: ComputerOptions,
+) {
+  if ('wallpaper' in study) return study.wallpaper(date, color, birth, notes, options)
   const { year, day, total } = yearProgress(date)
   const lengths = grid('months', year).panels.map((p) => p.count)
   const month = date.getUTCMonth()

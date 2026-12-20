@@ -12,8 +12,12 @@ import { render } from '../scripts/studies/study'
 const page = readFileSync('docs/compare.html', 'utf8')
 
 test('Every layout has one phone and belongs to one filter', () => {
-  assert.match(page, /<option value="Core" selected>Core \(10\)<\/option>/)
-  assert.deepEqual(core, catalog.slice(0, 10))
+  assert.match(page, /<option value="Core" selected>Core \(12\)<\/option>/)
+  assert.deepEqual(core, catalog.slice(0, 12))
+  assert.deepEqual(
+    groups.Computers.map((item) => item.name),
+    ['Classic', 'Wear'],
+  )
   const names = catalog.map((item) => item.name)
   assert.deepEqual(names.slice(0, 4), ['Days', 'Months', 'Life', 'Orbit'])
   assert.deepEqual(
@@ -51,12 +55,22 @@ test('The offline comparison follows the selected day, birthday and filter, incl
     }
     return { hidden: false, button, img, querySelector: (name: string) => (name === 'button' ? button : {}) }
   })
+  const desk = { hidden: false, open: false }
+  const color = { value: '', oninput() {} }
+  const reset = { disabled: true, onclick() {} }
+  const theme = { value: 'paper', onchange() {} }
   const fields: Record<string, unknown> = {
     '#day': slider,
     '#group': group,
     '#birth': birth,
     '#birthday': showBirthday,
-    '#theme': { value: 'paper' },
+    '#theme': theme,
+    '#desk': desk,
+    '#count': { checked: true },
+    '#details': { checked: true },
+    '#note': { value: 'rotate' },
+    '#color': color,
+    '#reset': reset,
     '#notes': notes,
     '#all': back,
     section: { querySelectorAll: () => figures, classList: { toggle() {} } },
@@ -87,12 +101,40 @@ test('The offline comparison follows the selected day, birthday and filter, incl
   assert.ok(svg(3) === full(orbit(birthday, paper, parseDate(birth.value), true)))
   assert.match(svg(3), /data-celebration="birthday"/)
   assert.ok(svg(2) === full(render(catalog[2], birthday, paper, true, parseDate(birth.value))))
+  group.value = 'Computers'
+  group.onchange()
+  assert.deepEqual(visible(), groups.Computers)
+  assert.ok(desk.open)
+  const classic = catalog.indexOf(groups.Computers[0])
+  const wear = classic + 1
+  color.value = '#142638'
+  color.oninput()
+  for (const i of [classic, wear]) {
+    assert.ok(svg(i).includes('fill="#142638"'))
+    assert.ok(svg(i).includes('Happy 27th Birthday!'))
+    assert.ok(svg(i).includes('data-caption="daily"'))
+    assert.ok(svg(i).includes('data-footer="progress"'))
+  }
+  figures[wear].button.onclick()
+  notes.checked = false
+  notes.onchange()
+  assert.ok(!svg(wear).includes('data-caption'))
+  assert.ok(svg(wear).includes('Happy 27th Birthday!'))
+  notes.checked = true
+  theme.value = 'sage'
+  theme.onchange()
+  assert.ok(svg(wear).includes('fill="' + themes.sage.bg + '"'))
+  assert.ok(reset.disabled)
+  back.onclick()
+  theme.value = 'paper'
+  theme.onchange()
   group.value = 'Core'
   group.onchange()
   assert.deepEqual(visible(), core)
   group.value = 'Favorites'
   group.onchange()
   assert.deepEqual(visible(), groups.Favorites)
+  assert.ok(desk.hidden)
   figures[9].button.onclick()
   assert.deepEqual(
     visible().map((item) => item.name),
@@ -118,7 +160,8 @@ test('Matches replaces just the active month on the birthday, including leap bir
     const lastDayOfFebruary = calendarDate(year, 3, 0)
     for (let i = 1; i <= total; i++) {
       const date = calendarDate(year, 1, i)
-      const wallpaper = (dob: Date | null) => compose(1206, 2622, render(matches, date, themes.paper, false, dob))
+      const wallpaper = (dob: Date | null) =>
+        compose(1206, 2622, render(matches, date, themes.paper, false, dob))
       const output = wallpaper(birth)
       if (date.getTime() !== lastDayOfFebruary.getTime()) {
         assert.ok(output === wallpaper(null), date.toISOString())

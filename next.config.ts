@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   outputFileTracingIncludes: {
+    '/api/wear': ['./lib/computer/patina.jpg'],
     '/api/*': [
       './public/fonts/DepartureMono-Regular.otf',
       './node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf',

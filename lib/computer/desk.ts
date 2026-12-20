@@ -1,5 +1,5 @@
-import { birthday, yearProgress } from '../../lib/calendar'
-import { repeat } from './study'
+import { birthday, yearProgress } from '../calendar'
+import { repeat } from '../repeat'
 
 // All objects live in the same 300-unit front elevation as the case. The
 // #patina reference reuses its embedded grain so the props print at any size.
@@ -15,7 +15,7 @@ const materials = `<defs>
     <stop stop-color="#605445"/><stop offset=".64" stop-color="#b9ac8f"/><stop offset="1" stop-color="#f9edd5"/>
   </linearGradient>
   <radialGradient id="brew" cx=".46" cy=".3" r=".6">
-    <stop stop-color="#100d09"/><stop offset=".82" stop-color="#382016"/><stop offset=".94" stop-color="#603219"/><stop offset="1" stop-color="#b07536"/>
+    <stop stop-color="#89400d"/><stop offset=".82" stop-color="#b35913"/><stop offset=".94" stop-color="#df8c2a"/><stop offset="1" stop-color="#f6bd5a"/>
   </radialGradient>
   <linearGradient id="curl" x1=".16" x2=".29" y2="1">
     <stop stop-color="#5d481e" stop-opacity=".09"/><stop offset=".24" stop-color="#987322" stop-opacity="0"/>
@@ -190,9 +190,24 @@ function peppermint() {
   </g>`
 }
 
+// The string comes out of the tea, bends over the near lip and falls against the glaze.
+const string = 'M9 5Q19 0 26 6C30 10 24 25 26 43'
+const tag = 'M-5 0H5L10 5V24H-10V5Z'
+const teaBag = `<g aria-label="Tea bag">
+  <path d="${string}" transform="translate(1 1)" stroke="#452913" stroke-width="2.8" opacity=".52" fill="none"/>
+  <path d="${string}" stroke="#fff3cb" stroke-width="1.85" fill="none"/>
+  <g transform="translate(26 42) rotate(9)">
+    <path d="${tag}" transform="translate(2 2)" fill="#321e0c" opacity=".36"/>
+    <path d="${tag}" fill="#f5e8b9" stroke="#705433" stroke-width=".75"/>
+    <path d="M-8 6H8V22H-8Z" fill="#256044"/>
+    <path d="M-4 18Q-6 11 5 9Q6 19 -4 18M-5 19L2 12" stroke="#f7ebb7" fill="#e5dc91" stroke-width="1.1"/>
+    <path d="M-2 2H2" stroke="#77634a" stroke-width="1.4"/>
+  </g>
+</g>`
+
 function mug(t: number, weekday: number, winter: boolean) {
-  const coffee = [8, 2, 3, 4, 5, 6, 8][weekday]
-  return `<g data-desk="coffee" transform="translate(${-169 - 15 * t} 322)">
+  const tea = [8, 2, 3, 4, 5, 6, 8][weekday]
+  return `<g data-desk="tea" transform="translate(${-169 - 15 * t} 322)">
     <ellipse cx="9" cy="86" rx="70" ry="14" fill="url(#contact)"/>
     <ellipse cy="85" rx="42" ry="8" fill="#1b2120" opacity=".38"/>
     <g fill="none" stroke-linecap="round">
@@ -214,15 +229,16 @@ function mug(t: number, weekday: number, winter: boolean) {
     <ellipse rx="42.5" ry="9.1" fill="url(#bowl)"/>
     <clipPath id="lip"><ellipse rx="42.5" ry="9.1"/></clipPath>
     <g clip-path="url(#lip)">
-      <ellipse cy="${coffee}" rx="41.7" ry="8.6" fill="url(#brew)"/>
-      <path d="M-31 ${coffee - 3}q6 -3 13 -3m2 0l4 -.3" fill="none" stroke="#fff4d2" stroke-width="1.3" opacity=".58"/>
-      ${repeat(8, (i) => `<circle cx="${16 + i * 2.7}" cy="${coffee - 6 + i * i * 0.068}" r="${0.36 + (i % 3) * 0.25}" fill="#d5a365"/>`)}
+      <ellipse cy="${tea}" rx="41.7" ry="8.6" fill="url(#brew)"/>
+      <path d="M-31 ${tea - 3}q6 -3 13 -3m2 0l4 -.3" fill="none" stroke="#fff4d2" stroke-width="1.3" opacity=".58"/>
+      ${repeat(8, (i) => `<circle cx="${16 + i * 2.7}" cy="${tea - 6 + i * i * 0.068}" r="${0.36 + (i % 3) * 0.25}" fill="#d5a365"/>`)}
     </g>
     ${winter ? peppermint() : ''}
     <g opacity="${t}">
       <path d="M14 11q3 0 3 5v9q-1 3 -3 0v-9l-3 -5Zm4 -1h3v6h-2Z" fill="#844622" opacity=".65"/>
       <path d="M-42 5Q-11 18 36 7" stroke="#935625" stroke-dasharray="9 4 18 3 3 16" stroke-width="1.6" fill="none"/>
     </g>
+    ${teaBag}
   </g>`
 }
 

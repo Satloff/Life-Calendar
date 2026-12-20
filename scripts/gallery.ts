@@ -16,6 +16,8 @@ const defaultThemes: Record<(typeof layouts)[number], ThemeName> = {
   quarters: 'retro',
   life: 'rose',
   orbit: 'paper',
+  classic: 'sage',
+  wear: 'midnight',
 }
 function palette(name: ThemeName) {
   return (
@@ -34,9 +36,16 @@ function example(date: string, layout: (typeof layouts)[number]) {
   for (const [key, value] of Object.entries(themes.amber))
     svg = svg.replaceAll(
       value,
-      'var(--' + ((layout === 'orbit' || layout === 'quarters') && key === 'now' ? 'orbit' : key) + ')',
+      'var(--' +
+        ((layout === 'orbit' || layout === 'quarters' || layout === 'classic' || layout === 'wear') &&
+        key === 'now'
+          ? 'orbit'
+          : key) +
+        ')',
     )
-  return svg
+  // Every inline SVG needs its own clip paths, patterns and references.
+  const prefix = layout + '-' + date + '-'
+  return svg.replace(/[ \t]+$/gm, '').replace(/(id="|xlink:href="#|url\(#)([\w-]+)/g, '$1' + prefix + '$2')
 }
 const captions = dates.map((date) =>
   new Intl.DateTimeFormat('en-US', {

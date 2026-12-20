@@ -26,6 +26,11 @@ const samples: [Layout, ThemeName, string][] = [
   ['orbit', 'paper', '2027-09-05'],
   ['months', 'midnight', '2027-07-20'],
 ]
+const computers: typeof samples = [
+  ['classic', 'paper', '2027-01-13'],
+  ['wear', 'midnight', '2027-11-14'],
+  ['classic', 'retro', '2027-08-12'],
+]
 const orbits: typeof samples = [
   ['orbit', 'paper', '2027-03-14'],
   ['orbit', 'midnight', '2027-07-20'],
@@ -109,8 +114,10 @@ async function render(name: string, examples: typeof samples) {
     .png()
     .toFile('docs/' + name + '.png')
 }
-void render('lockscreens', samples)
-  .then(() => render('orbit', orbits))
-  .then(() => render('orbit-notes', captions))
-  .then(() => render('orbit-holidays', holidays))
-  .then(() => render('orbit-treats', treats))
+if (process.argv.includes('--computers')) void render('computer-facts', computers)
+else
+  void render('lockscreens', samples)
+    .then(() => render('orbit', orbits))
+    .then(() => render('orbit-notes', captions))
+    .then(() => render('orbit-holidays', holidays))
+    .then(() => render('orbit-treats', treats))

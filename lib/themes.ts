@@ -20,7 +20,7 @@ export const themes = {
 } as const
 
 export type ThemeName = keyof typeof themes
-export type Theme = (typeof themes)[ThemeName]
+export type Theme = Readonly<Record<keyof (typeof themes)[ThemeName], string>>
 
 export function orbitAccent(theme: Theme) {
   return theme === themes.paper ? '#ff5108' : theme.now

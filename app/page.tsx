@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { layouts, type Layout } from '@/lib/constants'
+import { desktopBlue, paint } from '@/lib/computer/palette'
+import { isComputer, layouts, type Layout } from '@/lib/constants'
 import { todayIn, parseDate, thanksgiving, calendarDate } from '@/lib/calendar'
 import { themes, type ThemeName } from '@/lib/themes'
 import { phones, shortcutPath } from '@/lib/shortcut'
@@ -15,6 +16,8 @@ const instructions: Record<Layout, string> = {
   months: 'Weeks start on Sunday. The ring marks today.',
   quarters: 'Four quarters, one dot per day. Weeks start on Sunday. The ring marks today.',
   life: 'Each mark is one week up to age 90. Each band spans a decade.',
+  classic: 'The bar fills each day. Birthdays and holidays light up the screen.',
+  wear: 'The case ages each day and starts fresh on January 1.',
   orbit: 'Start at the top and read clockwise. Each tick is one day. The long hand marks today.',
 }
 
@@ -32,6 +35,9 @@ export default function Home() {
   const [theme, setTheme] = useState<(typeof options)[number]>('amber')
   const [randomPreview, setRandomPreview] = useState<ThemeName>('amber')
   const previewTheme = theme === 'random' ? randomPreview : theme
+  const computer = isComputer(layout)
+  const [color, setColor] = useState(desktopBlue)
+  const [facts, setFacts] = useState(true)
   const [notes, setNotes] = useState(false)
   const [birth, setBirth] = useState('')
   const [photo, setPhoto] = useState('')
@@ -61,17 +67,27 @@ export default function Home() {
   }, [photo])
 
   const url = local.origin
-    ? local.origin + shortcutPath(layout, phone, theme, birth, photo, local.tz, notes)
+    ? local.origin +
+      shortcutPath(layout, phone, theme, birth, photo, local.tz, computer ? facts : notes, color)
     : ''
   const date = parseDate(preview) ?? parseDate(local.today)
   const src = date
-    ? shortcutPath(layout, phone, previewTheme, birth, previewPhoto, local.tz, notes) +
+    ? shortcutPath(
+        layout,
+        phone,
+        previewTheme,
+        birth,
+        previewPhoto,
+        local.tz,
+        computer ? facts : notes,
+        color,
+      ) +
       '&date=' +
       format(date)
     : ''
   const year = date?.getUTCFullYear() ?? 0
   const dark = ['amber', 'rose', 'midnight'].includes(previewTheme)
-  const ink = dark ? '#fff' : '#1c1b19'
+  const ink = computer && color ? paint(color).done : dark ? '#fff' : '#1c1b19'
 
   useEffect(() => {
     setMessage('')
@@ -199,16 +215,20 @@ export default function Home() {
               ))}
             </div>
             <small>{instructions[layout]}</small>
-            {layout === 'orbit' && (
+            {(layout === 'orbit' || computer) && (
               <label className="notes">
-                <input type="checkbox" checked={notes} onChange={(e) => setNotes(e.target.checked)} />
-                Show the illustrated daily note
+                <input
+                  type="checkbox"
+                  checked={computer ? facts : notes}
+                  onChange={(e) => (computer ? setFacts : setNotes)(e.target.checked)}
+                />
+                {computer ? 'Show daily facts' : 'Show the illustrated daily note'}
               </label>
             )}
           </fieldset>
           <fieldset>
             <legend>
-              Color <span>{theme}</span>
+              Color <span>{computer && color ? color : theme}</span>
             </legend>
             <div className="swatches">
               {options.map((key) => (
@@ -216,10 +236,11 @@ export default function Home() {
                   key={key}
                   aria-label={key}
                   title={key}
-                  aria-pressed={key === theme}
+                  aria-pressed={!(computer && color) && key === theme}
                   onClick={() => {
                     if (key === 'random')
                       setRandomPreview(palette[Math.floor(Math.random() * palette.length)])
+                    if (computer) setColor('')
                     setTheme(key)
                   }}
                   style={{
@@ -233,6 +254,18 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            {computer && (
+              <div className="custom-color">
+                <label htmlFor="paint">Custom background</label>
+                <input
+                  id="paint"
+                  type="color"
+                  value={color || themes[previewTheme].bg}
+                  onChange={(e) => setColor(e.target.value)}
+                />
+                <button onClick={() => setColor(desktopBlue)}>Mac blue</button>
+              </div>
+            )}
           </fieldset>
           <label htmlFor="phone">iPhone model</label>
           <select id="phone" value={phone.name} onChange={(e) => setPhone(phones[e.target.selectedIndex])}>
@@ -255,7 +288,7 @@ export default function Home() {
             </div>
             <div>
               <label htmlFor="photo">
-                Photo URL <span>optional</span>
+                {computer ? 'Polaroid URL' : 'Photo URL'} <span>optional</span>
               </label>
               <input
                 id="photo"
@@ -267,6 +300,7 @@ export default function Home() {
             </div>
           </div>
           {layout === 'life' && !birth && <small>Using January 1, 1990 until you enter a birthday.</small>}
+          {computer && <small>A public photo URL fills the Polaroid with a centered square crop.</small>}
           {(birth || photo) && <small>Your link contains the details you enter. Keep it private.</small>}
           <div className="output">
             <label htmlFor="shortcut">Daily Shortcut URL</label>
