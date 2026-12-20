@@ -23,9 +23,9 @@ main {
     monospace;
 }
 .container {
-  width: min(90%, 1070px);
+  width: min(92%, 1440px);
   margin: auto;
-  padding-top: 36px;
+  padding-top: clamp(18px, 3.3vh, 36px);
 }
 h1,
 h2,
@@ -36,7 +36,7 @@ fieldset {
 }
 header {
   text-align: center;
-  margin-bottom: 42px;
+  margin-bottom: clamp(20px, 3.3vh, 42px);
 }
 h1 {
   font-size: clamp(24px, 3vw, 34px);
@@ -53,16 +53,15 @@ h1:after {
   height: 17px;
   background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 4px);
 }
-header p,
-.holidays p {
+header p {
   font-size: 13px;
   margin-top: 7px;
   color: var(--secondary);
 }
 .content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 8%;
+  grid-template-columns: minmax(358px, 34%) minmax(0, 1fr);
+  column-gap: 5%;
   grid-template-rows: auto 1fr;
 }
 .settings,
@@ -73,7 +72,7 @@ header p,
 }
 .previews {
   grid-area: 1/2/3/3;
-  scroll-margin-top: 20px;
+  align-self: stretch;
 }
 h2 {
   font-size: 23px;
@@ -203,7 +202,6 @@ legend b {
 .checks,
 .copy,
 .preview-heading,
-.pager,
 .timeline,
 .paint,
 .modes,
@@ -286,7 +284,6 @@ input[type='checkbox']:checked {
 .modes [aria-pressed='true'],
 .copy button,
 .dialog-actions a,
-.pager button:hover,
 .timeline button:hover {
   background: var(--ink);
   color: var(--paper);
@@ -340,28 +337,25 @@ input[type='checkbox']:checked {
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--accent) 8%, var(--paper));
 }
+.preview-title button {
+  display: none;
+}
 .preview-heading {
   justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 12px;
 }
-.pager button,
+.timeline {
+  flex: 1;
+  max-width: 450px;
+  gap: 12px;
+}
 .timeline button,
 .timeline input {
   min-height: 34px;
   padding: 4px 10px;
   margin: 0;
   font-size: 13px;
-}
-.pager button {
-  width: 36px;
-  line-height: 1;
-  font-size: 18px;
-}
-.pager span {
-  font-size: 12px;
-}
-.timeline {
-  margin: 24px 0 19px;
-  gap: 14px;
 }
 .timeline input[type='date'] {
   width: auto;
@@ -394,19 +388,20 @@ input[type='checkbox']:checked {
   background: var(--ink);
 }
 .preview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 6%;
-  max-width: 426px;
-  margin: auto;
+  --columns: 6;
+  --gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px var(--gap);
 }
 .tile {
   position: relative;
-  min-width: 0;
+  width: calc((100% + var(--gap)) / var(--columns) - var(--gap) - 0.1px);
+  container-type: inline-size;
 }
 .pick,
 .enlarge,
-.events button,
 footer button {
   border: none;
   background: none;
@@ -416,34 +411,29 @@ footer button {
 .pick {
   display: block;
   width: 100%;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: clamp(10px, 10cqw, 13px);
 }
 .caption {
   display: block;
-  line-height: 32px;
+  line-height: 34px;
+  text-align: left;
+  white-space: nowrap;
   color: var(--secondary);
 }
 .pick[aria-pressed='true'] .caption {
   color: var(--ink);
 }
-.pick[aria-pressed='true'] .caption:before {
-  content: '▸ ';
-  color: var(--accent);
-}
 .enlarge {
   position: absolute;
-  right: 0;
+  right: -6px;
   top: 0;
-  width: 30px;
+  width: 26px;
   height: 32px;
   display: grid;
   place-items: center;
   color: var(--secondary);
 }
 .enlarge:hover,
-.events button:hover,
 footer a:hover {
   color: var(--accent);
 }
@@ -514,39 +504,11 @@ dialog::backdrop {
 .dialog-actions a {
   text-decoration: none;
 }
-.holidays {
-  margin-top: 56px;
-  border-top: 1px solid var(--line);
-  padding: 36px 0;
-  text-align: center;
-}
-.holidays h2 {
-  font-size: 20px;
-}
-.events {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2%;
-  max-width: 840px;
-  margin: 26px auto 0;
-}
-.events button {
-  font-size: 12px;
-}
-.events img {
-  display: block;
-  width: 100%;
-  height: auto;
-  outline: 1px solid var(--line);
-  margin-bottom: 10px;
-}
-.events button:hover img {
-  outline-color: var(--ink);
-}
 footer {
   justify-content: center;
   border-top: 1px solid var(--line);
   padding: 32px 0;
+  margin-top: 44px;
   font-size: 13px;
   gap: 7px;
   color: var(--secondary);
@@ -572,31 +534,73 @@ footer output {
     transform: scale(1.3) rotate(-10deg);
   }
 }
-@media (max-width: 990px) {
-  .content {
-    column-gap: 5%;
+@media (min-width: 990px) {
+  .previews {
+    align-self: start;
+    position: sticky;
+    top: 16px;
   }
+  .tile {
+    max-width: max(82px, calc(23svh - 61px));
+  }
+}
+@media (max-width: 1139px), (max-height: 700px) {
+  .preview-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .preview-title button {
+    display: block;
+    padding: 4px 8px;
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .enlarge {
+    display: none;
+  }
+  .caption {
+    text-align: center;
+    line-height: 28px;
+  }
+  .preview-grid {
+    --gap: 12px;
+    row-gap: 10px;
+  }
+}
+@media (max-width: 1139px) {
   .fields,
   .instructions {
     margin-left: 0;
-  }
-  .preview-grid {
-    gap: 18px 8%;
-  }
-  .enlarge {
-    right: -5px;
   }
   .desk .pair {
     grid-template-columns: 1fr 1fr;
   }
 }
+@media (max-width: 989px) {
+  .preview-heading {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .timeline {
+    margin-top: 10px;
+    max-width: none;
+  }
+  .preview-grid {
+    --columns: 4;
+  }
+  .tile {
+    max-width: max(74px, calc(15svh - 48px));
+  }
+}
 @media (max-width: 790px) {
   .container {
     max-width: 500px;
-    padding-top: 24px;
+    padding-top: 16px;
   }
   header {
-    margin-bottom: 28px;
+    margin-bottom: 16px;
   }
   h1 {
     gap: 10px;
@@ -616,18 +620,11 @@ footer output {
     font-size: 16px;
   }
   .previews {
-    margin-top: 30px;
+    order: -1;
+    margin-bottom: 32px;
   }
   .timeline {
-    margin: 16px 0 12px;
     gap: 10px;
-  }
-  .preview-grid {
-    gap: 14px 7%;
-  }
-  .pick {
-    font-size: 11px;
-    letter-spacing: 0;
   }
   .fields {
     gap: 15px;
@@ -642,15 +639,13 @@ footer output {
   select {
     font-size: 16px;
   }
-  .events {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px 5%;
+}
+@media (max-width: 435px) {
+  .preview-grid {
+    --columns: 4;
   }
-  .events button {
-    font-size: 11px;
-  }
-  .holidays {
-    margin-top: 30px;
+  .tile {
+    max-width: max(74px, calc(15svh - 48px));
   }
 }
 @media (max-width: 400px) {
@@ -658,14 +653,17 @@ footer output {
   .desk .pair {
     grid-template-columns: 1fr;
   }
-  .enlarge {
-    right: -7px;
-  }
+
   .swatches {
     gap: 4px;
   }
   .timeline input[type='date'] {
     max-width: 46%;
+  }
+}
+@media (max-width: 360px) {
+  .preview-grid {
+    --columns: 3;
   }
 }
 @media (prefers-reduced-motion: reduce) {

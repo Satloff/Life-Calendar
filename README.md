@@ -1,12 +1,12 @@
 # Life Calendar
 
-Eleven iPhone wallpapers track the year or a lifetime. Pick a design in **Layout Style** or select a preview. Use the arrows to browse the three pages. The theme changes the site and wallpapers together. Drag the date slider or pick a holiday to see what changes. Enlarge a preview to save a PNG for that day.
+Eleven iPhone wallpapers track the year or a lifetime. Pick a design in **Layout Style** or select a preview. All 11 previews appear together. The theme changes the site and wallpapers together. Drag the date slider to compare any day across the collection. Enlarge a preview to save a PNG for that day.
 
 [Compare all 11 offline](docs/compare.html) · [Theo's Desk](docs/computers.html) · [Try Orbit](docs/orbit.html) · [2027 daily calendar](docs/2027.md)
 
 The collection includes [Days, Months, Life, Orbit and Quarters](docs/calendars.png), [Switchback, Portico, Cassette, Matches and Gondola](docs/favorites.png), and Theo's Desk. The preview clock, flashlight and camera stay out of the saved image. The [countdown](docs/footer.png) sits between the two controls. Life tracks weeks and lifetime progress. Orbit keeps its countdown inside the dial.
 
-In Matches, the active match becomes a [striped birthday candle](docs/matches-birthday.png) even when daily facts are off. See [Orbit on special days](docs/orbit-treats.png) and [birthday and holiday examples](docs/orbit-holidays.png). The website uses a sample birthday for previews if yours is blank. Only an entered birthdate goes into the Shortcut.
+In Matches, the active match becomes a [striped birthday candle](docs/matches-birthday.png) even when daily facts are off. See [Orbit on special days](docs/orbit-treats.png) and [birthday and holiday examples](docs/orbit-holidays.png). Enter a birthdate to preview birthday artwork and include it in your Shortcut.
 
 ## Theo's Desk
 

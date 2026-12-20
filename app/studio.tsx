@@ -8,10 +8,9 @@ import { collectionPath, type Design, type Settings } from '@/lib/designs/link'
 import { themes, type ThemeName } from '@/lib/themes'
 import { phones } from '@/lib/shortcut'
 import { Credit, Setup } from './setup'
-import { Previews, Holidays, iso, type PreviewDate } from './previews'
+import { Previews, iso } from './previews'
 
 const palette = Object.keys(themes) as ThemeName[]
-const pageSize = 4
 
 function useLocalDay(initialDate: string) {
   const [local, setLocal] = useState({ today: initialDate, origin: '', tz: '' })
@@ -95,14 +94,13 @@ function DeskOptions({ settings, change }: { settings: Settings; change: (s: Par
 export function Studio({ designs, initialDate }: { designs: Design[]; initialDate: string }) {
   const local = useLocalDay(initialDate)
   const [index, setIndex] = useState(0)
-  const [page, setPage] = useState(0)
   const [phone, setPhone] = useState(phones[0])
   const [settings, setSettings] = useState<Settings>({ theme: 'amber' })
   const [random, setRandom] = useState<ThemeName>('amber')
-  const [preview, setPreview] = useState<PreviewDate>({ date: '' })
+  const [preview, setPreview] = useState('')
   const design = designs[index]
   const desk = design.id === 'theos-desk'
-  const date = parseDate(preview.date || local.today)!
+  const date = parseDate(preview || local.today)!
   const theme = settings.theme === 'random' ? random : settings.theme
   const paletteStyle = themes[theme]
   const style = {
@@ -112,7 +110,6 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
     colorScheme: ['amber', 'midnight', 'rose'].includes(theme) ? 'dark' : 'light',
   } as CSSProperties
   const url = local.origin ? local.origin + collectionPath(design, phone, settings, local.tz) : ''
-  const example = { ...settings, theme, birth: settings.birth || preview.sample }
   function change(patch: Partial<Settings>) {
     setSettings((prev) => ({ ...prev, ...patch }))
   }
@@ -124,7 +121,6 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
     const i = designs.findIndex((d) => d.id === id)
     if (i < 0) return
     setIndex(i)
-    setPage(Math.floor(i / pageSize))
   }
   return (
     <main style={style}>
@@ -202,10 +198,7 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
                     type="date"
                     max={local.today}
                     value={settings.birth ?? ''}
-                    onChange={(e) => {
-                      change({ birth: e.target.value })
-                      setPreview({ date: preview.date })
-                    }}
+                    onChange={(e) => change({ birth: e.target.value })}
                   />
                 </label>
                 {(!desk || settings.polaroid !== false) && (
@@ -226,31 +219,18 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
             </div>
           </section>
           <Previews
-            designs={designs.slice(page * pageSize, (page + 1) * pageSize)}
+            designs={designs}
             selection={design}
             select={select}
-            page={page}
-            pages={Math.ceil(designs.length / pageSize)}
-            setPage={setPage}
-            settings={example}
+            settings={{ ...settings, theme }}
             phone={phone}
             date={date}
             changeDate={setPreview}
-            sample={!!preview.sample}
           />
           <section className="setup">
             <Setup url={url} tz={local.tz} />
           </section>
         </div>
-        <Holidays
-          design={design}
-          year={date.getUTCFullYear()}
-          settings={{ ...settings, theme }}
-          changeDate={(selection) => {
-            setPage(Math.floor(index / pageSize))
-            setPreview(selection)
-          }}
-        />
         <Credit />
       </div>
     </main>
