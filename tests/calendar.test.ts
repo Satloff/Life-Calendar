@@ -12,6 +12,7 @@ import {
 } from '../lib/calendar'
 import { getParams } from '../lib/params'
 import { dailyNote, noteTitle } from '../lib/events'
+import { almanac } from '../lib/almanac'
 import { themes } from '../lib/themes'
 
 const date = (s: string) => parseDate(s)!
@@ -157,18 +158,41 @@ test('new year, personal milestones, holidays and moments of remembrance', () =>
   assert.match(note('2027-11-25', '1991-11-25'), /36th birthday/)
 })
 
-test('word puzzles printed on the wallpaper are correct', () => {
-  const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
-  const sorted = (s: string) => letters(s).split('').sort().join('')
-  for (let d = calendarDate(2026, 1, 1); d.getUTCFullYear() <= 2036; d.setUTCDate(d.getUTCDate() + 1)) {
-    const { text: line, title } = dailyNote(d, null)
-    if (title === 'Read it backwards') {
-      const clean = letters(line)
-      assert.equal(clean, clean.split('').reverse().join(''), line)
+test('Fun days pair a real detail with the right date and yield to personal greetings', () => {
+  for (const year of [2026, 2027, 2028, 2100]) {
+    const cookie = year + '-08-04'
+    assert.equal(dailyNote(date(cookie), null).title, 'National Chocolate Chip Cookie Day')
+    assert.match(note(cookie), /Ruth Wakefield/)
+    assert.match(note(cookie, '1990-08-04'), /birthday/)
+    assert.match(note(year + '-05-15'), /National Chocolate Chip Day/)
+    assert.match(note(year + '-12-04'), /National Cookie Day/)
+    assert.match(note(year + '-12-20'), /Jingle Bells/)
+  }
+  assert.match(note('2027-02-06'), /Lunar New Year/)
+  assert.match(note('2026-02-07'), /Ice Cream for Breakfast Day/)
+  assert.match(note('2027-03-29'), /Piano Day/)
+  assert.match(note('2028-03-28'), /Piano Day/)
+  assert.match(note('2027-09-04'), /National Hummingbird Day/)
+  assert.match(note('2027-09-18'), /International Red Panda Day/)
+  assert.match(note('2031-01-27'), /Holocaust Remembrance Day/)
+})
+
+test('The complete almanac, including facts behind Desk greetings, has no repeats or filler', () => {
+  for (let year = 2026; year <= 2100; year++) {
+    const used = new Set<string>()
+    const total = yearProgress(calendarDate(year, 1, 1)).total
+    for (let day = 1; day <= total; day++) {
+      const entry = almanac(calendarDate(year, 1, day), day)
+      assert.ok(!used.has(entry.text), year + ' repeated ' + entry.text)
+      used.add(entry.text)
+      assert.match(entry.text, /^[ -~]{1,52}$/)
+      if (entry.text !== 'Holocaust Remembrance Day') {
+        assert.ok(noteTitle(entry), entry.text)
+        assert.doesNotMatch(
+          entry.text,
+          /^(?:Write |Draw |Call |Tell |Ask |Take a |Pick |Recreate |Swap |Thank )/,
+        )
+      }
     }
-    const match = line.match(
-      /(?:The letters in |Rearrange )?([A-Z ]+) (?:also spell|spell|to get|rearranges to) ([A-Z ]+)\./,
-    )
-    if (match) assert.equal(sorted(match[1]), sorted(match[2]), line)
   }
 })

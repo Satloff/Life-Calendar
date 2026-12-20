@@ -27,6 +27,11 @@ export type Icon =
   | 'duck'
   | 'alien'
   | 'snow'
+  | 'cookie'
+  | 'pizza'
+  | 'icePop'
+  | 'paw'
+  | 'mug'
 export type Note = {
   text: string
   celebration?: Celebration
@@ -169,15 +174,15 @@ const fixed: Record<string, Note> = {
   '4-22': event('Earth Day', 'leaf'),
   '5-4': event('May the fourth be with you', 'rocket'),
   '6-19': event('Juneteenth', 'star'),
-  '6-21': event('Make Music Day', 'note'),
+  '6-21': event('France started the street festival in 1982.', 'note', 'Make Music Day'),
   '7-4': event('Independence Day', 'flag'),
-  '7-22': event('22/7', 'pi', 'Pi Approximation Day'),
+  '7-22': event('July 22 reads as 22/7, just a little over pi.', 'pi', 'Pi Approximation Day'),
   '8-13': event('Left-Handers Day', 'heart'),
   '9-11': event('We remember', 'candle', 'September 11'),
   '9-19': event('Talk Like a Pirate Day. Arrr!', 'flag'),
   '10-31': celebration('pumpkin', 'Happy Halloween', 'ghost'),
   '11-11': event('Veterans Day', 'flag'),
-  '11-23': event('1  1  2  3  5  8  13', 'star', 'Fibonacci Day'),
+  '11-23': event('11/23 starts the sequence 1, 1, 2, 3, 5, 8.', 'star', 'Fibonacci Day'),
   '12-11': celebration('mountain', 'International Mountain Day', 'mountain'),
   '12-24': event('Christmas Eve', 'snow'),
   '12-25': celebration('christmas', 'Merry Christmas', 'tree'),
@@ -206,13 +211,20 @@ export function holiday(date: Date, key: string) {
   if (holyDay) return holyDay
   if (m === 5 && nth(0, 2)) return event("Mother's Day", 'flower')
   if (m === 6 && nth(0, 3)) return event("Father's Day", 'heart')
-  if (m === 6 && nth(5, 1)) return celebration('donut', 'National Donut Day', 'sun')
-  if (m === 7 && nth(0, 3)) return celebration('iceCream', 'National Ice Cream Day', 'snow')
+  if (m === 6 && nth(5, 1))
+    return celebration('donut', 'WWI bakers rolled dough with a wine bottle.', 'sun', 'National Donut Day')
+  if (m === 7 && nth(0, 3))
+    return celebration(
+      'iceCream',
+      'Jefferson wrote down a vanilla recipe.',
+      'icePop',
+      'National Ice Cream Day',
+    )
   return key === '9-11' ? undefined : fixed[key]
 }
 
 export function dailyNote(date: Date, birth: Date | null): Note {
-  const { year, day, total, left } = yearProgress(date)
+  const { year, day, total } = yearProgress(date)
   const key = date.getUTCMonth() + 1 + '-' + date.getUTCDate()
   if (birth && birthday(birth, year)?.getTime() === date.getTime()) {
     const age = year - birth.getUTCFullYear()
@@ -230,14 +242,7 @@ export function dailyNote(date: Date, birth: Date | null): Note {
       return celebration('rocket', age.toLocaleString('en-US') + ' days on Earth', 'rocket')
     if (age % 3500 === 0) return event((age / 7).toLocaleString('en-US') + ' weeks on Earth', 'moon')
   }
-  if (date.getUTCDate() === 13 && date.getUTCDay() === 5)
-    return event(
-      'Friday the 13th in ' + date.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }),
-      'ghost',
-    )
   if (day === Math.ceil(total / 2)) return celebration('halfway', 'Halfway through ' + year, 'sun')
-  if (day === 100) return event('Triple digits! Day 100 of ' + year)
-  if (day === 256) return event('2 to the eighth power is 256.', 'alien', "Programmers' Day")
-  if (left === 100) return event('The final 100 days start tomorrow', 'flag')
+  if (day === 256) return event('A single byte can hold 256 different values.', 'alien', "Programmers' Day")
   return almanac(date, day)
 }

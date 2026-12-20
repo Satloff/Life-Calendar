@@ -42,7 +42,8 @@ test('Orbit slider, arrows and wallpaper toggle share one daily note', () => {
   }
   runInNewContext(script, { document: { querySelector: (key: string) => fields[key] }, Option: class {} })
   const svg = () => decodeURIComponent(img.src.split(',')[1])
-  assert.equal(note.textContent, 'National Donut Day')
+  assert.equal(heading.textContent, 'National Donut Day')
+  assert.match(note.textContent, /wine bottle/)
   assert.match(svg(), /data-celebration="donut"/)
   assert.match(svg(), /42% complete, 210 days left/)
   date.value = '2027-07-20'
@@ -61,13 +62,15 @@ test('Orbit slider, arrows and wallpaper toggle share one daily note', () => {
     date.value = year + '-01-01'
     date.onchange()
     assert.equal(Number(day.max), count)
-    for (const ordinal of [1, 8, 34, 60, 73, 201, 304, count - 1, count]) {
+    for (const ordinal of [1, 8, 34, 60, 73, 201, 216, 304, count - 1, count]) {
       day.value = String(ordinal)
       day.oninput()
       const selected = parseDate(date.value)!
       assert.equal(note.textContent, dailyNote(selected, null).text)
       assert.equal(heading.textContent, noteTitle(dailyNote(selected, null)) ?? '')
-      if (year === 2027 && ordinal === 34) assert.equal(heading.textContent, "A panda's extra thumb")
+      if (year === 2027 && ordinal === 34) assert.equal(heading.textContent, 'National Carrot Cake Day')
+      if (year === 2027 && ordinal === 216)
+        assert.equal(heading.textContent, 'National Chocolate Chip Cookie Day')
       if (year === 2027 && ordinal === 304) assert.equal(heading.textContent, '')
       assert.doesNotMatch(svg(), /undefined|NaN/)
       assert.match(svg(), /data-caption="daily"/)

@@ -1,6 +1,6 @@
 # Calendar sources
 
-This is a curated calendar. Official observances and informal celebrations appear alongside historical facts and original prompts. It is not a bank closure schedule. Dates refer to the event itself, even when the observed work holiday falls on a different day.
+This is a curated calendar. Official observances and informal celebrations appear alongside short facts and anniversaries. Dates refer to the event itself, even when the observed work holiday falls on a different day.
 
 ## Moving dates
 
@@ -12,7 +12,9 @@ This is a curated calendar. Official observances and informal celebrations appea
 
 ## Daily entries
 
-See [sources by caption](docs/discoveries.md) for the rotating facts and selected calendar dates.
+See [sources by caption](docs/discoveries.md) for the rotating facts and dated entries. Informal US celebrations use [US Foods](https://www.usfoods.com/tools-tips-and-ideas/articles-and-publications/articles/let-food-holidays-work-for-you.html), [Time and Date](https://www.timeanddate.com/holidays/fun/) and the [food calendar](https://nationalwhatever.day/food/). May 15 celebrates the chocolate chip itself. August 4 celebrates the chocolate chip cookie. December 4 covers all cookies.
+
+The last Monday of January celebrates Bubble Wrap. Ice Cream for Breakfast Day falls on the first Saturday of February. Piano Day follows the 88th day of the year, March 28 in leap years and March 29 otherwise. September's first and third Saturdays celebrate hummingbirds and red pandas. Birthdays and major holidays take priority.
 
 * [UN observances](https://www.un.org/en/observances/list-days-weeks), [UNESCO international days](https://www.unesco.org/en/days/list), [World Bee Day](https://www.fao.org/world-bee-day/en) and [International Mountain Day](https://static.un.org/en/events/mountainday/) inform the international dates.
 * [Time and Date](https://www.timeanddate.com/holidays/fun/) covers informal dates such as [Fibonacci Day](https://www.timeanddate.com/holidays/fun/fibonacci-day), [Towel Day](https://www.timeanddate.com/holidays/fun/towel-day) and [Pi Approximation Day](https://www.timeanddate.com/holidays/fun/pi-approximation-day). Other celebrations include [Make Music Day](https://makemusicday.org/about/faq/). These are cultural references and some have multiple local dates.
