@@ -1,6 +1,6 @@
 import { ordinal, yearProgress } from '../calendar'
 import { dailyNote, holiday, type Icon } from '../events'
-import { stamp } from '../icons'
+import { stampBox } from '../icons'
 import { months } from '../constants'
 
 // A tiny 5 × 7 display face. Each pair of hex digits encodes one row.
@@ -156,7 +156,7 @@ function spark(x: number, y: number, s: number, color: string) {
 function greeting({ icon, lines }: Message) {
   const size = lines.length === 1 ? 73 : 60
   const y = lines.length === 1 ? 84 : 76
-  const art = stamp(icon, -size / 2, y - size / 2, size, {
+  const art = stampBox(icon, size).render(0, y, {
     done: icon === 'heart' ? '#ff8782' : white,
     now: icon === 'heart' ? white : key,
   })

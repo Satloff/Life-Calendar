@@ -39,14 +39,18 @@ function loadDialFace() {
   }
 }
 let dialFace: ReturnType<typeof parse> | undefined
-const glyphs = new Map<string, { width: number; path: string }>()
+const glyphs = new Map<string, { width: number; path: string; top: number; bottom: number }>()
 export function dialGlyph(character: string) {
   const hit = glyphs.get(character)
   if (hit) return hit
   dialFace ??= loadDialFace()
+  const outline = dialFace.getPath(character, 0, 0, 1000)
+  const ys = outline.commands.flatMap(({ y }) => y === undefined ? [] : [y])
   const glyph = {
     width: dialFace.getAdvanceWidth(character, 1000),
-    path: dialFace.getPath(character, 0, 0, 1000).toPathData(2),
+    path: outline.toPathData(2),
+    top: Math.min(0, ...ys),
+    bottom: Math.max(0, ...ys),
   }
   glyphs.set(character, glyph)
   return glyph

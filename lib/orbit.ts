@@ -26,8 +26,8 @@ export function orbit(date: Date, colors: Theme, birth: Date | null, notes: bool
   return (
     face +
     `<g data-caption="daily">` +
-    label(heading, 0, extra ? 1047 : 1083, 56, colors.heading, 1.9, -1.4, 760) +
-    (extra ? label(extra, 0, 1106, 40, colors.done, 0.55, -0.6, 735) : '') +
+    label(heading, 0, extra ? 1047 : 1083, 52, colors.heading, 1.8, -1.3, 760) +
+    (extra ? label(extra, 0, 1104, 37, colors.done, 0.5, -0.55, 735) : '') +
     `<g opacity=".8" aria-label="${percent}% complete, ${remaining}">` +
     label(progress, 0, extra ? 1174 : 1153, 33, colors.done, 0.6, 0.3, 600) +
     '</g></g>'

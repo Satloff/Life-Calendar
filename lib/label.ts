@@ -20,11 +20,18 @@ export function label(
   weight: number,
   tracking: number,
   max = Infinity,
+  anchor: 'baseline' | 'middle' = 'baseline',
 ) {
   const letters = Array.from(text, dialGlyph)
   const advance = (tracking * 1000) / size
   const width = letters.reduce((sum, g) => sum + g.width + advance, -advance)
   const scale = Math.min(size / 1000, max / width)
+  // Center the actual outlines, including descenders, after fitting long headings.
+  if (anchor === 'middle') {
+    const top = Math.min(...letters.map((g) => g.top))
+    const bottom = Math.max(...letters.map((g) => g.bottom))
+    y -= ((top + bottom) / 2) * scale
+  }
   let cursor = -width / 2
   const parts = letters.map(({ width, path }) => {
     const start = cursor

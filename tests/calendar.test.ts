@@ -184,7 +184,8 @@ test('Every distinct fact fits the caption area at one readable type size', () =
       seen.add(entry.text)
       const { lines, size } = captionLayout(entry)
       assert.equal(lines.join(' '), entry.text)
-      assert.ok(lines.length <= 3 && size >= 38, entry.text)
+      assert.ok(lines.length <= 3, entry.text)
+      assert.equal(size, entry.title ? 36 : 38, entry.text)
       for (const line of lines) assert.ok(labelWidth(line, size, -0.55) <= 766.1, line)
     }
   }

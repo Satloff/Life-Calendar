@@ -249,23 +249,49 @@ function sprite(path: string, x: number, y: number, scale: number, ink: string) 
   return `<path fill="${ink}" transform="translate(${x} ${y}) scale(${scale})" d="${path}"/>`
 }
 
-export function stamp(icon: Icon, x: number, y: number, size: number, colors: { done: string; now: string }) {
-  if (Object.hasOwn(detailed, icon)) {
-    const rows = detailed[icon as keyof typeof detailed]
-    const scale = size / 17
-    const offset = y + (size - rows.length * scale) / 2
-    const layers = ['', '', '']
-    rows.forEach((row, i) => {
-      for (let j = 0; j < row.length; j++) {
-        const ink = Number(row[j])
-        if (ink) layers[ink] += `M${j} ${i}h1v1h-1z`
-      }
-    })
-    return sprite(layers[1], x, offset, scale, colors.done) + sprite(layers[2], x, offset, scale, colors.now)
-  }
-  let path = ''
-  stamps[icon as keyof typeof stamps].forEach((row, i) => {
-    for (let j = 0; j < 9; j++) if (row & (256 >> j)) path += `M${j} ${i}h1v1h-1z`
+// Store each design once. Transparent tiles should affect neither the center
+// of the stamp nor the space between the painted edge and the caption.
+function drawStamp(icon: Icon) {
+  const large = Object.hasOwn(detailed, icon)
+  const rows = large
+    ? detailed[icon as keyof typeof detailed]
+    : stamps[icon as keyof typeof stamps].map((bits) => bits.toString(2).padStart(9, '0'))
+  const grid = large ? 17 : 9
+  let left = grid, right = 0, top = grid, bottom = 0
+  const layers = ['', '', '']
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const ink = Number(row[x])
+      if (!ink) continue
+      left = Math.min(left, x)
+      top = Math.min(top, y)
+      right = Math.max(right, x + 1)
+      bottom = Math.max(bottom, y + 1)
+      layers[ink] += `M${x} ${y}h1v1h-1z`
+    }
   })
-  return sprite(path, x, y, size / 9, colors.now)
+  return { grid, left, right, top, bottom, primary: large ? layers[1] : '', accent: large ? layers[2] : layers[1] }
+}
+
+const drawings = new Map<Icon, ReturnType<typeof drawStamp>>()
+
+export function stampBox(icon: Icon, size: number) {
+  let drawing = drawings.get(icon)
+  if (!drawing) {
+    drawing = drawStamp(icon)
+    drawings.set(icon, drawing)
+  }
+  const { grid, left, right, top, bottom, primary, accent } = drawing
+  const scale = size / grid
+  return {
+    width: (right - left) * scale,
+    render(cx: number, cy: number, colors: { done: string; now: string }) {
+      const x = cx - (left + right) * scale / 2
+      const y = cy - (top + bottom) * scale / 2
+      return (
+        (primary ? sprite(primary, x, y, scale, colors.done) : '') +
+        (accent ? sprite(accent, x, y, scale, colors.now) : '')
+      )
+    },
+  }
 }

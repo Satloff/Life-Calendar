@@ -1,6 +1,6 @@
 import type { Note } from './events'
 import { label, labelWidth } from './label'
-import { stamp } from './icons'
+import { stampBox } from './icons'
 import { orbitAccent, type Theme } from './themes'
 
 const width = 766
@@ -28,7 +28,7 @@ function breakCost(before: string, after: string) {
 // that fits the lock screen, up to three lines for the longest facts.
 export function captionLayout(note: Note) {
   const words = note.text.split(' ')
-  const size = note.title ? 39 : 41
+  const size = note.title ? 36 : 38
   const space = labelWidth(' ', size, tracking) + 2 * tracking
   const ends = [0]
   for (const word of words) ends.push(ends[ends.length - 1] + labelWidth(word, size, tracking) + space)
@@ -69,21 +69,26 @@ export function caption(day: number, colors: Theme, note: Note, orbit = false) {
   const { title } = note
   const { lines, size } = captionLayout(note)
   const ink = { done: colors.done, now: orbit ? orbitAccent(colors) : colors.now }
-  const mark = lines.length === 3 ? (orbit ? 47 : 38) : title ? 49 : 65
-  const gap = lines.length === 3 ? 12 : title ? 22 : 17
-  const lead = size * 1.2
+  // Use the same header and spacing whether the fact wraps to two or three lines.
+  const mark = title ? 40 : 58
+  const gap = 18
+  const lead = Math.round(size * 1.28)
   const height = mark + gap + size + (lines.length - 1) * lead
   const top = Math.max(orbit ? 989 : 1001, 1091 - height / 2)
-  const titleSize = 44
-  const natural = title ? labelWidth(title, titleSize, -0.65) : 0
-  const titleWidth = Math.min(natural, width - mark - 16)
-  const titleY = top + mark / 2 + (natural ? 0.35 * titleSize * titleWidth / natural : 0)
-  const left = -(mark + (title ? titleWidth + 16 : 0)) / 2
+  const titleSize = 40
+  const titleTracking = -0.55
+  const stamp = stampBox(icon, mark)
+  const iconGap = 14
+  const titleOffset = stamp.width + iconGap
+  const titleWidth = title ? Math.min(labelWidth(title, titleSize, titleTracking), width - titleOffset) : 0
+  const centerY = top + mark / 2
   const baseline = top + mark + gap + size * 0.77
   return (
     '<g data-caption="daily">' +
-    stamp(icon, left, top, mark, ink) +
-    (title ? label(title, (mark + 16) / 2, titleY, titleSize, colors.heading, 2.1, -0.65, titleWidth) : '') +
+    stamp.render(title ? -(titleWidth + iconGap) / 2 : 0, centerY, ink) +
+    (title
+      ? label(title, titleOffset / 2, centerY, titleSize, colors.heading, 1.9, titleTracking, titleWidth, 'middle')
+      : '') +
     lines
       .map((line, i) => label(line, 0, baseline + i * lead, size, ink.done, 0.5, tracking, width))
       .join('') +

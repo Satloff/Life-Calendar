@@ -17,6 +17,7 @@ import { layouts, isComputer } from '../lib/constants'
 import { phones, shortcutPath } from '../lib/shortcut'
 import { birthday, daysBetween, lifeProgress, calendarDate, yearProgress } from '../lib/calendar'
 import { dailyNote } from '../lib/events'
+import { caption, captionLayout } from '../lib/caption'
 
 const handlers = { days, months, quarters, life, orbit, classic, wear }
 const origin = 'https://life-cal-theo.vercel.app'
@@ -121,6 +122,41 @@ test('all historical phone dimensions, all layouts and all theme options', async
         if (theme !== 'random')
           assert.equal('#' + base.toString('hex'), themes[theme as keyof typeof themes].bg)
       }
+  }
+})
+
+test('Visible icons align with headings and facts keep consistent line spacing', async () => {
+  // Isolate the painted pixels. Some stamps have empty edge rows and some titles have descenders.
+  const colors = { ...themes.paper, heading: '#ff0000', now: '#00ff00', done: '#0000ff' }
+  for (const date of ['01-06', '06-11', '07-18', '08-04', '09-13', '10-17']) {
+    const note = dailyNote(new Date('2027-' + date), null)
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="220" viewBox="-400 980 800 220">
+      ${caption(0, colors, note)}
+    </svg>`
+    const pixels = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer()
+    const title = new Set<number>()
+    const icon = new Set<number>()
+    const blue = new Set<number>()
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] < 128) continue
+      const y = Math.floor(i / (4 * 800))
+      if (pixels[i]) title.add(y)
+      else if (pixels[i + 1]) icon.add(y)
+      else blue.add(y)
+    }
+    // Two-color icons share their primary color with the text.
+    const body = new Set<number>()
+    const cutoff = Math.max(...title) + 10
+    for (const y of blue) (y < cutoff ? icon : body).add(y)
+    const center = (rows: Set<number>) => (Math.min(...rows) + Math.max(...rows)) / 2
+    assert.ok(Math.abs(center(title) - center(icon)) <= 1, date)
+    const gap = Math.min(...body) - Math.max(...title) - 1
+    assert.ok(gap >= 18 && gap <= 26, date + ' gap ' + gap)
+    const starts = [...body].filter((y) => !body.has(y - 1))
+    assert.equal(starts.length, captionLayout(note).lines.length, date)
+    for (let i = 1; i < starts.length; i++) {
+      assert.ok(Math.abs(starts[i] - starts[i - 1] - 46) <= 2, date)
+    }
   }
 })
 
