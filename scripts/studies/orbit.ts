@@ -1,5 +1,5 @@
 import { jumpDate, occasions } from './occasions'
-import { dailyNote, noteTitle } from '../../lib/events'
+import { dailyNote } from '../../lib/events'
 import { orbit } from '../../lib/orbit'
 import { compose } from '../../lib/composition'
 import { birthday, calendarDate, parseDate, yearProgress } from '../../lib/calendar'
@@ -45,7 +45,7 @@ function draw() {
   next.disabled = ordinal === total
   const birthdate = parseDate(birth.value)
   const note = dailyNote(selected, birthdate)
-  noteDate.textContent = noteTitle(note) ?? ''
+  noteDate.textContent = note.title ?? ''
   noteText.textContent = note.text
   const svg = compose(width, height, orbit(selected, colors, birthdate, notes.checked), colors.bg)
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)

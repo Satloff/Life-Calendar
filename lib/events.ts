@@ -37,10 +37,6 @@ export type Note = {
   celebration?: Celebration
   title?: string
   icon?: Icon
-  anniversaryYear?: number
-}
-export function noteTitle(note: Note) {
-  return note.anniversaryYear ? 'On this day in ' + note.anniversaryYear : note.title
 }
 function celebration(
   kind: Exclude<Celebration['kind'], 'birthday'>,

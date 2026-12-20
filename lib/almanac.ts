@@ -3,27 +3,33 @@ import type { Icon, Note } from './events'
 import { calendarDate, daysBetween } from './calendar'
 
 // Historical anniversaries use the local date of the event (UTC for spacecraft).
+const dateStamp = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
 const history: Record<string, [number, string, Icon]> = {
-  '1-15': [1885, 'Wilson Bentley photographs a single snowflake', 'snow'],
-  '1-26': [1915, 'Rocky Mountain National Park is born', 'mountain'],
-  '1-31': [1958, 'Explorer 1 launches from Florida', 'rocket'],
-  '2-18': [2021, 'Perseverance lands on Mars', 'rocket'],
-  '2-26': [1919, 'Grand Canyon becomes a national park', 'mountain'],
-  '3-1': [1872, 'Yellowstone becomes a national park', 'mountain'],
-  '5-11': [1910, 'Glacier National Park is born', 'mountain'],
-  '5-29': [1953, 'Tenzing and Hillary summit Everest', 'mountain'],
-  '6-18': [1983, 'Sally Ride flies to space', 'rocket'],
-  '6-26': [1974, 'A pack of gum gets the first retail UPC scan', 'cube'],
-  '7-20': [1969, 'Apollo 11 lands on the Moon', 'moon'],
-  '8-1': [1916, 'Hawaii National Park is established', 'mountain'],
-  '8-25': [1989, 'Voyager 2 flies past Neptune', 'rocket'],
-  '9-5': [1977, 'Voyager 1 leaves Earth', 'rocket'],
-  '10-1': [1890, 'Yosemite becomes a national park', 'mountain'],
-  '10-4': [1957, 'Sputnik 1 enters orbit', 'star'],
-  '11-19': [1919, 'Zion becomes a national park', 'mountain'],
-  '11-22': [1995, 'Toy Story opens, the first computer-animated feature', 'star'],
-  '12-3': [1992, "The first text message says 'Merry Christmas'", 'heart'],
-  '12-21': [1891, 'Basketball debuts with two peach baskets', 'sun'],
+  '1-15': [1885, 'Wilson Bentley photographed a single snowflake.', 'snow'],
+  '1-26': [1915, 'Rocky Mountain became a national park.', 'mountain'],
+  '1-31': [1958, 'Explorer 1 launched from Florida.', 'rocket'],
+  '2-18': [2021, 'The Perseverance rover landed on Mars.', 'rocket'],
+  '2-26': [1919, 'The Grand Canyon became a national park.', 'mountain'],
+  '3-1': [1872, 'Yellowstone became a national park.', 'mountain'],
+  '5-11': [1910, 'Glacier National Park was established.', 'mountain'],
+  '5-29': [1953, 'Tenzing Norgay and Edmund Hillary reached the summit of Everest.', 'mountain'],
+  '6-18': [1983, 'Sally Ride became the first American woman in space.', 'rocket'],
+  '6-26': [1974, 'A pack of gum became the first retail item scanned with a UPC.', 'cube'],
+  '7-20': [1969, 'Apollo 11 landed on the Moon.', 'moon'],
+  '8-1': [1916, 'Hawaii National Park was established.', 'mountain'],
+  '8-25': [1989, 'Voyager 2 flew past Neptune.', 'rocket'],
+  '9-5': [1977, 'Voyager 1 launched from Earth.', 'rocket'],
+  '10-1': [1890, 'Yosemite became a national park.', 'mountain'],
+  '10-4': [1957, 'Sputnik 1 entered orbit.', 'star'],
+  '11-19': [1919, 'Zion became a national park.', 'mountain'],
+  '11-22': [1995, 'Toy Story opened as the first fully computer-animated feature film.', 'star'],
+  '12-3': [1992, "The first text message read 'Merry Christmas'.", 'heart'],
+  '12-21': [1891, 'The first basketball game used two peach baskets as hoops.', 'sun'],
 }
 
 const dates: Record<string, Note> = {
@@ -46,7 +52,7 @@ const dates: Record<string, Note> = {
   },
   '1-13': {
     title: 'National Rubber Ducky Day',
-    text: 'Early ducks were solid rubber chew toys. They sank.',
+    text: 'Early rubber ducks sank because they were solid chew toys.',
     icon: 'duck',
   },
   '1-19': { title: 'National Popcorn Day', text: 'A popping kernel can jump three feet.', icon: 'sun' },
@@ -67,7 +73,7 @@ const dates: Record<string, Note> = {
   },
   '1-24': {
     title: 'National Peanut Butter Day',
-    text: 'One 12 oz jar takes about 540 peanuts.',
+    text: 'It takes about 540 peanuts to fill a 12-ounce jar of peanut butter.',
     icon: 'leaf',
   },
   '1-27': { text: 'Holocaust Remembrance Day', icon: 'candle' },
@@ -94,7 +100,7 @@ const dates: Record<string, Note> = {
   '2-9': { title: 'National Pizza Day', text: 'In 2001, a salami pizza went up to the ISS.', icon: 'pizza' },
   '2-11': {
     title: 'Women and Girls in Science Day',
-    text: "Katherine Johnson checked Glenn's orbit by hand.",
+    text: "Katherine Johnson checked John Glenn's orbital calculations by hand.",
     icon: 'rocket',
   },
   '2-13': { title: 'World Radio Day', text: 'Radio saved the Eiffel Tower from demolition.', icon: 'note' },
@@ -104,21 +110,19 @@ const dates: Record<string, Note> = {
     icon: 'leaf',
   },
   '2-21': {
-    title: 'Yosemite in February',
-    text: 'Sunset can turn Horsetail Fall fiery orange.',
+    text: "In February, sunset can make Yosemite's Horsetail Fall glow orange.",
     icon: 'mountain',
   },
   '2-23': { title: 'National Banana Bread Day', text: 'Botanically, bananas are berries.', icon: 'leaf' },
   '2-27': {
     title: 'International Polar Bear Day',
-    text: 'Under all that clear fur, the skin is black.',
+    text: 'Polar bears have black skin under their transparent fur.',
     icon: 'paw',
   },
   '3-3': { title: 'World Wildlife Day', text: 'Every zebra wears a different stripe pattern.', icon: 'leaf' },
   '3-7': { title: 'National Cereal Day', text: 'Cheerios hit shelves in 1941 as Cheerioats.', icon: 'sun' },
   '3-9': {
-    title: 'Barbie debuts in 1959',
-    text: 'She wore a black and white striped swimsuit.',
+    text: 'Barbie made her debut in 1959 wearing a black and white striped swimsuit.',
     icon: 'wave',
   },
   '3-10': { title: 'MAR10 Day', text: 'Mario went by Jumpman in his first arcade game.', icon: 'cube' },
@@ -135,7 +139,7 @@ const dates: Record<string, Note> = {
   },
   '3-25': {
     title: 'Tolkien Reading Day',
-    text: 'March 25 is the day Sauron falls in the book.',
+    text: 'In The Lord of the Rings, Sauron falls on March 25.',
     icon: 'tree',
   },
   '3-30': {
@@ -161,17 +165,17 @@ const dates: Record<string, Note> = {
   },
   '4-13': {
     title: 'National Scrabble Day',
-    text: 'An English set has 100 tiles. Two are blank.',
+    text: 'Two of the 100 tiles in an English Scrabble set are blank.',
     icon: 'cube',
   },
   '4-18': {
     title: 'National Animal Crackers Day',
-    text: 'The circus box doubled as a tree ornament.',
+    text: 'The circus box of animal crackers doubled as a Christmas ornament.',
     icon: 'paw',
   },
   '4-25': {
     title: 'World Penguin Day',
-    text: 'Satellites find colonies by spotting their poop.',
+    text: 'Scientists find penguin colonies by spotting their droppings from space.',
     icon: 'snow',
   },
   '4-26': {
@@ -214,7 +218,11 @@ const dates: Record<string, Note> = {
     icon: 'mug',
   },
   '5-23': { title: 'World Turtle Day', text: 'Sea turtles cry to get rid of extra salt.', icon: 'wave' },
-  '5-25': { title: 'Towel Day', text: 'Even astronauts on the ISS honored Douglas Adams.', icon: 'rocket' },
+  '5-25': {
+    title: 'Towel Day',
+    text: 'Fans carry towels to honor author Douglas Adams, even in space.',
+    icon: 'rocket',
+  },
   '5-26': {
     title: 'National Paper Airplane Day',
     text: 'In 2022 a paper plane flew nearly 290 feet.',
@@ -226,7 +234,11 @@ const dates: Record<string, Note> = {
     icon: 'icePop',
   },
   '5-28': { title: 'National Hamburger Day', text: "Hamburger means 'from Hamburg' in German.", icon: 'sun' },
-  '6-6': { title: 'World Tetris Day', text: 'Its name blends the Greek for four with tennis.', icon: 'cube' },
+  '6-6': {
+    title: 'World Tetris Day',
+    text: 'Tetris gets its name from the Greek word for four and the sport of tennis.',
+    icon: 'cube',
+  },
   '6-8': { title: 'World Oceans Day', text: "Earth's tallest waterfall is underwater.", icon: 'wave' },
   '6-10': { title: 'National Iced Tea Day', text: 'Americans drink most of their tea cold.', icon: 'mug' },
   '6-23': {
@@ -234,7 +246,11 @@ const dates: Record<string, Note> = {
     text: 'On a QWERTY keyboard, TYPEWRITER fits on one row.',
     icon: 'cube',
   },
-  '6-29': { title: 'National Camera Day', text: 'The first Kodak took 100 circular pictures.', icon: 'sun' },
+  '6-29': {
+    title: 'National Camera Day',
+    text: 'The original Kodak camera came loaded with film for 100 round photos.',
+    icon: 'sun',
+  },
   '6-30': {
     title: 'International Asteroid Day',
     text: 'One asteroid has a moon made of two touching rocks.',
@@ -260,7 +276,7 @@ const dates: Record<string, Note> = {
     text: 'Medieval English cheesecake featured elderflowers.',
     icon: 'cake',
   },
-  '8-2': { title: 'The Declaration of Independence', text: 'Signing began on August 2, 1776.', icon: 'flag' },
+  '8-2': { text: 'Signing of the Declaration of Independence began on August 2, 1776.', icon: 'flag' },
   '8-3': {
     title: 'National Watermelon Day',
     text: 'Water makes up 92 percent of a watermelon.',
@@ -268,7 +284,7 @@ const dates: Record<string, Note> = {
   },
   '8-4': {
     title: 'National Chocolate Chip Cookie Day',
-    text: 'Ruth Wakefield chopped a chocolate bar into chips.',
+    text: 'Ruth Wakefield made the first batch with a chopped-up chocolate bar.',
     icon: 'cookie',
   },
   '8-8': { title: 'International Cat Day', text: "Cats can't taste sweetness.", icon: 'paw' },
@@ -299,7 +315,11 @@ const dates: Record<string, Note> = {
     icon: 'cube',
   },
   '8-26': { title: 'National Dog Day', text: 'Dogs sweat through the pads of their paws.', icon: 'paw' },
-  '8-30': { title: 'National Slinky Day', text: 'Its inventor was testing springs for ships.', icon: 'wave' },
+  '8-30': {
+    title: 'National Slinky Day',
+    text: 'The Slinky grew out of an experiment with springs for ships.',
+    icon: 'wave',
+  },
   '9-9': {
     title: 'National Teddy Bear Day',
     text: 'Teddy Roosevelt spared a bear and inspired a toy.',
@@ -322,10 +342,14 @@ const dates: Record<string, Note> = {
   },
   '9-25': {
     title: 'National Lobster Day',
-    text: 'One claw crushes shells. The other tears food.',
+    text: 'Lobsters use one claw to crush shells and the other to tear food.',
     icon: 'wave',
   },
-  '9-29': { title: 'National Coffee Day', text: 'Each bean is a seed from a coffee cherry.', icon: 'mug' },
+  '9-29': {
+    title: 'National Coffee Day',
+    text: 'Coffee beans are the seeds of a fruit called a coffee cherry.',
+    icon: 'mug',
+  },
   '10-6': {
     title: 'International Geodiversity Day',
     text: 'Wind and thin ice move rocks in Death Valley.',
@@ -333,12 +357,11 @@ const dates: Record<string, Note> = {
   },
   '10-8': {
     title: 'World Octopus Day',
-    text: 'Two of its three hearts pump blood to the gills.',
+    text: "Two of an octopus's three hearts pump blood to its gills.",
     icon: 'heart',
   },
   '10-15': {
-    title: 'Rome, October 1582',
-    text: 'People went to bed on the 4th and woke on the 15th.',
+    text: 'In 1582, people in Rome went to bed on October 4 and woke up on October 15.',
     icon: 'clock',
   },
   '10-17': { title: 'National Pasta Day', text: 'Spaghetti means little cords in Italian.', icon: 'wave' },
@@ -358,7 +381,11 @@ const dates: Record<string, Note> = {
     icon: 'leaf',
   },
   '10-29': { title: 'World Coding Day', text: 'Punch cards once programmed weaving looms.', icon: 'cube' },
-  '10-30': { title: 'National Candy Corn Day', text: 'It used to be sold as Chicken Feed.', icon: 'sun' },
+  '10-30': {
+    title: 'National Candy Corn Day',
+    text: "Candy corn was once sold as 'Chicken Feed.'",
+    icon: 'sun',
+  },
   '11-3': {
     title: 'National Sandwich Day',
     text: 'Captain Cook called Hawaii the Sandwich Islands.',
@@ -397,7 +424,7 @@ const dates: Record<string, Note> = {
   },
   '12-8': {
     title: 'National Brownie Day',
-    text: 'The Palmer House recipe calls for apricot glaze.',
+    text: "Chicago's Palmer House tops its brownies with an apricot glaze.",
     icon: 'cake',
   },
   '12-13': { title: 'National Cocoa Day', text: 'The Maya used cacao beans as money.', icon: 'mug' },
@@ -414,7 +441,7 @@ const dates: Record<string, Note> = {
   },
   '12-20': {
     title: 'Go Caroling Day',
-    text: 'The first song played in space was Jingle Bells.',
+    text: "Astronauts played 'Jingle Bells' in space on a harmonica and sleigh bells.",
     icon: 'note',
   },
   '12-23': { title: 'Festivus', text: 'On Seinfeld, an aluminum pole replaces the tree.', icon: 'star' },
@@ -425,8 +452,7 @@ const dates: Record<string, Note> = {
     icon: 'cube',
   },
   '12-29': {
-    title: 'Times Square, 1907',
-    text: "The first New Year's ball had 100 light bulbs.",
+    text: "The first Times Square ball lit up New Year's Eve in 1907 with 100 bulbs.",
     icon: 'star',
   },
   '12-30': {
@@ -450,11 +476,15 @@ function movingDay(date: Date, day: number): Note | undefined {
   if (month === 2 && weekday === 6 && n <= 7)
     return {
       title: 'Ice Cream for Breakfast Day',
-      text: 'A Rochester mom dreamed it up on a snowy day.',
+      text: 'A mom in Rochester started the tradition to cheer up her kids on a snowy day.',
       icon: 'icePop',
     }
   if (day === 88)
-    return { title: 'Piano Day', text: 'Day 88 for 88 keys, 52 white and 36 black.', icon: 'note' }
+    return {
+      title: 'Piano Day',
+      text: 'Piano Day falls on day 88 because a standard piano has 88 keys.',
+      icon: 'note',
+    }
   if (month === 9 && weekday === 6 && n <= 7)
     return {
       title: 'National Hummingbird Day',
@@ -464,7 +494,7 @@ function movingDay(date: Date, day: number): Note | undefined {
   if (month === 9 && weekday === 6 && n >= 15 && n <= 21)
     return {
       title: 'International Red Panda Day',
-      text: 'A wrist bone acts as a thumb to grip bamboo.',
+      text: 'Red pandas use a wrist bone like a thumb to grip bamboo.',
       icon: 'paw',
     }
 }
@@ -488,8 +518,9 @@ export function almanac(date: Date, day: number): Note {
       if (moving && key !== '1-27') return moving
       const anniversary = history[key]
       if (anniversary && year >= anniversary[0]) {
-        const [anniversaryYear, text, icon] = anniversary
-        return { text, anniversaryYear, icon }
+        const [eventYear, text, icon] = anniversary
+        const occurred = calendarDate(eventYear, d.getUTCMonth() + 1, d.getUTCDate())
+        return { title: dateStamp.format(occurred), text, icon }
       }
       return dates[key] ?? discoveries[next++ % discoveries.length]
     })

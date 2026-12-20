@@ -4,7 +4,7 @@ import { type Layout } from '../lib/constants'
 import { type ThemeName } from '../lib/themes'
 import { writeFileSync } from 'node:fs'
 import { calendarDate } from '../lib/calendar'
-import { dailyNote, noteTitle } from '../lib/events'
+import { dailyNote } from '../lib/events'
 
 // Generate the README directly from representative PNGs, without a server.
 const examples: [Layout, ThemeName, string][] = [
@@ -67,7 +67,7 @@ for (let d = calendarDate(year, 1, 1); d.getUTCFullYear() === year; d.setUTCDate
   if (d.getUTCDate() === 1)
     lines.push('## ' + month.format(d), '', '| Date | Message | Art |', '| --- | --- | --- |')
   const note = dailyNote(d, null)
-  const title = noteTitle(note)
+  const title = note.title
   const message = title ? '**' + title + '** ' + note.text : note.text
   lines.push(
     '| ' +

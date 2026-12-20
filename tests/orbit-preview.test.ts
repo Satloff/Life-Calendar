@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { dailyNote, noteTitle } from '../lib/events'
+import { dailyNote } from '../lib/events'
 import { orbit } from '../lib/orbit'
 import { themes } from '../lib/themes'
 import { occasions } from '../scripts/studies/occasions'
@@ -49,8 +49,8 @@ test('Orbit slider, arrows and wallpaper toggle share one daily note', () => {
   date.value = '2027-07-20'
   date.onchange()
   const july = svg()
-  assert.equal(heading.textContent, 'On this day in 1969')
-  assert.equal(note.textContent, 'Apollo 11 lands on the Moon')
+  assert.equal(heading.textContent, 'July 20, 1969')
+  assert.equal(note.textContent, 'Apollo 11 landed on the Moon.')
   next.onclick()
   assert.equal(date.value, '2027-07-21')
   previous.onclick()
@@ -67,7 +67,7 @@ test('Orbit slider, arrows and wallpaper toggle share one daily note', () => {
       day.oninput()
       const selected = parseDate(date.value)!
       assert.equal(note.textContent, dailyNote(selected, null).text)
-      assert.equal(heading.textContent, noteTitle(dailyNote(selected, null)) ?? '')
+      assert.equal(heading.textContent, dailyNote(selected, null).title ?? '')
       if (year === 2027 && ordinal === 34) assert.equal(heading.textContent, 'National Carrot Cake Day')
       if (year === 2027 && ordinal === 216)
         assert.equal(heading.textContent, 'National Chocolate Chip Cookie Day')

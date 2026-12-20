@@ -11,14 +11,17 @@ import {
   ordinal,
 } from '../lib/calendar'
 import { getParams } from '../lib/params'
-import { dailyNote, noteTitle } from '../lib/events'
+import { dailyNote } from '../lib/events'
+import { captionLayout } from '../lib/caption'
+import { labelWidth } from '../lib/label'
+import { discoveries } from '../lib/discoveries'
 import { almanac } from '../lib/almanac'
 import { themes } from '../lib/themes'
 
 const date = (s: string) => parseDate(s)!
 const note = (s: string, birth?: string) => {
   const entry = dailyNote(date(s), birth ? date(birth) : null)
-  return [noteTitle(entry), entry.text].filter(Boolean).join(' ')
+  return [entry.title, entry.text].filter(Boolean).join(' ')
 }
 const now = new Date('2027-01-01T04:30:00Z')
 const params = (query: string) => getParams('https://example.org/api/days?' + query, now)
@@ -122,13 +125,38 @@ test('holidays follow the relevant calendar, including years with five Thursdays
   assert.doesNotMatch(note('2027-11-27'), /Thanksgiving/)
 })
 
+test('Everyday facts stand alone and historical dates include the original year', () => {
+  for (const fact of discoveries) {
+    assert.ok(!('title' in fact))
+    assert.match(fact.text, /[.!?]'?$/)
+  }
+  assert.match(note('2027-01-17'), /1965.*two skis.*snowboard.*daughters/)
+  assert.equal(dailyNote(date('2027-07-20'), null).title, 'July 20, 1969')
+  assert.equal(dailyNote(date('2028-07-20'), null).title, 'July 20, 1969')
+})
+
+test('Every distinct fact fits the caption area at one readable type size', () => {
+  const seen = new Set<string>()
+  for (let y = 2026; y <= 2036; y++) {
+    for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
+      const entry = dailyNote(d, null)
+      if (seen.has(entry.text)) continue
+      seen.add(entry.text)
+      const { lines, size } = captionLayout(entry)
+      assert.equal(lines.join(' '), entry.text)
+      assert.ok(lines.length <= 3 && size >= 38, entry.text)
+      for (const line of lines) assert.ok(labelWidth(line, size, -0.55) <= 766.1, line)
+    }
+  }
+})
+
 test('every day has a short, renderable note', () => {
   for (let y = 2026; y <= 2100; y++) {
     for (let d = calendarDate(y, 1, 1); d.getUTCFullYear() === y; d.setUTCDate(d.getUTCDate() + 1)) {
       const entry = dailyNote(d, null)
-      const heading = noteTitle(entry)
+      const heading = entry.title
       if (heading) assert.match(heading, /^[ -~]{1,40}$/)
-      assert.match(entry.text, /^[ -~]{1,52}$/)
+      assert.match(entry.text, /^[ -~]{1,90}$/)
     }
   }
 })
@@ -185,9 +213,8 @@ test('The complete almanac, including facts behind Desk greetings, has no repeat
       const entry = almanac(calendarDate(year, 1, day), day)
       assert.ok(!used.has(entry.text), year + ' repeated ' + entry.text)
       used.add(entry.text)
-      assert.match(entry.text, /^[ -~]{1,52}$/)
+      assert.match(entry.text, /^[ -~]{1,90}$/)
       if (entry.text !== 'Holocaust Remembrance Day') {
-        assert.ok(noteTitle(entry), entry.text)
         assert.doesNotMatch(
           entry.text,
           /^(?:Write |Draw |Call |Tell |Ask |Take a |Pick |Recreate |Swap |Thank )/,

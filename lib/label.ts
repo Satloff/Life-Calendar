@@ -1,5 +1,14 @@
 import { dialGlyph } from './font'
 
+// Measure with the same glyph advances and tracking used by the SVG renderer.
+export function labelWidth(text: string, size: number, tracking: number) {
+  const letters = Array.from(text, dialGlyph)
+  return (
+    letters.reduce((width, glyph) => width + (glyph.width * size) / 1000, 0) +
+    Math.max(0, letters.length - 1) * tracking
+  )
+}
+
 // Use the same outlines for the PNG and offline dial, with no client font or
 // network request. Scale long labels to fit their available space.
 export function label(

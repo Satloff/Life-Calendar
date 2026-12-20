@@ -1,38 +1,89 @@
-import { noteTitle, type Note } from './events'
-import { label } from './label'
+import type { Note } from './events'
+import { label, labelWidth } from './label'
 import { stamp } from './icons'
 import { orbitAccent, type Theme } from './themes'
 
-// Balance lines and avoid dangling short words on the first line.
-function splitNote(text: string) {
-  if (text.length <= 33) return [text]
-  const spaces = Array.from(text.matchAll(/ +/g), (match) => match.index)
-  const score = (i: number) => {
-    const dangling = /\b(a|an|the|of|to|in|and|for|with)$/i.test(text.slice(0, i))
-    const measurement =
-      /\d$/.test(text.slice(0, i)) &&
-      /^ (cm|km|m|mm|seconds?|minutes?|hours?|days?|years?)\b/i.test(text.slice(i))
-    return Math.abs(i - text.length / 2) + (dangling ? 6 : 0) + (measurement ? 12 : 0)
+const width = 766
+const tracking = -0.55
+
+// Prefer a pause in the sentence. Keep articles, names and measurements together.
+function breakCost(before: string, after: string) {
+  if (
+    /\d$/.test(before) &&
+    /^(cm|km|m|mm|ft|seconds?|minutes?|hours?|days?|years?|million|billion|percent|degrees)\b/i.test(after)
+  )
+    return 100000
+  if (
+    /^(a|an|the|of|to|in|and|for|with|its|at|as|on|from|by|their|his|her|over|about|than|into|up|every|our|your|two|three|New)$/i.test(
+      before,
+    )
+  )
+    return 16000
+  if (/^[A-Z]/.test(before) && /^[A-Z]/.test(after) && !/[.!?]$/.test(before)) return 12000
+  if (/[.,!?]$/.test(before)) return -3500
+  return 0
+}
+
+// All lines use the same type size. Choose the most even set of breaks
+// that fits the lock screen, up to three lines for the longest facts.
+export function captionLayout(note: Note) {
+  const words = note.text.split(' ')
+  const size = note.title ? 39 : 41
+  const space = labelWidth(' ', size, tracking) + 2 * tracking
+  const ends = [0]
+  for (const word of words) ends.push(ends[ends.length - 1] + labelWidth(word, size, tracking) + space)
+  const measure = (a: number, b: number) => ends[b] - ends[a] - space
+  const n = words.length
+  const total = measure(0, n)
+  if (total <= width) return { lines: [note.text], size }
+  let best = Infinity
+  let cuts: number[] = []
+  for (const count of [2, 3]) {
+    const target = (total - space * (count - 1)) / count
+    if (target > width && count === 2) continue
+    function choose(start: number, breaks: number[], cost: number) {
+      const last = breaks.length === count - 1
+      for (let end = last ? n : start + 1; end <= n; end++) {
+        const length = measure(start, end)
+        if (length > width && count === 2) break
+        const penalty = (length - target) ** 2 + 80 * Math.max(0, length - width) ** 2
+        const score = cost + penalty
+        if (last && score < best) {
+          best = score
+          cuts = [...breaks, end]
+        } else if (!last && end < n) {
+          choose(end, [...breaks, end], score + breakCost(words[end - 1], words[end]))
+        }
+      }
+    }
+    choose(0, [], 0)
+    if (cuts.length) break
   }
-  const cut = spaces.sort((a, b) => score(a) - score(b))[0]
-  return cut ? [text.slice(0, cut), text.slice(cut).trim()] : [text]
+  const lines = cuts.map((end, i) => words.slice(cuts[i - 1] ?? 0, end).join(' '))
+  const longest = Math.max(...lines.map((line) => labelWidth(line, size, tracking)))
+  return { lines, size: Math.min(size, (size * width) / longest) }
 }
 
 export function caption(day: number, colors: Theme, note: Note, orbit = false) {
   const icon = note.icon ?? (['mountain', 'moon', 'leaf', 'sun', 'flower', 'star', 'tree'] as const)[day % 7]
-  const title = noteTitle(note)
-  const lines = splitNote(note.text)
-  const accent = orbit ? orbitAccent(colors) : colors.now
-  const top = orbit ? 988 : 1000
-  const single = lines.length === 1
-  const size = (orbit ? 82 : 70) - (title && !single ? 22 : 0)
-  const titleY = single ? 1120 : 1086
-  const baseline = single ? (title ? 1171 : 1153) : title ? 1138 : 1124
+  const { title } = note
+  const { lines, size } = captionLayout(note)
+  const ink = { done: colors.done, now: orbit ? orbitAccent(colors) : colors.now }
+  const mark = lines.length === 3 ? (orbit ? 47 : 38) : title ? 49 : 65
+  const gap = lines.length === 3 ? 12 : 17
+  const lead = size * 1.2
+  const height = mark + gap + size + (lines.length - 1) * lead
+  const top = Math.max(orbit ? 989 : 1001, 1091 - height / 2)
+  const titleWidth = title ? Math.min(labelWidth(title, 40, -0.65), width - mark - 16) : 0
+  const left = -(mark + (title ? titleWidth + 16 : 0)) / 2
+  const baseline = top + mark + gap + size * 0.77
   return (
-    `<g data-caption="daily">` +
-    stamp(icon, -size / 2, top, size, { done: colors.done, now: accent }) +
-    (title ? label(title, 0, titleY, 34, accent, 1, -0.4, 734) : '') +
-    lines.map((line, i) => label(line, 0, baseline + i * 46, 42, colors.done, 0.95, -0.8, 760)).join('') +
+    '<g data-caption="daily">' +
+    stamp(icon, left, top, mark, ink) +
+    (title ? label(title, (mark + 16) / 2, top + mark / 2 + 14, 40, ink.done, 1.75, -0.65, titleWidth) : '') +
+    lines
+      .map((line, i) => label(line, 0, baseline + i * lead, size, ink.done, 0.5, tracking, width))
+      .join('') +
     '</g>'
   )
 }
