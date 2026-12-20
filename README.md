@@ -45,7 +45,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 | Parameter | Default | Behavior |
 | --- | --- | --- |
 | width, height | 1179, 2556 | Pixel dimensions. An invalid axis falls back to its default. The maximum is 8192 per side and 16,777,216 pixels total. Above the area limit, both defaults apply. |
-| theme | amber | amber, midnight, retro, terminal, paper, duck, blueprint, sage, rose, random. Random selects a theme per request. |
+| theme | amber | amber, midnight, retro, terminal, paper, duck, blueprint, sage, rose, mac-blue, random. Random selects a theme per request. |
 | date | Today | YYYY-MM-DD overrides the clock. An impossible date falls back to today. |
 | tz | UTC | IANA zone such as America/Denver. New links use the browser zone at copy time. This stays fixed when traveling. Unknown zones use UTC. |
 | birthdate | None | YYYY-MM-DD. Life uses 1990-01-01 for progress if absent. Only explicit birthdays trigger greetings. |
@@ -55,7 +55,7 @@ The existing production hostname is [life-cal-theo.vercel.app](https://life-cal-
 | bg | None | URL-encoded public HTTP or HTTPS photo. Classic and Wear center a square crop in the Polaroid and fall back to the mountain scene. Other layouts use it as a background at 15% opacity. |
 
 ```text
-/api/collection/theos-desk?wear=1&color=809eb2&sticky=rotate
+/api/collection/theos-desk?wear=1&theme=mac-blue&sticky=rotate
 /api/collection/matches?theme=paper&birthdate=1992-08-12
 /api/classic?color=809eb2&tz=America%2FDenver
 /api/wear?theme=midnight&birthdate=1992-08-12

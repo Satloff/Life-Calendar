@@ -5,7 +5,7 @@ import { parseDate, todayIn } from '@/lib/calendar'
 import { desktopBlue } from '@/lib/computer/palette'
 import { stationery, type Stationery } from '@/lib/computer/stationery'
 import { collectionPath, type Design, type Settings } from '@/lib/designs/link'
-import { themes, type ThemeName } from '@/lib/themes'
+import { themes, themeLabel, type ThemeName } from '@/lib/themes'
 import { phones } from '@/lib/shortcut'
 import { Credit, Setup } from './setup'
 import { Previews } from './previews'
@@ -103,9 +103,11 @@ function DeskOptions({
           <span className="field-label">Background</span>
           <div className="paint">
             <ColorPicker color={color || themes[settings.theme].bg} onChange={(color) => change({ color })} />
-            <button onClick={() => change({ color: color ? '' : desktopBlue })}>
-              {color ? 'Use theme' : 'Mac blue'}
-            </button>
+            {(color || settings.theme !== 'mac-blue') && (
+              <button onClick={() => change({ color: color ? '' : desktopBlue })}>
+                {color ? 'Use theme' : 'Mac Blue'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -155,6 +157,7 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
     '--paper': paletteStyle.bg,
     '--ink': theme === 'duck' ? '#082848' : theme === 'sage' ? '#4a2010' : paletteStyle.done,
     '--accent': paletteStyle.now,
+    '--heading': paletteStyle.heading,
     colorScheme: ['amber', 'midnight', 'rose'].includes(theme) ? 'dark' : 'light',
   } as CSSProperties
   useEffect(() => {
@@ -203,14 +206,14 @@ export function Studio({ designs, initialDate }: { designs: Design[]; initialDat
               />
               <fieldset>
                 <legend>
-                  Theme <b>{settings.theme}</b>
+                  Theme <b>{themeLabel(settings.theme)}</b>
                 </legend>
                 <div className="swatches">
                   {[...palette, 'random' as const].map((key) => (
                     <button
                       key={key}
-                      title={key}
-                      aria-label={key}
+                      title={themeLabel(key)}
+                      aria-label={themeLabel(key)}
                       aria-pressed={settings.theme === key}
                       style={
                         key === 'random' ? {} : { backgroundColor: themes[key].bg, color: themes[key].done }

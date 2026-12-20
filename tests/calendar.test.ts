@@ -12,11 +12,13 @@ import {
 } from '../lib/calendar'
 import { getParams } from '../lib/params'
 import { dailyNote } from '../lib/events'
-import { captionLayout } from '../lib/caption'
+import { caption, captionLayout } from '../lib/caption'
 import { labelWidth } from '../lib/label'
 import { discoveries } from '../lib/discoveries'
 import { almanac } from '../lib/almanac'
 import { themes } from '../lib/themes'
+import { paint } from '../lib/computer/palette'
+import { orbit } from '../lib/orbit'
 
 const date = (s: string) => parseDate(s)!
 const note = (s: string, birth?: string) => {
@@ -133,6 +135,27 @@ test('Everyday facts stand alone and historical dates include the original year'
   assert.match(note('2027-01-17'), /1965.*two skis.*snowboard.*daughters/)
   assert.equal(dailyNote(date('2027-07-20'), null).title, 'July 20, 1969')
   assert.equal(dailyNote(date('2028-07-20'), null).title, 'July 20, 1969')
+})
+
+test('Named days, historical dates and Orbit celebrations use each theme’s heading color', () => {
+  const historical = date('2027-07-20')
+  const occasion = date('2027-08-04')
+  const holiday = date('2027-12-25')
+  const daily = date('2027-01-17')
+  for (const theme of Object.values(themes)) {
+    assert.notEqual(theme.heading, theme.done)
+    const heading = 'fill="' + theme.heading + '"'
+    for (const day of [historical, occasion]) {
+      const svg = caption(yearProgress(day).day, theme, dailyNote(day, null))
+      assert.ok(svg.includes(heading))
+      assert.ok(svg.includes('fill="' + theme.done + '"'))
+    }
+    assert.ok(orbit(holiday, theme, null, true).includes(heading))
+    assert.ok(!caption(17, theme, dailyNote(daily, null)).includes(heading))
+  }
+  assert.equal(params('theme=mac-blue').theme, 'mac-blue')
+  assert.equal(paint('#809EB2'), themes['mac-blue'])
+  assert.notEqual(paint('#000000').heading, paint('#ffffff').heading)
 })
 
 test('Every distinct fact fits the caption area at one readable type size', () => {

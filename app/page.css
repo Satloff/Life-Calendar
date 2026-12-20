@@ -39,6 +39,11 @@ header {
   text-align: center;
   margin-bottom: clamp(20px, 3.3vh, 42px);
 }
+h1,
+h2,
+h3 {
+  color: var(--heading);
+}
 h1 {
   font-size: clamp(24px, 3vw, 34px);
   display: flex;
@@ -173,7 +178,6 @@ legend {
 legend b {
   margin-left: 7px;
   font-weight: 400;
-  text-transform: capitalize;
   color: var(--ink);
 }
 .swatches,
@@ -195,7 +199,7 @@ footer {
 }
 .swatches button {
   aspect-ratio: 1;
-  width: 8%;
+  flex: 1;
   display: grid;
   place-items: center;
   padding: 0;
@@ -397,10 +401,10 @@ footer button {
   line-height: 34px;
   text-align: left;
   white-space: nowrap;
-  color: var(--secondary);
+  color: var(--heading);
 }
 .pick[aria-pressed='true'] .caption {
-  color: var(--ink);
+  font-weight: bold;
 }
 .enlarge {
   position: absolute;
@@ -635,9 +639,6 @@ footer output:after {
   }
   .pair {
     grid-template-columns: 1fr 1fr;
-  }
-  .swatches button {
-    width: 8.4%;
   }
   input {
     font-size: 16px;

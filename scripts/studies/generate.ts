@@ -9,7 +9,7 @@ import { build } from 'esbuild'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { LockControls } from '../../lib/lock-controls'
-import { themes } from '../../lib/themes'
+import { themes, themeLabel, type ThemeName } from '../../lib/themes'
 import { dialGlyph } from '../../lib/font'
 import { studies } from './art'
 import { catalog, groups } from '../../lib/designs/catalog'
@@ -18,12 +18,14 @@ import { collection } from './collection'
 
 async function generate() {
   const controls = renderToStaticMarkup(createElement(LockControls))
-  const options = Object.keys(themes)
-    .map(
-      (name) =>
-        `<option value="${name}" ${name === 'paper' ? 'selected' : ''}>${name[0].toUpperCase() + name.slice(1)}</option>`,
-    )
-    .join('')
+  const paletteOptions = (selected?: ThemeName) =>
+    (Object.keys(themes) as ThemeName[])
+      .map(
+        (name) =>
+          `<option value="${name}" ${name === selected ? 'selected' : ''}>${themeLabel(name)}</option>`,
+      )
+      .join('')
+  const options = paletteOptions('paper')
   const screens = studies.map(
     ([name, description], index) => `<figure><div class="screen" data-index="${index}">
     <span></span><b>9:41</b><svg class="scene" viewBox="-511 0 1022 1200" role="img"></svg>${controls}
@@ -125,7 +127,7 @@ async function generate() {
       .replace(
         'PALETTES',
         `<option value="mix" ${all ? '' : 'selected'}>Paper + Midnight</option>` +
-          (all ? options : options.replace(' selected', '')),
+          (all ? options : paletteOptions()),
       )
       .replace('TITLE', title)
       .replace('SCREENS', newScreens)
@@ -140,7 +142,7 @@ async function generate() {
     .replace('DESK_STYLE', deskStyle)
     .replace('PHOTO_DIALOG', dialog)
     .replace('DESK_CONTROLS', deskControls)
-    .replace('PALETTES', options.replace(' selected', ''))
+    .replace('PALETTES', paletteOptions('mac-blue'))
     .replace('SIZES', phones.map(({ width, height }) => `<option>${width} × ${height}</option>`).join(''))
     .replace(
       'PHONES',

@@ -70,17 +70,20 @@ export function caption(day: number, colors: Theme, note: Note, orbit = false) {
   const { lines, size } = captionLayout(note)
   const ink = { done: colors.done, now: orbit ? orbitAccent(colors) : colors.now }
   const mark = lines.length === 3 ? (orbit ? 47 : 38) : title ? 49 : 65
-  const gap = lines.length === 3 ? 12 : 17
+  const gap = lines.length === 3 ? 12 : title ? 22 : 17
   const lead = size * 1.2
   const height = mark + gap + size + (lines.length - 1) * lead
   const top = Math.max(orbit ? 989 : 1001, 1091 - height / 2)
-  const titleWidth = title ? Math.min(labelWidth(title, 40, -0.65), width - mark - 16) : 0
+  const titleSize = 44
+  const natural = title ? labelWidth(title, titleSize, -0.65) : 0
+  const titleWidth = Math.min(natural, width - mark - 16)
+  const titleY = top + mark / 2 + (natural ? 0.35 * titleSize * titleWidth / natural : 0)
   const left = -(mark + (title ? titleWidth + 16 : 0)) / 2
   const baseline = top + mark + gap + size * 0.77
   return (
     '<g data-caption="daily">' +
     stamp(icon, left, top, mark, ink) +
-    (title ? label(title, (mark + 16) / 2, top + mark / 2 + 14, 40, ink.done, 1.75, -0.65, titleWidth) : '') +
+    (title ? label(title, (mark + 16) / 2, titleY, titleSize, colors.heading, 2.1, -0.65, titleWidth) : '') +
     lines
       .map((line, i) => label(line, 0, baseline + i * lead, size, ink.done, 0.5, tracking, width))
       .join('') +

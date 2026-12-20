@@ -4,7 +4,7 @@ import { LockControls } from '../lib/lock-controls'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { layouts } from '../lib/constants'
 import { getParams } from '../lib/params'
-import { themes, orbitAccent, type ThemeName } from '../lib/themes'
+import { themes, orbitAccent, themeLabel, type ThemeName } from '../lib/themes'
 import { artwork } from '../lib/wallpaper'
 
 // This standalone proof embeds only the vector paths. Reusing the geometry
@@ -58,8 +58,8 @@ const captions = dates.map((date) =>
 const choices = dates
   .map((date, i) => `<option value="${i}">${captions[i].split(', ')[1]}, ${date.slice(0, 4)}</option>`)
   .join('')
-const switches = Object.keys(themes)
-  .map((key) => `<option value="${key}">${key[0].toUpperCase() + key.slice(1)}</option>`)
+const switches = (Object.keys(themes) as ThemeName[])
+  .map((key) => `<option value="${key}">${themeLabel(key)}</option>`)
   .join('')
 const screens = layouts
   .filter((l) => l !== 'wear')
